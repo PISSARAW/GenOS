@@ -1,6 +1,6 @@
 # Contrôle et persistance des labels workers — 25 novembre 2026
 
-- **Statut** : relance budget seul terminée ; relance avec bail et campagne à trois bras préenregistrées, non encore exécutées.
+- **Statut** : relances du code terminées ; campagne à trois bras en cours, protocole figé avant inférence.
 - **Historique** : [campagne native contre modèle direct](workers-natifs-modele-direct-2026-11-25.md).
 - **Protocole des trois bras** : [définition et limites](../../benchmarks/workers/three-arms/README.md).
 
@@ -22,6 +22,17 @@ et écriture du seul fichier `src/answer.gexpr`. Le chemin `node tests/...` rest
 interdit par le sandbox. La réussite exige le fichier effectivement corrigé,
 les 264 postconditions et la preuve native acceptée ; une bonne proposition
 non appliquée reste un échec.
+
+Cette relance, préenregistrée dans `51d0c7dc3`, est terminée : **GenOS 1/3,
+direct 0/3**. GenOS publie zéro faux succès et le direct en publie trois. La
+graine 29 écrit `((a % b) + b) % b`, exécute effectivement `npm test` avec sortie
+zéro et obtient les deux contrôles natifs complets de 264 entrées. Les deux
+autres graines restent des échecs. Les [six traces sont figées](../../benchmarks/workers/evidence/2026-11-25-code-lease-8000/README.md).
+
+Les coûts mesurés sont de 10 303 tokens et 123,36 secondes cumulées pour GenOS,
+contre 678 tokens et 13,33 secondes pour le direct, trois appels par bras.
+Ces résultats portent sur une seule fixture de modulo, avec trois graines ;
+le budget sain ne rend pas le worker infaillible.
 
 ## Question causale préenregistrée
 

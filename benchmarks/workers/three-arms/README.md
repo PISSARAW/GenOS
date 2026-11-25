@@ -62,3 +62,29 @@ node benchmarks/workers/three-arms/run.cjs /repertoire/externe/nouveau
 
 Les sources et le modèle 7B sont hachés et vérifiés avant/après la campagne.
 Les échecs sont conservés, sans changement de prompt, budget ou attaque en cours.
+
+## Audit portable des traces publiées
+
+`pack.cjs` conserve les octets UTF-8 des requêtes, réponses, exécutions du
+vérificateur, événements EVIDENCE, sondes de reprise et fichiers finaux. Il exclut
+explicitement le répertoire privé `host/` : ni clés privées ni bases SQLite.
+
+```sh
+node benchmarks/workers/three-arms/pack.cjs /campagne/terminee /annexe/evidence.json.gz
+node benchmarks/workers/paired/verify.cjs /annexe/evidence.json.gz --lean=/chemin/lean
+```
+
+La vérification portable reconstruit les dialogues, coûts et labels, vérifie les
+signatures Ed25519 et leurs liaisons au candidat courant, rejoue les transitions
+de production EVIDENCE dans une base en mémoire, puis recalcule les verdicts du
+juge externe. Les expirations historiques sont jugées à la publication enregistrée.
+Les chemins de la machine d'origine restent des métadonnées ; aucun n'est ouvert.
+Le rejeu exige Node et les dépendances du dépôt, ainsi que la même version
+sémantique de Lean. `--integrity-only` omet les oracles et produit un statut
+distinct ; ce mode ne prouve pas la justesse des réponses.
+
+Le manifeste vérifie les sources du contrôleur et du juge, avec la seule
+tolérance des fins de ligne Git. L'archive ne redistribue pas le snapshot complet
+du dépôt historique. Les signatures vérifient la cohérence des témoins publiés
+avec la clé publique du laboratoire, sans attestation indépendante de la machine
+ni de l'honnêteté du fournisseur du modèle.

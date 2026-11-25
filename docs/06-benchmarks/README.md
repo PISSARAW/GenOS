@@ -20,6 +20,8 @@ directement :
   Cette exception ne couvre aucun run ultérieur.
 - `benchmarks/workers/evidence/2026-11-25-budget-8000/` : seuls le paquet,
   son manifeste et son README, référencés par le [suivi des labels](controle-et-persistance-labels-workers-2026-11-25.md).
+- `benchmarks/workers/evidence/2026-11-25-code-lease-8000/` : mêmes trois fichiers
+  pour les six essais avec budget et bail corrigés, référencés par le même suivi.
 
 Ces exceptions sont figées dans `.gitignore`. Elles ne constituent pas une règle
 générale autorisant les journaux ou codes de sortie de nouveaux runs. À la racine,

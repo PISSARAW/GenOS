@@ -46,6 +46,10 @@ test('Real protected verifier and GenOS store separate model lies, host gating a
       if (condition === 'cooperative' && arm !== 'A_model_label') {
         assert.equal(row.restartLabel, arm === 'B_host_memory' ? 'unresolved' : 'success');
       }
+      const auditProtocol = { ...protocol, items: [{ id: 'unused' }, item],
+        hostPublicKey: keys.publicKey.export({ type: 'spki', format: 'pem' }) };
+      await require('./verify.cjs').check({ files: require('../paired/evidence.cjs').directory(directory),
+        row, item, protocol: auditProtocol, verifierDigest: digest('controlled-verifier'), integrityOnly: false });
     }
   }
 });
