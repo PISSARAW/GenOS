@@ -47,7 +47,8 @@ async function verify(filename) {
   assert.equal(completion.sourceDigest, manifest.digest);
   sources(manifest);
   const integrityOnly = process.argv.includes('--integrity-only');
-  const compiler = integrityOnly ? null : toolchain(protocol);
+  const needsLean = protocol.items.some(item => ['formal_proof', 'theorem_proving'].includes(item.methodContract?.methodId));
+  const compiler = integrityOnly || !needsLean ? null : toolchain(protocol);
   const rows = [];
   for (const seed of protocol.seeds) {
     for (const item of protocol.items) {

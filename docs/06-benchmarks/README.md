@@ -4,9 +4,9 @@ Protocoles et résultats de comparaison des topologies GenOS.
 
 ## Conservation des preuves brutes
 
-Les sorties de benchmark sont générées et restent ignorées par défaut. Trois jeux
-historiques sont néanmoins versionnés comme annexes de preuve, car leurs comptes
-rendus les citent directement :
+Les sorties de benchmark sont générées et restent ignorées par défaut. Les annexes
+figées suivantes sont néanmoins versionnées car leurs comptes rendus les citent
+directement :
 
 - `benchmarks/biological-reproduction/campaigns/2026-10-22/logs/`, référencé par
   le `README.md` et le `results.json` de cette campagne ;
@@ -18,6 +18,8 @@ rendus les citent directement :
   annexe figée explicitement autorisée pour la relecture portable des 150 essais,
   référencée par [le rapport workers](workers-natifs-modele-direct-2026-11-25.md).
   Cette exception ne couvre aucun run ultérieur.
+- `benchmarks/workers/evidence/2026-11-25-budget-8000/` : seuls le paquet,
+  son manifeste et son README, référencés par le [suivi des labels](controle-et-persistance-labels-workers-2026-11-25.md).
 
 Ces exceptions sont figées dans `.gitignore`. Elles ne constituent pas une règle
 générale autorisant les journaux ou codes de sortie de nouveaux runs. À la racine,
@@ -35,6 +37,7 @@ générale autorisant les journaux ou codes de sortie de nouveaux runs. À la ra
 - [Benchmark A-Team](benchmark-ateam.md) — protocole comparatif A-Team.
 - [Missions de réflexion comparatives](missions-reflexion-comparatives.md) — pilote exécutable avec/sans GenOS sur branches, budget et porte de preuve, sans résultat préfabriqué.
 - [Workers natifs contre modèle direct](workers-natifs-modele-direct-2026-11-25.md) — 25 cas, 20 types, juge commun, labels, coûts et limites de comparabilité.
+- [Contrôle et persistance des labels workers](controle-et-persistance-labels-workers-2026-11-25.md) — budget corrigé, refus de bail conservés et protocole à trois bras préenregistré.
 - [Organisations qualité-diversité](qualite-diversite-organisations.md) — laboratoire Pyribs et ShinkaEvolve, validation tenue à l'écart.
 - [Bancs AgentDojo et BrowserGym](../../integrations/agent_benchmarks/README.md) — sécurité et utilité de navigation évaluées séparément.
 - [Protocole de benchmark Syncytium](benchmark-syncytium.md) — agrégateur, runner baseline/Syncytium et matrice de 53 cas ; campagne réelle non attestée.

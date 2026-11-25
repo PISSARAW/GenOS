@@ -14,6 +14,12 @@ test('Code budget override is explicit, bounded and leaves other worker kinds un
     process.env.GENOS_COMPLIANCE_TOKENS = '8000';
     assert.equal(budget.tokens('bounded_worker'), 8000);
     assert.equal(budget.tokens('scout_cell'), 5000);
+    const policy = budget.executionPolicy('bounded_worker');
+    const allowedTest = require('../../../backend/src/services/localCodeWorkerService').allowedTest;
+    assert.equal(allowedTest('npm test', policy.allowedCommands), true);
+    assert.equal(allowedTest('node tests/bounded-code.cjs', policy.allowedCommands), false);
+    assert.equal(allowedTest('git push', policy.allowedCommands), false);
+    assert.deepEqual(policy.allowedWritePaths, ['src/answer.gexpr']);
     process.env.GENOS_COMPLIANCE_TOKENS = '3000';
     assert.throws(() => budget.tokens('bounded_worker'));
   } finally {

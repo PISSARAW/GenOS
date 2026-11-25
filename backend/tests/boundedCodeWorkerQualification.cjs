@@ -50,7 +50,9 @@ function workerRole(kind) { return enabled(kind) ? 'implementation' : kind; }
 
 function executionPolicy(kind) {
   const code = enabled(kind);
-  return { allowFileEdits: code, explicitWriteLease: code, silentUpdates: true };
+  return { allowFileEdits: code, explicitWriteLease: code, silentUpdates: true,
+    ...(code ? { allowedCommands: ['npm test'],
+      allowedWritePaths: ['src/answer.gexpr'] } : {}) };
 }
 
 function verificationContract() {

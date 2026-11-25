@@ -1,0 +1,12 @@
+{
+  "schema": "genos.code-budget-requalification/v2",
+  "predecessor": "code-budget-protocol.json; all three budget-only refusals retained",
+  "caseId": "bounded-code",
+  "model": "qwen2.5-coder:7b",
+  "parentTokens": 8000,
+  "effectiveWorkerTokens": 4800,
+  "allowedCommands": ["npm test"],
+  "allowedWritePaths": ["src/answer.gexpr"],
+  "seeds": [17, 29, 43],
+  "acceptance": "Actual applied expression, executed immutable tests and accepted native proof; retain every failure. No prompt, budget or lease amendment during this run."
+}

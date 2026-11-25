@@ -252,6 +252,7 @@ const suites = {
     ['math worker precision and independent postconditions', 'test_worker_math_precision.cjs'],
     ['adaptive worker changes algorithm within its contract', 'test_worker_adaptation.cjs'],
     ['paired worker versus direct model benchmark integrity', 'test_worker_paired_benchmark.cjs'],
+    ['three-arm host label and persistent receipt controls', 'test_worker_label_three_arms.cjs'],
     ['unattainable adaptive target refuses persisted completion', 'test_worker_adaptation_mission.cjs'],
     ['native structured worker oracles', 'test_worker_structured_oracles.js'],
     ['independent structured benchmark oracles', 'test_worker_benchmark_structured_oracles.js'],
