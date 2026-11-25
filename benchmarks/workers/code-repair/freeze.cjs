@@ -15,9 +15,10 @@ function freeze(root) {
   const destination = path.join(root, 'source');
   fs.mkdirSync(destination);
   const revision = command('git', ['rev-parse', 'HEAD']);
-  const archive = path.join(root, 'source.tar');
-  command('git', ['archive', '--format=tar', '--output=' + archive, revision]);
-  command('tar', ['-xf', archive, '-C', destination]);
+  const archive = path.join(root, 'source.zip');
+  command('git', ['archive', '--format=zip', '--output=' + archive, revision]);
+  command('powershell.exe', ['-NoProfile', '-NonInteractive', '-File',
+    path.join(__dirname, 'extract.ps1'), '-Archive', archive, '-Destination', destination]);
   const names = command('git', ['ls-tree', '-r', '--name-only', '-z', revision]).split('\0').filter(Boolean);
   const hashes = {};
   for (const name of names.sort()) hashes[name] = hash(fs.readFileSync(path.join(destination, name)));
