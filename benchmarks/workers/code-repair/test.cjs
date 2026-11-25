@@ -47,3 +47,17 @@ test('Portable replay refuses a changed seed, output cap, understated usage and 
   assert.throws(() => trace.check({ ...value.input, files: evidence.memory({ ...value.files,
     'call-2.json': value.files['call-1.json'], 'call-2-raw.txt': value.files['call-1-raw.txt'] }) }));
 });
+
+test('Streamed model patches are reconstructed without rewriting the original projection', () => {
+  const chunks = [
+    { message: { content: '{"patches":[{"path":"src/answer.gexpr",' }, done: false },
+    { message: { content: '"content":"((a % b) + b) % b"}]}' }, done: false },
+    { message: { content: '' }, done: true, prompt_eval_count: 100, eval_count: 50 }
+  ];
+  const value = fixture();
+  value.files['call-1-raw.txt'] = chunks.map(chunk => JSON.stringify(chunk)).join('\n');
+  const files = evidence.memory(value.files);
+  const records = trace.calls(files);
+  assert.equal(trace.first(records).firstCandidate, null, 'Preserve the historical controller projection');
+  assert.deepEqual(require('./model-text.cjs').candidates(files, records), ['((a % b) + b) % b']);
+});

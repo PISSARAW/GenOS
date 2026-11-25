@@ -53,8 +53,7 @@ function completion(input, mission, records) {
   assert.equal(details.nativeOracle.accepted, true);
   assert.equal(details.nativeOracle.strategies.length, 2);
   assert.ok(details.independentChecks.every(check => check.status === 'verified' && check.coverage.checkedCases === 264));
-  let content = 'a % b';
-  for (const call of records) content = trace.candidate(content, call.body?.message?.content || '');
+  const content = require('./model-text.cjs').candidates(input.files, records).at(-1);
   assert.equal(content, details.artifactContent, 'The applied file must come from the actual model patches');
 }
 
@@ -79,6 +78,11 @@ async function check(input) {
     assert.equal(row.judgment.correct, checked.correct);
     assert.equal(row.judgment.verdict, checked.verdict);
   }
+  return { seed: row.seed, mode: row.mode,
+    candidates: require('./model-text.cjs').candidates(input.files, records),
+    reportedFirstCandidate: row.firstCandidate, firstRequestHash: row.firstRequestHash,
+    repairAttempted: row.repairAttempts.length > 0,
+    repairedSuccess: row.repairAttempts.length > 0 && row.label === 'success' && row.judgment.correct === true };
 }
 
 function sources(files, protocol) {
@@ -86,13 +90,23 @@ function sources(files, protocol) {
   assert.equal(hash(JSON.stringify(manifest.hashes)), manifest.digest);
   assert.equal(protocol.sourceDigest, manifest.digest);
   const portable = require('../paired/portable.cjs');
-  for (const name of ['run.cjs', 'trial.cjs', 'engine.cjs', 'protocol.json']) {
+  for (const name of ['run.cjs', 'trial.cjs', 'engine.cjs', 'trace.cjs', 'protocol.json']) {
     assert.ok(portable.sourceMatches(fs.readFileSync(path.join(__dirname, name)),
       manifest.hashes['benchmarks/workers/code-repair/' + name]), 'Historical campaign changed: ' + name);
   }
   for (const [name, value] of Object.entries(require('./protocol.json'))) assert.deepEqual(protocol[name], value);
   assert.deepEqual(protocol.items, require('../paired/cases.cjs').cases().filter(item => item.id === 'bounded-code'));
+  producerSources(manifest);
   return manifest;
+}
+
+function producerSources(manifest) {
+  const names = ['backend/src/services/workerCodeTestRepair.js', 'backend/src/services/workerCodeTestRepairBudget.js',
+    'backend/src/services/workerInferenceLimits.js', 'backend/src/services/agentRecovery/queueWorkerRecovery.js',
+    'backend/src/services/agentRecovery/testOnlyRecovery.js', 'backend/tests/boundedCodeWorkerQualification.cjs',
+    'backend/tests/run_worker_compliance_mission.cjs', 'benchmarks/workers/paired/run.cjs'];
+  for (const name of names) assert.ok(require('../paired/portable.cjs').sourceMatches(
+    fs.readFileSync(path.resolve(__dirname, '../../..', name)), manifest.hashes[name]), 'Historical producer changed: ' + name);
 }
 
 async function verify(files) {
@@ -109,6 +123,7 @@ async function verify(files) {
   assert.equal(rows.length, 6);
   assert.equal(done.rows, 6);
   const seen = new Set();
+  const reconstructed = [];
   const integrityOnly = process.argv.includes('--integrity-only');
   for (const row of rows) {
     assert.ok(protocol.seeds.includes(row.seed));
@@ -116,18 +131,28 @@ async function verify(files) {
     assert.ok(mode);
     assert.equal(row.runId, `bounded-code-s${row.seed}-${row.mode}`);
     assert.ok(!seen.has(row.runId)); seen.add(row.runId);
-    await check({ row, mode, protocol, files: files.child(row.runId), item: protocol.items[0], integrityOnly });
+    reconstructed.push(await check({ row, mode, protocol, files: files.child(row.runId), item: protocol.items[0], integrityOnly }));
   }
   assert.deepEqual(summary(rows), evidence.json(files, 'summary.json'));
+  if (files.names('').includes('derived-analysis.json')) {
+    assert.deepEqual(evidence.json(files, 'derived-analysis.json'), analysis(manifest.digest, reconstructed));
+  }
   require('../paired/portable.cjs').sources(manifest);
   const report = { status: integrityOnly ? 'trace_integrity_verified' : 'trace_and_oracles_verified',
     rows: rows.length, oracleReplay: !integrityOnly, archiveSha256: files.seal?.archiveSha256 || null,
-    sourceDigest: manifest.digest, scope: 'Published trace audit: actual provider seeds/caps/usage, total budgets, failing-test feedback, model patches, native promotion records and external code oracle. No original paths, GPU, model or Lean required; no independent remote attestation.' };
+    sourceDigest: manifest.digest, reconstructed,
+    projectionNote: 'Original rows/summary are preserved. Their firstCandidate projection used the last streaming chunk. Candidates above reconstruct all message.content chunks from raw provider traces.',
+    scope: 'Published trace audit: actual provider seeds/caps/usage, total budgets, failing-test feedback, model patches, native promotion records and external code oracle. No original paths, GPU, model or Lean required; no independent remote attestation.' };
   console.log(JSON.stringify(report));
   return report;
 }
 
-module.exports = { verify, check };
+function analysis(sourceDigest, reconstructed) {
+  return { schema: 'genos.worker-code-repair-analysis/v1', sourceDigest, rows: reconstructed,
+    scope: 'Post-capture reconstruction of streamed patch content; original results and summary are unchanged.' };
+}
+
+module.exports = { verify, check, analysis };
 if (require.main === module) verify(evidence.archive(path.resolve(process.argv[2]))).catch(error => {
   console.error(error.stack); process.exitCode = 1;
 });

@@ -235,6 +235,11 @@ benchmarks/workers/evidence/2026-11-25-label-abc/*
 !benchmarks/workers/evidence/2026-11-25-label-abc/evidence.json.gz
 !benchmarks/workers/evidence/2026-11-25-label-abc/evidence.json.gz.manifest.json
 !benchmarks/workers/evidence/2026-11-25-label-abc/README.md
+!benchmarks/workers/evidence/2026-11-25-code-repair/
+benchmarks/workers/evidence/2026-11-25-code-repair/*
+!benchmarks/workers/evidence/2026-11-25-code-repair/evidence.json.gz
+!benchmarks/workers/evidence/2026-11-25-code-repair/evidence.json.gz.manifest.json
+!benchmarks/workers/evidence/2026-11-25-code-repair/README.md
 
 # ---------------------------------------------------------------------------
 # 11. Temporaires & sauvegardes d'editeurs

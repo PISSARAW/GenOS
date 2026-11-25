@@ -5,12 +5,12 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { hash } = require('../paired/freeze.cjs');
 const ROOT = ['protocol.json', 'source-manifest.json', 'completion.json', 'results.jsonl',
-  'summary.json', 'preflight.json', 'model-before.json', 'model-after.json'];
+  'summary.json', 'preflight.json', 'model-before.json', 'model-after.json', 'derived-analysis.json', 'launch-incidents.json'];
 const TRACE = /^(?:input|execution|response|process|native-campaign-\d+(?:-process)?|call-\d+|result)\.json$|^call-\d+-raw\.txt$/;
 
 function collect(root) {
   const files = {};
-  for (const name of ROOT) files[name] = fs.readFileSync(path.join(root, name), 'utf8');
+  for (const name of ROOT.filter(name => fs.existsSync(path.join(root, name)))) files[name] = fs.readFileSync(path.join(root, name), 'utf8');
   if (JSON.parse(files['completion.json']).status !== 'finished') throw Error('Campaign is incomplete');
   for (const row of files['results.jsonl'].trim().split('\n').map(JSON.parse)) {
     require('../paired/evidence.cjs').relative(row.runId);

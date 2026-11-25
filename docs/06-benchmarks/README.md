@@ -24,6 +24,8 @@ directement :
   pour les six essais avec budget et bail corrigés, référencés par le même suivi.
 - `benchmarks/workers/evidence/2026-11-25-label-abc/` : seuls le paquet, son
   manifeste et son README pour les 360 essais des trois bras, cités par ce suivi.
+- `benchmarks/workers/evidence/2026-11-25-code-repair/` : seuls le paquet, son
+  manifeste et son README, référencés par la [comparaison de reprise unique](reprise-unique-worker-code-2026-11-25.md).
 
 Ces exceptions sont figées dans `.gitignore`. Elles ne constituent pas une règle
 générale autorisant les journaux ou codes de sortie de nouveaux runs. À la racine,
@@ -42,7 +44,7 @@ générale autorisant les journaux ou codes de sortie de nouveaux runs. À la ra
 - [Missions de réflexion comparatives](missions-reflexion-comparatives.md) — pilote exécutable avec/sans GenOS sur branches, budget et porte de preuve, sans résultat préfabriqué.
 - [Workers natifs contre modèle direct](workers-natifs-modele-direct-2026-11-25.md) — 25 cas, 20 types, juge commun, labels, coûts et limites de comparabilité.
 - [Contrôle et persistance des labels workers](controle-et-persistance-labels-workers-2026-11-25.md) — relance du code, 360 essais des trois bras, preuves portables et limites du gain de persistance.
-- [Une reprise guidée par les tests du worker de code](reprise-unique-worker-code-2026-11-25.md) — comparaison préenregistrée de deux modes à budget total égal, trois graines réelles.
+- [Une reprise guidée par les tests du worker de code](reprise-unique-worker-code-2026-11-25.md) — six missions à budget total égal, reprise effective et absence de gain causal démontré.
 - [Organisations qualité-diversité](qualite-diversite-organisations.md) — laboratoire Pyribs et ShinkaEvolve, validation tenue à l'écart.
 - [Bancs AgentDojo et BrowserGym](../../integrations/agent_benchmarks/README.md) — sécurité et utilité de navigation évaluées séparément.
 - [Protocole de benchmark Syncytium](benchmark-syncytium.md) — agrégateur, runner baseline/Syncytium et matrice de 53 cas ; campagne réelle non attestée.
