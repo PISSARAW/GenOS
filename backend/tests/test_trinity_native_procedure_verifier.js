@@ -41,7 +41,39 @@ async function main() {
   for (const item of report.evidence) {
     if (item.verificationReceipt) assert.equal(audit.isVerifiedReceipt(item.verificationReceipt), true);
   }
+  await verifyAdaptiveWorld(db);
+  const ties = structuredClone(procedure);
+  ties.parameters.jobs = [{ id: 'a', duration: 1 }, { id: 'B', duration: 1 }];
+  const tiedResult = runProcedure(ties);
+  const tiedWorld = { ...world, report: { workerArtifact: {
+    methodContract: { ...method, parameters: { procedure: ties } },
+    content: { result: tiedResult.output, procedureReceipt: tiedResult.receipt }
+  } } };
+  const [ordered] = await verifier.verifyReports(db, [tiedWorld]);
+  assert.equal(ordered.report.nativeProcedureVerification.status, 'verified');
   process.stdout.write('Trinity native procedure verifier: PASS\n');
+}
+
+async function verifyAdaptiveWorld(db) {
+  const { method } = require('./helpers/adaptiveWorkerFixture.cjs');
+  const { runAdaptive } = require('../src/services/agents/workerScopedProcedures');
+  const { clone } = require('../src/services/trinityProvenanceValues');
+  for (const target of [6, 7]) {
+    const contract = method(target);
+    const computed = runAdaptive(contract, { mission: { workerContract: { mission: { scope: 'fixture://trinity' },
+      limits: { maxIterations: 3, maxStrategyChanges: 1 } } } });
+    const world = clone({ worldNumber: 3, agentId: 'adaptive-agent', report: computed.evidenceReport });
+    const [verified] = await verifier.verifyReports(db, [world]);
+    assert.equal(verified.report.nativeProcedureVerification.status, 'verified');
+    assert.equal(verified.report.nativeProcedureVerification.methodId, 'adapt_procedure');
+    assert.equal(verified.report.evidenceVector.correctness, 1);
+    assert.equal(verified.report.evidenceVector.robustness, 0.5);
+    assert.equal(verified.report.evidenceVector.coverage, undefined);
+    const forged = structuredClone(world);
+    forged.report.workerArtifact.content.trialReceipts[0].id = `solver://sha256:${'0'.repeat(64)}`;
+    const [refused] = await verifier.verifyReports(db, [forged]);
+    assert.equal(refused.report.nativeProcedureVerification.status, 'failed');
+  }
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

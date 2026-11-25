@@ -56,7 +56,9 @@ function deterministicMissionReference(input) {
     return input.solverReference(report?.workerArtifact?.content?.procedureReceipt?.id);
   }
   if (kind === 'procedural_executor') return input.solverReference(report?.workerArtifact?.content?.procedureReceipt?.id);
-  if (kind === 'formal_worker') return input.solverReference(report?.workerArtifact?.content?.solverReceipt?.id);
+  if (kind === 'formal_worker' || kind === 'math_worker') {
+    return input.solverReference(report?.workerArtifact?.content?.solverReceipt?.id);
+  }
   if (kind === 'verifier_worker' && process.env.GENOS_COMPLIANCE_DETERMINISTIC_VERIFIER === '1') {
     return input.solverReference(report?.workerArtifact?.content?.expectedReceipt?.id);
   }

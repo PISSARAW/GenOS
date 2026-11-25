@@ -46,6 +46,9 @@ async function verifyContractBounds(root, inputs) {
   await rejects(host, 'SYMBIOTIC_HOST_CONTRACT_INVALID');
   const adaptive = missionFor('adaptive_worker', inputs.adaptive_worker, root);
   adaptive.workerContract.limits.maxStrategyChanges = 0;
+  await rejects(adaptive, 'WORKER_STRATEGY_LIMIT');
+  delete adaptive.methodContract.parameters.targetMakespan;
+  adaptive.methodContract.parameters.trials[1].strategy = 'controlled_probe';
   const unchanged = await executeNativeWorker(adaptive.workerKind, adaptive.methodContract, { mission: adaptive });
   assert.equal(unchanged.output.strategyTrace.length, 2);
   assert.ok(unchanged.output.strategyTrace.every(trial => trial.strategy === 'controlled_probe'));

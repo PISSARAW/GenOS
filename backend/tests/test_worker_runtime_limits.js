@@ -33,7 +33,7 @@ const daemon = { workerKind: 'resident_daemon', workerContract: buildWorkerContr
 applyWorkerRuntimeLimits(daemon, { tokens: 8000, latencyMs: 3600000 });
 assert.equal(daemon.timeoutMs, 1800000);
 
-for (const workerKind of ['procedural_executor', 'formal_worker']) {
+for (const workerKind of ['procedural_executor', 'formal_worker', 'math_worker']) {
   const mission = { workerKind, workerContract: buildWorkerContract(workerKind) };
   assert.throws(() => assertWorkerExecutorAvailable(mission), { code: 'WORKER_EXECUTOR_UNAVAILABLE' });
   assert.throws(() => applyWorkerRuntimeLimits(mission, { tokens: 1000, latencyMs: 300000 }), {

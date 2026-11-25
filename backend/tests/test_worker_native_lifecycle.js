@@ -8,7 +8,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'genos-native-lifecycle-'));
-const { method, scoped, missionFor } = require('./helpers/nativeWorkerFixtures');
+const { method, scoped, missionFor, fixtures } = require('./helpers/nativeWorkerFixtures');
+const { KINDS } = require('../src/services/agents/workerKindService');
 const state = require('../src/services/agentOrchestrationState');
 const strategy = require('../src/services/strategyExecutionService');
 const evidence = require('../src/services/agentEvidenceService');
@@ -44,7 +45,32 @@ function reset() {
   writes.length = 0;
 }
 
+async function verifyAllKindStops() {
+  const inputs = fixtures(workspace);
+  assert.deepEqual(Object.keys(inputs).sort(), Object.keys(KINDS).sort());
+  for (const kind of Object.keys(KINDS)) {
+    const mission = missionFor(kind, inputs[kind], workspace);
+    reset();
+    state.cancelledStarts.add(mission.agentId);
+    try {
+      const cancelled = await runDeterministicWorker(legacyDatabase, mission, { id: `cancel-${kind}` });
+      assert.equal(cancelled.code, 'MISSION_CANCELLED', kind);
+      assert.deepEqual(statuses, ['terminated'], kind);
+      assert.equal(events.some(event => event.eventType === 'AGENT_COMPLETED'), false, kind);
+    } finally { state.cancelledStarts.delete(mission.agentId); }
+    reset();
+    const expired = await runDeterministicWorker(legacyDatabase,
+      { ...mission, executionDeadlineAt: Date.now() - 1 }, { id: `expired-${kind}` });
+    assert.equal(expired.code, 'WORKER_DEADLINE_EXCEEDED', kind);
+    assert.equal(events.some(event => event.eventType === 'DETERMINISTIC_WORKER_STARTED'), false, kind);
+    assert.equal(events.some(event => event.eventType === 'AGENT_COMPLETED'), false, kind);
+  }
+}
+
 async function main() {
+  await verifyAllKindStops();
+  reset();
+  roundEvents.length = 0;
   const mission = missionFor('bounded_worker', scoped, workspace);
   const run = { id: 'native-run' };
   const passed = await runDeterministicWorker(legacyDatabase, mission, run);

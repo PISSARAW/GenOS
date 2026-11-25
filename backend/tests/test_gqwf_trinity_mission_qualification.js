@@ -32,7 +32,7 @@ const workerAssignments = {
 
 function problem() {
   return { version: 1, methodId: 'lpt', parameters: {
-    jobs: [{ id: 'A', duration: 5 }, { id: 'B', duration: 4 }, { id: 'C', duration: 3 }], machines: 2
+    jobs: [3, 3, 2, 2, 2].map((duration, index) => ({ id: `job-${index}`, duration })), machines: 2
   } };
 }
 
@@ -47,10 +47,9 @@ function nicheMethod() {
 }
 
 function adaptiveMethod() {
-  return { version: 1, methodId: 'adapt_procedure', parameters: { trials: [
+  return { version: 1, methodId: 'adapt_procedure', parameters: { targetMakespan: 6, trials: [
     { strategy: 'controlled_probe', procedure: problem() },
-    { strategy: 'controlled_probe', procedure: problem() },
-    { strategy: 'controlled_probe', procedure: problem() }
+    { strategy: 'bounded_search', procedure: problem() }
   ] } };
 }
 
@@ -72,7 +71,7 @@ function claimPlans() {
   return [
     'supported_for_this_input',
     "Procedure executed within declared niche 'planned_world'.",
-    '3 bounded strategy trials executed; best observed makespan 7.'
+    '2 bounded strategy trials executed; best observed makespan 6.'
   ].map((claim) => ({ claim, commandIds: ['npm-test'] }));
 }
 

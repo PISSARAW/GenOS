@@ -66,25 +66,26 @@ function exactI(halfWidths) {
   const k = halfWidths.length;
   const tail = halfWidths.reduce((sum, width) => sum + width, 0);
   if (1 > tail) {
-    return { exact: 'pi/2', numerator: 1, denominator: 2, deficit: '0', note: 'Symmetrie preservee (a0 > somme des demi-largeurs restantes).' };
+    return { exact: 'pi/2', precision: 'exact', numerator: 1, denominator: 2, deficit: '0', note: 'Symmetrie preservee (a0 > somme des demi-largeurs restantes).' };
   }
   if (k === 3) {
     // I_3 = pi/2 - pi/43200 = 21599*pi/43200
     return {
       exact: '21599*pi/43200',
+      precision: 'exact',
       numerator: 21599,
       denominator: 43200,
       deficit: 'pi/43200',
       note: 'Symmetrie brise des k=3 (1/2+1/3+1/5 = 31/30 > 1).'
     };
   }
-  const numeric = densityAtZero(halfWidths);
   return {
-    exact: `pi*${numeric.toFixed(10)}`,
+    exact: null,
+    precision: 'numeric',
     numerator: null,
     denominator: null,
     deficit: null,
-    note: 'Valeur numerique (forme exacte generale non closed-form pour k>3).'
+    note: 'Approximation par quadrature sur [0, 50] ; aucune forme exacte certifiee pour k>3.'
   };
 }
 
@@ -119,6 +120,7 @@ function runMath(method) {
     results[`I_${k}`] = {
       terms: terms.slice(0, k),
       exact: exact.exact,
+      precision: exact.precision,
       numerator: exact.numerator,
       denominator: exact.denominator,
       numeric: numericI,
@@ -154,7 +156,7 @@ function runMath(method) {
   const derivation = { output, methodId: METHOD_ID, parameters: input };
   const executionReceipt = receipt(method, derivation);
   const refs = [executionReceipt.id];
-  const statement = `Borwein-prime integral verified: I_2 = ${i2 ? i2.exact : 'n/a'}, I_3 = ${i3 ? i3.exact : 'n/a'}. ${explanation}`;
+  const statement = `Borwein-prime integral checked for ${terms.length} terms; precision is declared per result: I_2 = ${i2 ? i2.exact : 'n/a'}, I_3 = ${i3 ? i3.exact : 'n/a'}. ${explanation}`;
 
   const report = resultReport(method, output, {
     type: 'formal_certificate',

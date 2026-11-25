@@ -831,7 +831,8 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [0710](0710-harnais-restauration-morphogenetique.md) | Harnais transactionnel de restauration morphogénétique | Accepté, qualification des topologies en attente | 2026-10-20 | orchestration, morphogenèse, restauration, preuves |
 | [0711](0711-preuves-resolues-et-fallback-local-equivalent.md) | Preuves résolues et fallback local équivalent | Accepté | 2026-10-21 | orchestration, preuves, worker local, Windows |
 | [0712](0712-daemon-systeme-sensoriel-ontogenese.md) | ResidentDaemon comme système sensoriel de l’Ontogenèse | accepté | 2026-10-21 | -- |
-| [0713](0713-stewardship-daemon-vers-ontogenese.md) | Stewardship Daemon vers Ontogenèse | Accepté — 2026-10-21. | -- | -- |
+| [0713a](0713-observation-git-residente-et-handoff-mission.md) | Observation Git résidente et handoff de mission | accepté | 2026-11-15 | -- |
+| [0713b](0713-stewardship-daemon-vers-ontogenese.md) | Stewardship Daemon vers Ontogenèse | Accepté — 2026-10-21. | -- | -- |
 | [0714](0714-apports-v1-ontogenese-v3.md) | Retenir les apports ergonomiques et observables de la V1 dans l'ontogenèse V3 | Proposé — 2026-10-21. | -- | -- |
 | [0715](0715-ontogenese-levee-blocages-autonomisation.md) | Ontogenèse : levée des blocages et autonomisation partielle | Proposé | 2026-10-21 | Ontogenèse, orchestration, exécution, Git, sécurité |
 | [0716](0716-budget-tokens-par-role-et-reserve-elastique.md) | Budget de tokens par rôle et réserve orchestrateur élastique | Accepté | 2026-10-21 | Orchestration, workers, budgets, topologies, preuve |
@@ -936,6 +937,8 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [0798](0798-pont-gouverne-runtime-morphogenese.md) | Pont gouverné du runtime de morphogenèse | Accepté | 2026-11-14 | morphogenèse, autorité, transition, reprise |
 | [0799](0799-pilote-sqlite-canonique.md) | Pilote SQLite canonique | Accepté | 2026-11-15 | persistance, installation, compatibilité |
 | [0800](0800-projection-transactionnelle-relations-workers.md) | Projection transactionnelle des relations entre workers | Accepté | 2026-11-15 | workers, lignée, relations sociales, autorité, évolution |
+| [0802](0802-delegation-types-workers-contrats-complets.md) | Délégation des types de workers par contrat complet | Voir le fichier | -- | -- |
+| [0803](0803-adaptation-native-bornee-et-oracles-independants.md) | Adaptation native bornée et oracles indépendants | Accepté | 2026-11-25 | workers, adaptation, ordonnancement, preuves |
 | [2026a](2026-11-02-campagne-native-agow-appariee.md) | ADR — Campagne native AGOW appariée | Accepté pour une qualification locale bornée | 2026-11-02 | AGOW, protocole expérimental, état initial et couverture |
 | [2026b](2026-11-02-contrat-actions-modele-ett.md) | Contrat explicite des actions modèle ETT | Accepté | 2026-11-02 | -- |
 | [2026c](2026-11-02-gns-arbitrage-agow.md) | Raccorder GNS à l'arbitrage AGOW | Voir le fichier | -- | -- |
@@ -959,19 +962,35 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [2026u](2026-11-02-raccord-gns-topologies.md) | Raccordement GNS aux huit topologies | Voir le fichier | -- | -- |
 | [2026v](2026-11-02-regulation-gns-du-garage.md) | Régulation GNS du Garage : mesure, autorité et effet vérifiable | Voir le fichier | -- | -- |
 | [2026w](2026-11-02-systeme-nerveux-operationnel.md) | ADR — Système nerveux opérationnel GenOS | Voir le fichier | -- | -- |
-| [2026x](2026-11-04-deadline-http-modele-sous-autorite.md) | Délai HTTP du modèle aligné sur le délai autorisé | Implémenté — tests de transport ; qualification rédactionnelle séparée. | -- | -- |
-| [2026y](2026-11-04-ett-inspection-artefact-de-mission.md) | ADR — Relier une inspection ETT complète à une mission native | Voir le fichier | -- | -- |
-| [2026z](2026-11-04-gqel-bornes-et-reparations-des-scenes.md) | Bornes et réparations des scènes sous le contrat GQEL | Implémenté et testé ; qualité rédactionnelle à qualifier sur modèle réel. | -- | -- |
-| [2026aa](2026-11-04-gqel-generation-native-par-scenes-et-citations-bornees.md) | ADR — Génération créative native par scènes et citations bornées | Voir le fichier | -- | -- |
-| [2026ab](2026-11-04-incarnation-adn-clinique-workers-topologiques.md) | ADN et clinique avant l'exécution des workers topologiques | Voir le fichier | -- | -- |
-| [2026ac](2026-11-04-mission-mecanismes-integres.md) | Préparation et qualification des mécanismes d'une mission native | Voir le fichier | -- | -- |
-| [2026ad](2026-11-04-oracle-javascript-borne-et-graphe-mission.md) | Oracle JavaScript borné et sources du graphe de mission | Voir le fichier | -- | -- |
-| [2026ae](2026-11-04-ordre-contexte-natif-et-donnees-de-scene.md) | Contexte natif complet avant les données exactes de génération | Implémenté pour la sérialisation ; bénéfice rédactionnel à mesurer. | -- | -- |
-| [2026af](2026-11-04-phases-mutation-primitives.md) | ADR — Phases de mutation et primitives exécutables | Voir le fichier | -- | -- |
-| [2026ag](2026-11-04-refus-repetition-scenes-natives.md) | Refus des boucles et copies de corps dans les scènes natives | Implémenté — diagnostic structurel et tests ; raccord au workflow dans le point de génération bornée. | -- | -- |
-| [2026ah](2026-11-04-renouvellement-lease-ateam-appels-bloquants.md) | Renouvellement de la lease A-Team pendant les appels attendus | Implémenté — service et tests de lease ; aucune qualité artistique certifiée. | -- | -- |
-| [2026ai](2026-11-04-rpe-handoffs-natifs-a-team.md) | ADR — RPE sur les handoffs natifs A-Team | Voir le fichier | -- | -- |
-| [2026aj](2026-11-04-sections-redigees-et-revues-du-scenario.md) | Sections rédigées et revues du scénario | Voir le fichier | -- | -- |
+| [2026x](2026-11-04-consignes-et-diagnostics-des-lignes-de-scene.md) | Consignes et diagnostics des lignes de scène | Voir le fichier | -- | -- |
+| [2026y](2026-11-04-deadline-http-modele-sous-autorite.md) | Délai HTTP du modèle aligné sur le délai autorisé | Implémenté — tests de transport ; qualification rédactionnelle séparée. | -- | -- |
+| [2026z](2026-11-04-dpb-chaine-native-code.md) | DPB : qualifier la chaîne native de réparation de code | Voir le fichier | -- | -- |
+| [2026aa](2026-11-04-ett-inspection-artefact-de-mission.md) | ADR — Relier une inspection ETT complète à une mission native | Voir le fichier | -- | -- |
+| [2026ab](2026-11-04-gqel-bornes-et-reparations-des-scenes.md) | Bornes et réparations des scènes sous le contrat GQEL | Implémenté et testé ; qualité rédactionnelle à qualifier sur modèle réel. | -- | -- |
+| [2026ac](2026-11-04-gqel-generation-native-par-scenes-et-citations-bornees.md) | ADR — Génération créative native par scènes et citations bornées | Voir le fichier | -- | -- |
+| [2026ad](2026-11-04-incarnation-adn-clinique-workers-topologiques.md) | ADN et clinique avant l'exécution des workers topologiques | Voir le fichier | -- | -- |
+| [2026ae](2026-11-04-lignes-natives-bornees-et-grammaire-scene.md) | Lignes natives bornées et grammaire de scène | Voir le fichier | -- | -- |
+| [2026af](2026-11-04-mission-mecanismes-integres.md) | Préparation et qualification des mécanismes d'une mission native | Voir le fichier | -- | -- |
+| [2026ag](2026-11-04-oracle-javascript-borne-et-graphe-mission.md) | Oracle JavaScript borné et sources du graphe de mission | Voir le fichier | -- | -- |
+| [2026ah](2026-11-04-ordre-contexte-natif-et-donnees-de-scene.md) | Contexte natif complet avant les données exactes de génération | Implémenté pour la sérialisation ; bénéfice rédactionnel à mesurer. | -- | -- |
+| [2026ai](2026-11-04-phases-mutation-primitives.md) | ADR — Phases de mutation et primitives exécutables | Voir le fichier | -- | -- |
+| [2026aj](2026-11-04-preservation-erreur-execution-cloture-protocoles.md) | Préserver l’erreur d’exécution pendant la clôture des protocoles | Implémenté et vérifié par régression locale. | -- | -- |
+| [2026ak](2026-11-04-preuves-agentiques-transaction-stable.md) | Réutiliser les preuves agentiques dans une transaction stable | Voir le fichier | -- | -- |
+| [2026al](2026-11-04-refus-plans-causaux-copies-dominants.md) | Refuser les copies causales dominantes avant la rédaction des scènes | Implémenté et vérifié localement ; effet sur le modèle réel à mesurer. | -- | -- |
+| [2026am](2026-11-04-refus-repetition-scenes-natives.md) | Refus des boucles et copies de corps dans les scènes natives | Implémenté — diagnostic structurel et tests ; raccord au workflow dans le point de génération bornée. | -- | -- |
+| [2026an](2026-11-04-renouvellement-lease-ateam-appels-bloquants.md) | Renouvellement de la lease A-Team pendant les appels attendus | Implémenté — service et tests de lease ; aucune qualité artistique certifiée. | -- | -- |
+| [2026ao](2026-11-04-rpe-handoffs-natifs-a-team.md) | ADR — RPE sur les handoffs natifs A-Team | Voir le fichier | -- | -- |
+| [2026ap](2026-11-04-scope-et-preuves-des-experiences-de-competence.md) | Scope et preuves des expériences de compétence | Voir le fichier | -- | -- |
+| [2026aq](2026-11-04-sections-redigees-et-revues-du-scenario.md) | Sections rédigées et revues du scénario | Voir le fichier | -- | -- |
+| [2026ar](2026-11-04-transmission-duree-worker-avant-scellement.md) | Transmettre la durée du worker avant son scellement | Voir le fichier | -- | -- |
+| [2026as](2026-11-05-citations-indexees-relectures-gqel.md) | Citations indexées dans les relectures GQEL | Voir le fichier | -- | -- |
+| [2026at](2026-11-05-cloture-biome-depuis-runs-verifies.md) | Clôture Biome depuis les runs vérifiés | Voir le fichier | -- | -- |
+| [2026au](2026-11-05-conserver-contrats-workers-et-refus-types.md) | Conserver les contrats des workers et les refus A-Team typés | Voir le fichier | -- | -- |
+| [2026av](2026-11-05-evaluations-mission-apres-preuves-code.md) | Évaluer la mission après les preuves de code natives | Voir le fichier | -- | -- |
+| [2026aw](2026-11-05-frontieres-comportementales-generees-et-recues-hote.md) | Frontières comportementales générées et reçues par l'hôte | Voir le fichier | -- | -- |
+| [2026ax](2026-11-05-identites-mission-trinity.md) | Identités des runs et cellules de comparaison Trinity | Voir le fichier | -- | -- |
+| [2026ay](2026-11-05-oracle-arithmetique-et-perimetre-trinity.md) | Oracle arithmétique borné et périmètre des missions Trinity | Voir le fichier | -- | -- |
+| [2026az](2026-11-05-rejeu-preuves-creatives.md) | Rejeu des preuves pour les livrables créatifs | Voir le fichier | -- | -- |
 | [2026ba](2026-11-14-isolation-processus-runner-frontieres.md) | Isolation du processus des frontières comportementales | Accepté | 2026-11-14 | sécurité, exécution locale, preuves de code |
 
 Le dossier [GNS](../01-concepts/gns.md) s'appuie sur les décisions existantes :

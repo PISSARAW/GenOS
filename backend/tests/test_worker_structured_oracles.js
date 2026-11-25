@@ -32,10 +32,12 @@ function assertRefuted(input, strategy, mutate) {
 const scope = { mission: { scope: 'fixture://scope', limits: { maxIterations: 3, maxStrategyChanges: 2 },
   specialtyNiche: 'scheduling', hostContractId: 'host-fixture', hostCapabilities: ['deterministic_procedure'] } };
 const adaptiveMethod = fixtures.method('adaptive_worker');
+delete adaptiveMethod.parameters.targetMakespan;
+adaptiveMethod.parameters.trials[1].strategy = 'controlled_probe';
 const adaptiveReport = scoped.runAdaptive(adaptiveMethod, { mission: { workerContract: { mission: scope.mission,
   limits: scope.mission.limits } }, deadline: Date.now() + 10000 });
 const adaptive = subject({ kind: 'adaptive_worker', domain: 'adaptive_strategy', workerContract: {},
-  report: adaptiveReport });
+  report: adaptiveReport, method: adaptiveMethod });
 const adaptiveContent = adaptiveReport.evidenceReport.workerArtifact.content;
 assert.equal(new Set(adaptiveContent.strategyTrace.map((item) => item.strategy)).size, 1);
 assert.ok(adaptiveContent.strategyTrace.every((item) => item.decision === 'retained'));

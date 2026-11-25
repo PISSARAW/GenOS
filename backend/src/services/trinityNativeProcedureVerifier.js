@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const verifierTrust = require('./verifierTrustRegistry');
 const verifierReceipts = require('./epistemicVerifierReceiptService');
 const cryptoDigest = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -32,7 +33,8 @@ function validJob(job) {
 
 function scheduleLpt(jobs, machines) {
   const loads = Array.from({ length: machines }, () => ({ jobs: [], load: 0 }));
-  for (const job of [...jobs].sort((a, b) => b.duration - a.duration || a.id.localeCompare(b.id))) {
+  for (const job of [...jobs].sort((a, b) => b.duration - a.duration
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     let target = 0;
     for (let index = 1; index < loads.length; index += 1) if (loads[index].load < loads[target].load) target = index;
     loads[target].jobs.push(job.id);
@@ -68,12 +70,7 @@ function receiptMatches(procedure, receipt, output) {
 function outputsOf(context) {
   const { world, method, procedures, receipts } = context;
   if (method.methodId === 'adapt_procedure') {
-    const computed = procedures.map((procedure) => expectedLpt(procedure.parameters));
-    if (computed.some((value, index) => !validComputedReceipt(value, procedures[index], receipts[index]))) return null;
-    const best = computed.reduce((winner, value, index) => value.makespan < computed[winner].makespan ? index : winner, 0);
-    const content = world.report.workerArtifact.content;
-    if (JSON.stringify(content.result) !== JSON.stringify(computed[best])) return null;
-    return computed[best];
+    return adaptiveOutput(world, method);
   }
   const procedure = procedures[0];
   const output = world.report.workerArtifact.content.result;
@@ -82,8 +79,19 @@ function outputsOf(context) {
     && receiptMatches(procedure, receipts[0], output) ? output : null;
 }
 
-function validComputedReceipt(value, procedure, receipt) {
-  return Boolean(value) && receiptMatches(procedure, receipt, value);
+function adaptiveOutput(world, method) {
+  const result = world.report.workerArtifact.content;
+  const checks = require('./epistemic/oracleObservationChecks');
+  const subject = { domain: 'adaptive_strategy', method, result };
+  const verified = ['adaptive_trial_map', 'adaptive_trial_replay'].every(strategy =>
+    checks.checkObservation(subject, strategy).status === 'verified');
+  return verified ? result.result : null;
+}
+
+function validContract(method, procedures, receipts) {
+  if (method?.version !== 1 || !procedures.length || !receipts.length) return false;
+  return method.methodId === 'adapt_procedure'
+    ? receipts.length <= procedures.length : procedures.length === receipts.length;
 }
 
 function audit(context) {
@@ -93,10 +101,10 @@ function audit(context) {
   const method = methodContract(report);
   const procedures = proceduresOf(method);
   const receipts = procedureReceiptsOf(content, method);
-  if (method?.version !== 1 || !procedures.length || procedures.length !== receipts.length) return invalid(world, 'native_lpt_contract_missing');
+  if (!validContract(method, procedures, receipts)) return invalid(world, 'native_lpt_contract_missing');
   const output = outputsOf({ world, method, procedures, receipts });
   if (!output) return invalid(world, 'independent_lpt_replay_or_receipt_mismatch');
-  const robustness = orderRobustness(procedures[0].parameters, output);
+  const robustness = orderRobustness({ method, procedures, receipts }, output);
   if (robustness === null) return invalid(world, 'native_lpt_input_order_perturbation_failed');
   const runCheck = checkExecutionRun(run);
   if (runCheck.reason) return invalid(world, runCheck.reason);
@@ -116,13 +124,19 @@ function checkExecutionRun(run) {
   return { latencyMs };
 }
 
-function orderRobustness(parameters, output) {
+function orderRobustness(context, output) {
+  const parameters = context.procedures[0].parameters;
+  if (context.method.methodId === 'adapt_procedure'
+    && context.receipts.some(receipt => receipt.methodId === 'bounded_search')) {
+    return require('./epistemic/oracleAdaptiveTrialChecks').searchOrderMatches(parameters, output) ? 0.5 : null;
+  }
   const reversed = expectedLpt({ ...parameters, jobs: [...parameters.jobs].reverse() });
-  return reversed && JSON.stringify(reversed) === JSON.stringify(output) ? 0.5 : null;
+  return reversed && isDeepStrictEqual(reversed, output) ? 0.5 : null;
 }
 
 function verified(context) {
   const { world, report, receipts, run, output, latencyMs, robustness } = context;
+  const methodId = methodContract(report)?.methodId === 'adapt_procedure' ? 'adapt_procedure' : 'lpt';
   const evidenceId = `native-lpt-audit-${world.worldNumber}-${cryptoDigest([receipts.map((item) => item.id), output, latencyMs, robustness]).slice(0, 20)}`;
   const evidenceDigest = `sha256:${cryptoDigest({ agentId: world.agentId, runId: run.id,
     receipts: receipts.map((item) => item.id), output, latencyMs, robustness })}`;
@@ -143,7 +157,7 @@ function verified(context) {
   const evidenceVectorEvidence = Object.fromEntries(dimensions.map((key) => [key, [evidenceId]]));
   return { ...world, report: { ...report, evidence: [...(report.evidence || []), ...receiptEvidence, { id: evidenceId, verificationReceipt }],
     evidenceVector, evidenceVectorEvidence, budgetStatus: 'within', latencyMs,
-    nativeProcedureVerification: { status: 'verified', methodId: 'lpt', executionRunId: run.id, evidenceId, latencyMs } } };
+    nativeProcedureVerification: { status: 'verified', methodId, executionRunId: run.id, evidenceId, latencyMs } } };
 }
 
 async function verifyWorld(db, world) {

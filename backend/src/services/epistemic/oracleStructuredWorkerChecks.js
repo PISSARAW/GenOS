@@ -18,26 +18,8 @@ function check(subject, strategy) {
 }
 
 function checkAdaptive(subject, strategy) {
-  const { trials } = subject.method.parameters;
-  if (!boundedAdaptiveTrials(trials)) return outcome(false, 'adaptive_fixture_out_of_bounds', strategy);
-  const calculate = strategy === 'adaptive_trial_map' ? lptMap : lptReplay;
-  const expected = trials.map((trial) => calculate(trial.procedure.parameters));
-  const receipts = subject.result.trialReceipts || [];
-  const best = expected.reduce((selected, value) => value.makespan < selected.makespan ? value : selected);
-  const trace = trials.map((trial, index) => ({ strategy: trial.strategy,
-    decision: 'retained',
-    reason: `Controlled probe ${index + 1}; the declared strategy is unchanged and observed makespan is ${expected[index].makespan}.`,
-    evidence: [receipts[index]?.id] }));
-  const validReceipts = receipts.length === trials.length && receipts.every((receipt, index) =>
-    receiptMatches(receipt, 'lpt', expected[index]));
-  const valid = validReceipts && isDeepStrictEqual(subject.result.strategyTrace, trace)
-    && isDeepStrictEqual(subject.result.result, best);
-  return outcome(valid, 'adaptive_trials_recomputed', strategy);
-}
-
-function boundedAdaptiveTrials(trials) {
-  return Array.isArray(trials) && trials.length <= 12 && trials.every((trial) =>
-    trial.procedure?.methodId === 'lpt' && trial.procedure.parameters?.jobs?.length <= 16);
+  return require('./oracleAdaptiveTrialChecks').check(subject, strategy,
+    { lptMap, lptReplay, validLptInput });
 }
 
 function checkNiche(subject, strategy) {

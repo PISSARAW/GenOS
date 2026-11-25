@@ -2,6 +2,8 @@
 
 const { runProcedure, SUPPORTED } = require('./deterministicWorkerProcedures');
 const { methodInput, error, text, list, resultReport } = require('./workerNativeEvidence');
+const schedulingSearch = require('./workerBoundedScheduling');
+const { digest } = require('../trinityProvenanceValues');
 
 function assertProcedure(procedure) {
   if (procedure?.version !== 1 || !SUPPORTED.has(procedure.methodId)) {
@@ -77,7 +79,7 @@ function runHost(method, context) {
 }
 
 function validTrial(trial) {
-  return trial?.strategy === 'controlled_probe'
+  return ['controlled_probe', 'bounded_search'].includes(trial?.strategy)
     && trial.procedure?.methodId === 'lpt';
 }
 
@@ -85,14 +87,24 @@ function assertAdaptiveInput(method) {
   const input = methodInput(method, 'adapt_procedure');
   if (!list(input.trials, validTrial, 20)) {
     throw error('WORKER_ADAPTATION_INVALID',
-      "Only the 'controlled_probe' LPT strategy is implemented; use 1-20 trials with that strategy.");
+      'Use 1-20 LPT trials with controlled_probe or bounded_search.');
   }
   input.trials.forEach((trial) => assertProcedure(trial.procedure));
+  for (const trial of input.trials) {
+    if (trial.strategy === 'bounded_search') schedulingSearch.assertBounds(trial.procedure.parameters);
+  }
+  assertTarget(input.targetMakespan);
   const baseline = JSON.stringify(input.trials[0].procedure.parameters);
   if (input.trials.some((trial) => JSON.stringify(trial.procedure.parameters) !== baseline)) {
     throw error('WORKER_ADAPTATION_INVALID', 'Trials must preserve the same assigned problem.');
   }
   return true;
+}
+
+function assertTarget(target) {
+  if (target !== undefined && (!Number.isSafeInteger(target) || target < 1)) {
+    throw error('WORKER_ADAPTATION_INVALID', 'targetMakespan must be a positive safe integer.');
+  }
 }
 
 function assertTrialBudget(trials, limits) {
@@ -106,16 +118,46 @@ function runAdaptive(method, context) {
   assignedScope(context.mission);
   const trials = method.parameters.trials;
   assertTrialBudget(trials, context.mission.workerContract.limits);
-  const executions = trials.map((trial) => ({ strategy: trial.strategy, ...runProcedure(trial.procedure) }));
+  const executions = executeTrials(method.parameters, context);
   const strategyTrace = executions.map((execution, index) => ({ strategy: execution.strategy,
-    decision: 'retained',
-    reason: `Controlled probe ${index + 1}; the declared strategy is unchanged and observed makespan is ${execution.output.makespan}.`,
+    ...trialDecision(executions, index),
     evidence: [execution.receipt.id] }));
   const selected = executions.reduce((best, item) => item.output.makespan < best.output.makespan ? item : best);
+  if (method.parameters.targetMakespan !== undefined && selected.output.makespan > method.parameters.targetMakespan) {
+    throw Object.assign(error('WORKER_ADAPTATION_TARGET_UNMET', 'The bounded strategies did not reach the assigned makespan target.'),
+      { strategyTrace, trialReceipts: executions.map(item => item.receipt) });
+  }
   return resultReport(method, { strategyTrace, result: selected.output,
     trialReceipts: executions.map((item) => item.receipt) }, { type: 'dossier',
     statement: `${executions.length} bounded strategy trials executed; best observed makespan ${selected.output.makespan}.`,
     sourceRefs: executions.map((item) => item.receipt.id) });
+}
+
+function executeTrials(input, context) {
+  const executions = [];
+  for (const trial of input.trials) {
+    const result = trial.strategy === 'bounded_search'
+      ? schedulingSearch.run(trial.procedure, context) : runProcedure(trial.procedure);
+    executions.push({ strategy: trial.strategy, ...result, receipt: trialReceipt(result) });
+    if (input.targetMakespan !== undefined && result.output.makespan <= input.targetMakespan) break;
+  }
+  return executions;
+}
+
+function trialReceipt(result) {
+  const { methodId, parameters, output } = result;
+  const inputDigest = `sha256:${digest({ methodId, parameters })}`;
+  return { schema: 'genos.adaptive-trial/v1', methodId, inputDigest, result: output,
+    id: `solver://sha256:${digest({ methodId, inputDigest, output })}` };
+}
+
+function trialDecision(executions, index) {
+  const execution = executions[index];
+  const previous = executions[index - 1];
+  if (previous && previous.strategy !== execution.strategy) return { decision: 'changed',
+    reason: `Previous makespan ${previous.output.makespan}; changed strategy to ${execution.strategy}; observed makespan ${execution.output.makespan}.` };
+  const label = execution.strategy === 'controlled_probe' ? 'Controlled probe' : 'Bounded search';
+  return { decision: 'retained', reason: `${label} ${index + 1}; the declared strategy is unchanged and observed makespan is ${execution.output.makespan}.` };
 }
 
 module.exports = { assertScopedInput, runScoped, assertNicheInput, runNiche,

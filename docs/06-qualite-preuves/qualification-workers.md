@@ -1,8 +1,11 @@
 # Qualification vérifiable des workers
 
-- **Statut** : C2/C3 vérifiés pour les 19 `WorkerKind` sur Windows et Linux. Sur Linux, le profil workers (32 suites), le benchmark (24/24), la campagne de fautes (19/19), la workspace Rust et le gate qualité passent sur le code de `d00175c2`. Le gate global `npm test` Linux reste en échec intermittent dans `test_daemon_host_process` (`SQLITE_IOERR`) sous WSL 1. La requalification Windows du 2026-10-14 sur `2e0df82f` a passé le profil workers, le benchmark 24 cas et trois campagnes faultées (57/57 scénarios conformes). Les rapports Linux de campagne sont exploratoires car le checkout était modifié.
-- **Date de l'inventaire** : 2026-10-12.
-- **Portée** : les 19 `WorkerKind`, les méthodes du registre Node, les missions persistées et leurs preuves.
+- **Recette du minimum, 2026-11-25** : les 20 types du registre Node ont passé une mission native persistée avec artefact validé et quorum de deux processus indépendants sur Windows. La campagne de fautes est conforme sur 20/20 scénarios : 18 missions vérifiées, une assemblée altérée refusée et un processus bloqué refusé, avec 36 nonces acceptés uniques. Les rapports locaux finaux sont conservés hors dépôt dans `%TEMP%/genos-worker-minimum-20261125/requalified.json` et `resilience.json`. Ces campagnes sont exploratoires, effectuées sur un checkout modifié ; elles qualifient les tâches bornées exercées et ne constituent pas une garantie générale C4.
+- **Garde de couverture** : `test_worker_compliance_native_missions.js` énumère désormais `KINDS`, y compris `math_worker`. `test_worker_native_lifecycle.js` vérifie les arrêts avant exécution pour annulation et échéance expirée sur les 20 types. `test_worker_math_precision.cjs` vérifie les dix tailles d'entrée du calcul intégral et rejette les approximations présentées comme exactes.
+- **Adaptation effective** : la mission d'`adaptive_worker` passe de LPT, de durée maximale sept, à une recherche bornée atteignant six sur le même problème. La trace porte `changed`, les reçus canoniques sont distincts et les deux oracles recalculent l'optimum indépendamment. `test_worker_adaptation.cjs` couvre aussi quarante problèmes, la relecture canonique, l'arrêt anticipé et les falsifications avec digests recalculés. `test_worker_adaptation_mission.cjs` confirme qu'une cible impossible échoue en mission persistée, sans clôture ni promotion. Voir [ADR 0803](../adr/0803-adaptation-native-bornee-et-oracles-independants.md).
+- **Campagnes historiques** : C2/C3 vérifiés pour les 19 `WorkerKind` sur Windows et Linux. Sur Linux, le profil workers (32 suites), le benchmark (24/24), la campagne de fautes (19/19), la workspace Rust et le gate qualité passent sur le code de `d00175c2`. Le gate global `npm test` Linux reste en échec intermittent dans `test_daemon_host_process` (`SQLITE_IOERR`) sous WSL 1. La requalification Windows du 2026-10-14 sur `2e0df82f` a passé le profil workers, le benchmark 24 cas et trois campagnes faultées (57/57 scénarios conformes). Les rapports Linux de campagne sont exploratoires car le checkout était modifié.
+- **Date de l'inventaire historique** : 2026-10-12.
+- **Portée historique** : les 19 `WorkerKind`, les méthodes du registre Node, les missions persistées et leurs preuves.
 
 ## Niveaux de preuve
 
@@ -547,6 +550,9 @@ résoudre pour déclarer le dépôt entièrement qualifié sur cette plateforme.
 ```powershell
 node backend/tests/workerQualificationInventory.cjs
 node backend/tests/test_worker_compliance_native_missions.js
+node backend/tests/test_worker_adaptation.cjs
+node backend/tests/test_worker_adaptation_mission.cjs
+node backend/tests/test_worker_math_precision.cjs
 node backend/tests/run_worker_fault_campaign.cjs "$env:TEMP/genos-worker-fault-campaign.json"
 npm --prefix backend run test:workers
 npm --prefix backend run test:worker-credit

@@ -123,6 +123,10 @@ async function qualify(db, input) {
 }
 
 async function main() {
+  authorityQualification.assertWait({ elapsedMs: 64999.9 });
+  for (const elapsedMs of [60000, 59999, undefined, Number.NaN]) {
+    assert.throws(() => authorityQualification.assertWait({ elapsedMs }), assert.AssertionError);
+  }
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mission-local-worker-'));
   const workspace = path.join(directory, 'workspace');
   await fs.mkdir(workspace);

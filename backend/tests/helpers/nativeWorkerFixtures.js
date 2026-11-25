@@ -22,9 +22,7 @@ function fixtures(root) {
     resident_daemon: method('monitor_samples', { territoryId: 'territory-native', threshold: 2,
       samples: [{ value: 3, sourceRef: 'samples://native/1', observedAt: '2026-10-06T10:00:00Z' }] }),
     bounded_worker: scoped,
-    adaptive_worker: method('adapt_procedure', { trials: [
-      { strategy: 'controlled_probe', procedure: lpt }, { strategy: 'controlled_probe', procedure: lpt }
-    ] }),
+    adaptive_worker: require('./adaptiveWorkerFixture.cjs').method(),
     specialist: method('niche_procedure', { niche: 'scheduling', procedure: lpt }),
     procedural_executor: subset,
     symbiotic_worker: method('host_procedure', { capability: 'deterministic_procedure', procedure: subset }),

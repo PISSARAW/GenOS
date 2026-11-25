@@ -68,15 +68,9 @@ async function missionFor(context) {
   return created[0];
 }
 function complianceMethod(kind) {
-  const local = localComplianceMethod(kind);
+  const local = localComplianceMethod(kind) || structuredWorkers.proofMethod(kind);
   if (local) return local;
   if (kind === 'procedural_executor') return require('./helpers/workerComplianceProceduralMethod.cjs').select();
-  if (kind === 'formal_worker' && process.env.GENOS_COMPLIANCE_LEAN_VERSION) {
-    return { version: 1, methodId: 'formal_proof', parameters: {
-      claim: '2 + 2 = 4', toolchainVersion: process.env.GENOS_COMPLIANCE_LEAN_VERSION
-    } };
-  }
-  if (kind === 'formal_worker') return { version: 1, methodId: 'check_arithmetic', parameters: { claim: '2 + 2 = 4' } };
   if (kind === 'verifier_worker' && process.env.GENOS_COMPLIANCE_DETERMINISTIC_VERIFIER === '1') {
     const procedure = { version: 1, methodId: 'subset_sum', parameters: { values: [3, 5, 7], target: 10 } };
     const candidateReceipt = require('../src/services/agents/deterministicWorkerProcedures').runProcedure(procedure).receipt;

@@ -7,6 +7,7 @@ const authority = require('../../src/services/missionEnvelopeAuthority');
 const state = require('../../src/services/missionEnvelopeAuthorityState');
 
 const LATENCY_MS = 300000;
+const FORMER_MINUTE_MS = 60000;
 const RESPONSE_DELAY_MS = 65000;
 const PROTECTED_RESERVE_MS = Math.floor(LATENCY_MS / 20);
 
@@ -51,7 +52,7 @@ async function assertUnchangedAndLive(db, observed) {
 async function qualify(db, input) {
   assert.equal(input.observations.length, 1, 'Exactly one controlled model response is expected');
   const observed = input.observations[0];
-  assert.ok(observed.elapsedMs >= RESPONSE_DELAY_MS, 'The controlled provider must really wait beyond the former minute budget');
+  assertWait(observed);
   for (const native of observed.authorities) await assertUnchangedAndLive(db, native);
   const native = observed.authorities.find(item => item.agentId === 'protocol-local-worker');
   assert.equal(native.runId, input.run.id);
@@ -72,4 +73,9 @@ async function qualify(db, input) {
     authorityRenewed: false, expiryStillRefused: true, promotionAllowed: false }));
 }
 
-module.exports = { budget, respond, qualify, LATENCY_MS, PROTECTED_RESERVE_MS };
+function assertWait(observed) {
+  assert.ok(Number.isFinite(observed.elapsedMs) && observed.elapsedMs > FORMER_MINUTE_MS,
+    `The controlled provider must really wait beyond the former minute budget; observed ${observed.elapsedMs}ms for configured ${RESPONSE_DELAY_MS}ms`);
+}
+
+module.exports = { budget, respond, qualify, assertWait, LATENCY_MS, PROTECTED_RESERVE_MS };

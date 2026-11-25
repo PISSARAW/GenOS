@@ -58,13 +58,21 @@ function close(left, right) {
   return Number.isFinite(left) && Number.isFinite(right) && Math.abs(left - right) <= TOLERANCE;
 }
 
+function precisionMatches(item, index) {
+  if (item.precision !== (index <= 3 ? 'exact' : 'numeric')) return false;
+  if (index > 3) return true;
+  const coefficient = index === 3 ? 21599 / 43200 : 0.5;
+  return Number.isFinite(item.numeric) && Math.abs(item.numeric - Math.PI * coefficient) <= 1e-12;
+}
+
 function metadataMatches(item, index) {
+  if (!precisionMatches(item, index)) return false;
   const observed = { numerator: item.numerator, denominator: item.denominator, deficit: item.deficit };
   if (index <= 2) return item.exact === 'pi/2'
     && isDeepStrictEqual(observed, { numerator: 1, denominator: 2, deficit: '0' });
   if (index === 3) return item.exact === '21599*pi/43200'
     && isDeepStrictEqual(observed, { numerator: 21599, denominator: 43200, deficit: 'pi/43200' });
-  return String(item.exact).startsWith('pi*')
+  return item.exact === null
     && isDeepStrictEqual(observed, { numerator: null, denominator: null, deficit: null });
 }
 
@@ -92,7 +100,9 @@ function summaryMatches(result, termCount) {
   const observed = { I_2: result.I_2, I_3: result.I_3,
     symmetryBrokenAt: result.symmetryBrokenAt,
     borweinHeuristicAppliesToPrimes: result.borweinHeuristicAppliesToPrimes };
-  return isDeepStrictEqual(observed, expected);
+  return isDeepStrictEqual(observed, expected)
+    && result.I_2_numeric === (result.results?.I_2?.numeric ?? null)
+    && result.I_3_numeric === (result.results?.I_3?.numeric ?? null);
 }
 
 function resultMatches(subject, strategy) {

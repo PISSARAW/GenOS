@@ -21,12 +21,21 @@ function enabled(kind) {
   return flag && process.env[`GENOS_COMPLIANCE_DETERMINISTIC_${flag}`] === '1';
 }
 
+function proofMethod(kind) {
+  if (kind === 'math_worker') return { version: 1, methodId: 'compute_integral',
+    parameters: { terms: [2, 3, 5] } };
+  if (kind !== 'formal_worker') return null;
+  if (process.env.GENOS_COMPLIANCE_LEAN_VERSION) {
+    return { version: 1, methodId: 'formal_proof', parameters: {
+      claim: '2 + 2 = 4', toolchainVersion: process.env.GENOS_COMPLIANCE_LEAN_VERSION
+    } };
+  }
+  return { version: 1, methodId: 'check_arithmetic', parameters: { claim: '2 + 2 = 4' } };
+}
+
 function adaptive() {
-  const procedure = { version: 1, methodId: 'lpt', parameters: {
-    jobs: [{ id: 'A', duration: 5 }, { id: 'B', duration: 4 }, { id: 'C', duration: 3 }], machines: 2 } };
-  return { version: 1, methodId: 'adapt_procedure', parameters: { trials: [
-    { strategy: 'controlled_probe', procedure }, { strategy: 'controlled_probe', procedure }
-  ] } };
+  const target = Number(process.env.GENOS_COMPLIANCE_ADAPTIVE_TARGET || 6);
+  return require('./helpers/adaptiveWorkerFixture.cjs').method(target);
 }
 
 function subsetProcedure() {
@@ -59,12 +68,18 @@ function medical() {
 
 function references(kind, report, scenario) {
   const content = report?.workerArtifact?.content;
-  if (kind === 'adaptive_worker') return content?.trialReceipts?.length === 2
-    && content.trialReceipts.every((receipt) => solverRef(receipt.id));
+  if (kind === 'adaptive_worker') return adaptiveReference(content);
   if (kind === 'specialist' || kind === 'symbiotic_worker') return solverRef(content?.procedureReceipt?.id);
   const refs = report?.workerArtifact?.provenance?.sourceRefs || [];
   return refs.includes(scenario.sourceRef) && (kind !== 'medical_worker'
     || content?.caseScope === 'synthetic_educational');
+}
+
+function adaptiveReference(content) {
+  return content?.trialReceipts?.length === 2 && content.result?.makespan === 6
+    && content.strategyTrace?.[1]?.decision === 'changed'
+    && new Set(content.trialReceipts.map(receipt => receipt.id)).size === 2
+    && content.trialReceipts.every(receipt => solverRef(receipt.id));
 }
 
 function hostCapabilities(kind) {
@@ -74,4 +89,4 @@ function hostCapabilities(kind) {
 
 function solverRef(value) { return /^solver:\/\/sha256:[a-f0-9]{64}$/.test(value || ''); }
 
-module.exports = { method, enabled, references, hostCapabilities };
+module.exports = { method, enabled, references, hostCapabilities, proofMethod };
