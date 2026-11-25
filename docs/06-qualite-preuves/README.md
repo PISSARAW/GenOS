@@ -1,5 +1,7 @@
 # 06 — Qualité et preuves
 
+- [Qualification minimale des daemons](qualification-minimale-daemons-2026-11-25.md) — parcours des dix phénotypes, récupération documentaire, provenance, passation et contrôles locaux.
+
 - [Le Dernier Sas — reprise du 5 novembre](dernier-sas-reprise-sept-protocoles-2026-11-05.md) — correctifs des relectures, refus conservés et qualification de la nouvelle mission.
 
 - [Expiration d’autorité et qualification native](correction-expiration-autorite-cooperation-2026-11-04.md) — budgets avant admission, échéances cliniques et absolues, correctifs et preuves d’exécution.

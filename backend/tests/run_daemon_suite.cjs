@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const pattern = /^test_(daemon_|resident_daemon|holobiont_resident_daemon|rhizome_daemon|topology_daemon|apoptosis_and_daemon|controlled_finding_runner|morphogenesis_control_daemon_findings).*\.js$/;
+const pattern = /^test_(daemon_|resident_daemon|holobiont_resident_daemon|rhizome_daemon|topology_daemon|apoptosis_and_daemon|controlled_finding_runner|morphogenesis_control_daemon_findings).*\.(?:js|cjs|mjs)$/;
 
 function runTest(test) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'genos-daemon-suite-'));

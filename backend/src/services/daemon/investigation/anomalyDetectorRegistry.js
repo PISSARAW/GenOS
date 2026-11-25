@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const jsAdapter = require('../cartography/languageAdapters/javascriptAdapter');
 const eventLog = require('../daemonEventLog');
+const { documentationUpdated } = require('./documentationChanges');
 
 const customDetectors = new Map();
 
@@ -309,7 +310,7 @@ function detectStaleDocumentation(context) {
   const changed = new Set(context.files || []);
   for (const file of changed) {
     const doc = siblingDocPath(context, file);
-    if (!doc || changed.has(doc)) continue;
+    if (!doc || documentationUpdated(context, { source: file, documentation: doc })) continue;
     observations.push({
       territoryId: context.territoryId,
       headSha: context.headSha,
