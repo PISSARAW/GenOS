@@ -219,4 +219,4 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.stack); process.exitCode = 1; });
 
-module.exports = { protocol, identity, modelPin, ready, execute, run, main };
+module.exports = { protocol, identity, modelPin, ready, native, execute, run, main };

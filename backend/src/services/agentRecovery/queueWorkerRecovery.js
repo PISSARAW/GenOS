@@ -111,6 +111,8 @@ async function queueFailure(mission, event) {
 }
 
 function queueWorkerRecovery(mission, event) {
+  const bounded = require('./testOnlyRecovery').close(mission, event);
+  if (bounded) return Promise.resolve(bounded);
   const workerId = mission.agentId || mission.id;
   const previous = queueingWorkers.get(workerId) || Promise.resolve();
   const queued = previous.catch(() => {}).then(() => queueFailure(mission, event));

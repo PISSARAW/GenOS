@@ -41,6 +41,9 @@ function sourceMatches(bytes, expected) {
 async function verify(filename) {
   const files = evidence.archive(filename);
   const protocol = evidence.json(files, 'protocol.json');
+  if (protocol.schema === 'genos.worker-code-single-repair/v1') {
+    return require('../code-repair/verify.cjs').verify(files);
+  }
   if (protocol.schema === 'genos.worker-label-three-arms/v1') {
     return require('../three-arms/verify.cjs').verify(files);
   }

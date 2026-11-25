@@ -44,6 +44,7 @@ async function main() {
   await assert.rejects(repair.run({ mission: context.normalizedMission,
     runAttempt: async () => { calls++; throw failure; } }), error => error === failure);
   assert.equal(calls, 1, 'A failed test is retained without a second generation or artificial success');
+  await require('./workerSingleTestRepairChecks.cjs')();
   console.log('Inference ceilings: output cap, one failed attempt, invalid limits and sealed-context tampering: PASS');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

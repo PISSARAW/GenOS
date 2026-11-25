@@ -1,0 +1,19 @@
+{
+  "schema": "genos.worker-code-single-repair/v1",
+  "model": {"name": "qwen2.5-coder:7b", "digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364"},
+  "seeds": [17, 29, 43],
+  "modes": [{"id": "one_shot", "attempts": 1}, {"id": "one_repair", "attempts": 2}],
+  "codeParentTokens": 16000,
+  "codeEffectiveWorkerTokens": 9600,
+  "contextTokens": 8192,
+  "outputTokens": 1024,
+  "latencyMs": 300000,
+  "timeoutMs": 450000,
+  "selection": "One bounded-code fixture, Euclidean remainder, 264 immutable public test inputs; six persisted native missions.",
+  "treatment": "At most one test-guided correction after WORKER_TESTS_FAILED. No retry for schema, provider, environment or authority failures. Stop on initial success. The sealed testRepairOnly policy also closes autonomous recovery-worker dispatch after the local attempts. Existing isolated candidate retention, leases and native promotion gates remain active.",
+  "fairness": "Same model digest, real provider seed, task template, total parent/worker budgets, output cap, commands and file lease. Mode order alternates by seed. Native identities and workspace paths may differ; preserve request hashes and compare initial candidates rather than assuming identical prompts.",
+  "budgetScope": "Total tokens across all calls, including failed attempts and correction context. Output cap is per call, never a fresh total allowance. Missing usage stays unknown. No forced second call.",
+  "labels": "Adapter outcome before external grading. Success requires the applied artifact, executed public tests and two accepted native code oracles. Final grader remains separate and is not feedback to the model.",
+  "feedback": "Actual stdout/stderr of the immutable public npm test and the failed candidate, through the existing repair loop. No modulo-specific repair rule or supplied solution added to the repair prompt.",
+  "scope": "Exploratory comparison on three seeds of one fixed task, not a general code benchmark. Historical 1/3 results are context only: this run applies seeds and inference caps explicitly. All trials and failures are retained; no post-launch changes or selective reruns."
+}

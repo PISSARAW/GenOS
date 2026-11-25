@@ -54,7 +54,7 @@ async function missionFor(context) {
   const codeMission = boundedCode.enabled(kind);
   const modelBudgetScope = codeMission ? context.parentControl.modelBudgetScope : null;
   const strategy = await contracts.getLatestContract(db, parentId, workspaceId);
-  const missionOptions = dossierCases.missionOptions(kind);
+  const missionOptions = { ...dossierCases.missionOptions(kind), ...boundedCode.inferenceFields(kind) };
   const assignment = { workerKind: kind, role: boundedCode.workerRole(kind), label: `compliance-${kind}`,
     hypothesis: `Produce the contract artifact from ${scenario.sourceRef}.`, capabilities: [], modelTier: 'Local',
     specialtyNiche: 'scheduling', nicheDomain: 'scheduling',
@@ -380,7 +380,7 @@ async function executeWorkerMission(context) {
   const timeoutMs = Number(process.env.GENOS_COMPLIANCE_LATENCY_MS) || 180000;
   try {
     const nativeObservation = ['procedural_executor', 'formal_worker'].includes(kind);
-    return await runtime.startMission({ agentId: worker.agentId, missionId, orchestratorAgentId: parentId, modelBudgetScope: worker.modelBudgetScope, role: worker.role, workerKind: kind, workerContract: metadata.workerContract, methodContract: worker.methodContract, prompt: worker.prompt, workspaceId: worker.workspaceId || workspaceId, workspaceRoot: worker.workspaceRoot || rootWorkspace, workspaceProvisioned: true, executor: 'local', localRuntime: true, localModel: model, modelTier: 'Local', timeoutMs, executionBudget: { ...worker.executionBudget, tokens: boundedCode.tokens(kind), events: 40, latencyMs: timeoutMs }, executionPolicy: { ...boundedCode.executionPolicy(kind), silentUpdates: true }, toolLease: worker.toolLease || [], silentUpdates: true, ...(perceptionProbe.INPUT ? { continuousExecution: { mode: nativeObservation ? 'observe' : 'control', files: [perceptionProbe.INPUT], intervalMs: 100, ...(nativeObservation ? { observationWindowMs: 2500 } : {}) } } : {}) });
+    return await runtime.startMission({ ...boundedCode.inferenceFields(kind), agentId: worker.agentId, missionId, orchestratorAgentId: parentId, modelBudgetScope: worker.modelBudgetScope, role: worker.role, workerKind: kind, workerContract: metadata.workerContract, methodContract: worker.methodContract, prompt: worker.prompt, workspaceId: worker.workspaceId || workspaceId, workspaceRoot: worker.workspaceRoot || rootWorkspace, workspaceProvisioned: true, executor: 'local', localRuntime: true, localModel: model, modelTier: 'Local', timeoutMs, executionBudget: { ...worker.executionBudget, tokens: boundedCode.tokens(kind), events: 40, latencyMs: timeoutMs }, executionPolicy: { ...boundedCode.executionPolicy(kind), silentUpdates: true }, toolLease: worker.toolLease || [], silentUpdates: true, ...(perceptionProbe.INPUT ? { continuousExecution: { mode: nativeObservation ? 'observe' : 'control', files: [perceptionProbe.INPUT], intervalMs: 100, ...(nativeObservation ? { observationWindowMs: 2500 } : {}) } } : {}) });
   } catch (error) { return { error: error.message, errorCode: error.code || null }; }
 }
 

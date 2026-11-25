@@ -306,6 +306,7 @@ function repairPrompt(context) {
 function canRetry(context) {
   const limits = require('./workerInferenceLimits').resolve(context.mission);
   if (limits && context.attempt >= limits.attempts) return false;
+  if (limits?.testRepairOnly && context.error.code !== 'WORKER_TESTS_FAILED') return false;
   if (!isCodeWorker(context.mission)
     || !repairableFailure(context.error)) return false;
   if (context.error.code === 'WORKER_OUTPUT_SCHEMA_VIOLATION'

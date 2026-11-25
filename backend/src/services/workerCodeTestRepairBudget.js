@@ -1,7 +1,8 @@
 'use strict';
 
 function isCodeWorker(mission) {
-  return mission.localCodeWorker === true || mission.executionPolicy?.localCodeWorker === true;
+  return mission.localCodeWorker === true || mission.executionPolicy?.localCodeWorker === true
+    || require('./workerEvidenceLocalPrompt').isCodeWorkerMission(mission);
 }
 function latencyBudget(mission) {
   const values = [mission.timeoutMs, mission.executionBudget?.latencyMs]

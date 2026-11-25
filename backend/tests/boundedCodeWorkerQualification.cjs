@@ -35,7 +35,7 @@ function prepare(root) {
     "const evaluate = new Function('a', 'b', 'return (' + expression + ');');",
     'for (let a = -16; a <= 16; a += 1) {',
     '  for (let b = 1; b <= 8; b += 1) {',
-    '    assert.ok(evaluate(a, b) === ((a % b) + b) % b, JSON.stringify({ a, b }));',
+    '    assert.equal(evaluate(a, b), ((a % b) + b) % b, JSON.stringify({ a, b }));',
     '  }',
     '}',
     ''
@@ -48,10 +48,24 @@ function prompt(sourceRef) {
 
 function workerRole(kind) { return enabled(kind) ? 'implementation' : kind; }
 
+function inferenceFields(kind) {
+  if (!enabled(kind) || !process.env.GENOS_COMPLIANCE_CODE_SEED) return {};
+  const seed = Number(process.env.GENOS_COMPLIANCE_CODE_SEED);
+  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 2147483647) throw Error('Invalid compliance code seed');
+  return { identityExperimentSeed: seed, localContextTokens: 8192 };
+}
+
+function inferencePolicy() {
+  if (!process.env.GENOS_COMPLIANCE_CODE_ATTEMPTS) return {};
+  const attempts = Number(process.env.GENOS_COMPLIANCE_CODE_ATTEMPTS);
+  if (![1, 2].includes(attempts)) throw Error('Compliance code allows one or two total attempts');
+  return { inferenceLimits: { attempts, outputTokens: 1024, testRepairOnly: true } };
+}
+
 function executionPolicy(kind) {
   const code = enabled(kind);
   return { allowFileEdits: code, explicitWriteLease: code, silentUpdates: true,
-    ...(code ? { allowedCommands: ['npm test'],
+    ...(code ? { ...inferencePolicy(), allowedCommands: ['npm test'],
       allowedWritePaths: ['src/answer.gexpr'] } : {}) };
 }
 
@@ -110,10 +124,17 @@ async function verify(input) {
   const metadata = await input.db.get('SELECT metadata_json FROM agents WHERE id=?', input.workerId);
   const workerContract = JSON.parse(metadata.metadata_json).workerContract;
   return { verified: completionVerified(input.missionResult, { tests, start, verifier, checks, persisted }),
+    repairAttempts: await repairHistory(input),
     tokenBudgets: { parent: tokens('bounded_worker'), worker: workerContract.resources.maxTokens },
-    model: start.model || null, artifact: source.artifact, tests,
+    model: start.model || null, artifact: source.artifact, artifactContent: fs.readFileSync(artifactPath, 'utf8'), tests,
     verifier: verifier.output, independentChecks: checks,
     biologicalReceipt: persisted.receipt, nativeOracle: persisted.nativeOracle };
+}
+
+async function repairHistory(input) {
+  const rows = await input.db.all(`SELECT payload_json FROM telemetry_events
+    WHERE agent_id = ? AND event_type = 'LOCAL_CODE_TEST_REPAIR' ORDER BY id`, input.workerId);
+  return rows.map(row => JSON.parse(row.payload_json));
 }
 
 function completionVerified(result, evidence) {
@@ -190,5 +211,5 @@ function checksAccepted(checks) {
     && check.coverage.checkedCases === 264);
 }
 
-module.exports = { enabled, tokens, prepare, prompt, workerRole, executionPolicy,
+module.exports = { enabled, tokens, prepare, prompt, workerRole, executionPolicy, inferenceFields,
   verificationContract, bindModelBudget, validEvidence, attachCompletion, verify };
