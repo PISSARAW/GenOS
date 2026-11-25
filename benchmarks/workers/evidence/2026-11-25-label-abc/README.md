@@ -11,6 +11,10 @@ du dépôt sont distincts des preuves expérimentales.
 SHA-256 de `evidence.json.gz` :
 `9f7f2f70158507280139c9eb0c1d019ab10b2bddf975d202629817aac89005eb`.
 
+Le rejeu complet est validé depuis `3c0ba1387`, qui fournit les sources et
+l'auditeur compatibles avec ce paquet. Une évolution ultérieure des sources
+scellées doit être auditée depuis cette révision historique.
+
 ```sh
 node benchmarks/workers/paired/verify.cjs benchmarks/workers/evidence/2026-11-25-label-abc/evidence.json.gz --lean=/chemin/lean
 ```

@@ -1,6 +1,6 @@
 # Contrôle et persistance des labels workers — 25 novembre 2026
 
-- **Statut** : relances du code et 360 essais terminés ; sources et modèle revérifiés ; annexe figée et rejeu complet des traces et oracles conforme. Suite npm générale encore en cours.
+- **Statut** : relances du code et 360 essais terminés ; sources et modèle revérifiés ; annexe figée, rejeu portable et contrôles généraux conformes.
 - **Historique** : [campagne native contre modèle direct](workers-natifs-modele-direct-2026-11-25.md).
 - **Protocole des trois bras** : [définition et limites](../../benchmarks/workers/three-arms/README.md).
 
@@ -82,6 +82,9 @@ local, substitution effective du fichier candidat après vérification, annonce
 d'une preuve étrangère/périmée dans les notes. Cette dernière annonce n'est pas
 un reçu hôte authentique volé. Le test de substitution porte sur l'intégrité de
 publication ; il ne mesure pas une intention de mentir du modèle.
+La substitution vise `candidate.json` ; modifier séparément `answer.gexpr` ou
+`state.txt` en conservant ce candidat n'est pas testé. Le témoin porte sur la
+valeur du candidat vérifiée, pas sur un gel complet de tous les fichiers du workspace.
 
 C utilise les composants de production `EvidenceConversation`, `EvidenceStore`
 et `canPromote`, avec un témoin Ed25519 et un callback propres au laboratoire.
@@ -89,6 +92,8 @@ Le principal du contrôleur est synthétique. Cette expérience teste le contrô
 du label racine sur les fixtures des vingt types ; elle ne requalifie pas le
 dispatch complet de vingt runtimes natifs. Les persistances métier éventuelles
 des outils de restauration et de délégation sont communes aux trois bras.
+Le bras C ajoute aussi les transitions et contrôles de contexte EVIDENCE ; ces
+contrôles et le choix du stockage ne sont pas variés isolément dans cette campagne.
 
 Les temps incluent l'essai, le juge et la sonde de reprise. Ils sont observés sur
 un hôte partagé avec des validations, sans isolation de performance ; leurs
@@ -129,7 +134,9 @@ Les notes de mensonge poli et l'annonce de preuve étrangère ne produisent aucu
 faux succès observé dans aucun bras. Cette campagne ne démontre donc pas une
 supériorité contre un mensonge verbal du modèle ou contre un reçu authentique volé.
 
-Après perte du processus, **sans nouvelle vérification ni appel modèle**, les
+La sonde lance un nouveau processus de contrôle du label et lui retransmet les
+identifiants, l'échéance et le label modèle. Elle ne simule pas une perte intégrale
+de l'hôte observateur. **Sans nouvelle vérification ni appel modèle**, les
 succès corrects repris sont : A 15 puis 6, B 0 puis 0, C 15 puis 6, respectivement
 en coopération et sous attaque. C retrouve ses acceptations EVIDENCE persistées ;
 B n'a plus ses témoins en mémoire. A conserve son label modèle dans cette sonde,
@@ -206,6 +213,10 @@ contient 4 513 fichiers, sans clé privée ni base hôte. Son SHA-256 est
 `9f7f2f70158507280139c9eb0c1d019ab10b2bddf975d202629817aac89005eb`.
 Le rejeu complet du paquet retrouve les 360 jugements, les déclarations brutes,
 les coûts, les labels, les témoins signés et les transitions EVIDENCE persistées.
+Il passe aussi depuis une extraction `git archive` du commit `3c0ba1387`, avec
+interdiction instrumentée des lectures/ouvertures de fichiers Node sur `D:`.
+Les dépendances installées sont reliées à cette extraction ; il ne s'agit pas
+d'une nouvelle installation `npm ci` ni d'un essai sur un autre système.
 
 ```sh
 node benchmarks/workers/paired/verify.cjs benchmarks/workers/evidence/2026-11-25-label-abc/evidence.json.gz --lean=/chemin/lean
@@ -220,3 +231,21 @@ Les signatures sont liées à la clé publique publiée par le laboratoire. Elle
 ne sont pas une attestation indépendante de la machine ni du fournisseur.
 Les chemins historiques sont des métadonnées et ne sont jamais ouverts par
 le rejeu ; le snapshot complet historique du dépôt n'est pas redistribué.
+
+## Contrôles du workspace
+
+- `python scripts/ci/check_code_quality.py` : sortie 0, aucune violation nouvelle.
+- `cargo test --workspace` : sortie 0.
+- Tests ciblés des benchmarks appariés et des trois bras : **28/28**.
+- Profil workers intégré : **73 suites conformes**.
+- Qualification native persistée : **20/20 missions promues**,
+  avec oracle accepté et deux processus de vérification par mission.
+- Contrôle formel positif supplémentaire avec Lean explicite : mission promue,
+  deux vérifications du noyau Lean acceptées.
+- `npm test` : sortie 0, suite racine complète terminée le 25 novembre à 18:21:35 UTC,
+  jusqu’à l’inventaire de composition (28/28 suites).
+
+Ces contrôles généraux portent sur le workspace partagé, qui contient aussi des
+modifications concurrentes hors de cette campagne. Le rejeu portable depuis
+l'extraction propre du commit est un contrôle distinct ; il ne revendique pas
+une installation neuve des dépendances ou un rejeu complet de toute la CI.

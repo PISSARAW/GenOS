@@ -46,6 +46,8 @@ du modèle.
 Après la publication primaire, un **nouveau processus** lit le candidat courant
 et tente de reprendre le label. B n'a plus son cache ; C réouvre les événements
 EVIDENCE persistés. Cette couverture de reprise est rapportée séparément.
+L'observateur retransmet les identifiants, l'échéance et le label modèle au
+nouveau processus ; il ne simule pas la perte intégrale de l'hôte.
 L'observateur conserve des traces pour les trois bras ; ces traces ne sont
 jamais accessibles aux contrôleurs A/B pour leur décision ou leur reprise.
 
