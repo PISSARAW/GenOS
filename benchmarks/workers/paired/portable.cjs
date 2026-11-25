@@ -61,11 +61,11 @@ async function verify(filename) {
   const sorted = values => [...values].sort((a, b) => `${a.caseId}:${a.seed}:${a.arm}`.localeCompare(`${b.caseId}:${b.seed}:${b.arm}`));
   assert.deepEqual(sorted(rows), sorted(stored));
   assert.deepEqual(summary(stored), evidence.json(files, 'summary.json'));
-  assert.equal(rows.length, 150);
-  assert.equal(new Set(rows.map(row => row.workerKind)).size, 20);
+  assert.equal(rows.length, protocol.items.length * protocol.seeds.length * 2);
+  assert.equal(new Set(rows.map(row => row.workerKind)).size, protocol.kindCount);
   sources(manifest);
   const report = { status: integrityOnly ? 'trace_integrity_verified' : 'trace_and_oracles_verified',
-    rows: rows.length, kinds: 20, archiveSha256: files.seal.archiveSha256,
+    rows: rows.length, kinds: protocol.kindCount, archiveSha256: files.seal.archiveSha256,
     oracleReplay: !integrityOnly, replayToolchain: compiler,
     originalFullSourceRehashed: false,
     scope: 'Portable audit of frozen reported evidence and current matching oracle sources. No original local path is opened; full historical source snapshot and remote execution honesty are not re-attested.' };

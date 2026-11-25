@@ -82,6 +82,7 @@ function environment(input) {
   const secret = () => crypto.randomBytes(32).toString('hex');
   return { ...process.env, GENOS_DISABLE_DOTENV: '1', GENOS_SKIP_BOOT_DB_BACKUP: '1',
     GENOS_LOCAL_MODEL: `ollama://${input.protocol.model.name}`,
+    GENOS_COMPLIANCE_TOKENS: String(input.protocol.codeParentTokens || 5000),
     GENOS_OLLAMA_ENDPOINT: input.proxy.endpoint, GENOS_LOCAL_INFERENCE: '1', GENOS_REMOTE_INFERENCE: '0',
     GENOS_LEAN_EXECUTABLE: input.protocol.toolchain.executable,
     GENOS_BENCHMARK_LEAN_VERSION: input.protocol.toolchain.version,
@@ -174,6 +175,22 @@ async function run(input) {
   return rows;
 }
 
+function selectedProtocol(plan) {
+  const only = process.argv.find(arg => arg.startsWith('--only='))?.slice(7);
+  if (only) {
+    plan.items = plan.items.filter(item => item.id === only);
+    if (plan.items.length !== 1) throw Error('Unknown selected benchmark case');
+    plan.kindCount = 1;
+  }
+  const tokens = process.argv.find(arg => arg.startsWith('--code-parent-tokens='))?.slice(21);
+  if (tokens) {
+    plan.codeParentTokens = Number(tokens);
+    if (!Number.isSafeInteger(plan.codeParentTokens) || plan.codeParentTokens < 5000 || plan.codeParentTokens > 16000) throw Error('Invalid code parent budget');
+    plan.codeEffectiveWorkerTokens = Math.floor(plan.codeParentTokens * 0.6);
+  }
+  return plan;
+}
+
 async function main() {
   const root = path.resolve(process.argv[2] || '');
   if (!process.argv[2] || fs.existsSync(root)) throw Error('Supply a fresh external campaign directory');
@@ -183,7 +200,7 @@ async function main() {
   const model = await identity('http://127.0.0.1:11434', modelName);
   fs.mkdirSync(root, { recursive: true });
   const source = frozen.freeze(root);
-  const plan = protocol(model, toolchain);
+  const plan = selectedProtocol(protocol(model, toolchain));
   write(root, 'protocol.json', plan);
   process.env.GENOS_LEAN_EXECUTABLE = toolchain.executable;
   try {

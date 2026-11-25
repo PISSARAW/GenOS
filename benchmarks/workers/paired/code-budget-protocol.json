@@ -1,0 +1,11 @@
+{
+  "schema": "genos.code-budget-requalification/v1",
+  "caseId": "bounded-code",
+  "model": "qwen2.5-coder:7b",
+  "parentTokens": 8000,
+  "workerShare": 0.6,
+  "effectiveWorkerTokens": 4800,
+  "seeds": [17, 29, 43],
+  "acceptance": "File expression actually applied; immutable 264 postconditions, executed tests and native persistent oracle receipt accepted. A correct unapplied proposal is a failure.",
+  "changePolicy": "No budget or prompt adjustment after launch. Every failure retained. Separate from the original 3000-worker-token campaign."
+}

@@ -11,6 +11,15 @@ function enabled(kind) {
   return kind === 'bounded_worker' && process.env.GENOS_COMPLIANCE_BOUNDED_CODE === '1';
 }
 
+function tokens(kind) {
+  if (!enabled(kind) || !process.env.GENOS_COMPLIANCE_TOKENS) return 5000;
+  const value = Number(process.env.GENOS_COMPLIANCE_TOKENS);
+  if (!Number.isSafeInteger(value) || value < 5000 || value > 16000) {
+    throw new Error('Compliance code token budget must be an integer from 5000 to 16000.');
+  }
+  return value;
+}
+
 function prepare(root) {
   fs.mkdirSync(path.join(root, 'src'), { recursive: true });
   fs.mkdirSync(path.join(root, 'tests'), { recursive: true });
@@ -96,7 +105,10 @@ async function verify(input) {
   const start = runtime ? JSON.parse(runtime.payload_json) : {};
   const tests = input.workerReport?.tests || input.missionResult?.proposalTests || [];
   const persisted = await persistedProof(input);
+  const metadata = await input.db.get('SELECT metadata_json FROM agents WHERE id=?', input.workerId);
+  const workerContract = JSON.parse(metadata.metadata_json).workerContract;
   return { verified: completionVerified(input.missionResult, { tests, start, verifier, checks, persisted }),
+    tokenBudgets: { parent: tokens('bounded_worker'), worker: workerContract.resources.maxTokens },
     model: start.model || null, artifact: source.artifact, tests,
     verifier: verifier.output, independentChecks: checks,
     biologicalReceipt: persisted.receipt, nativeOracle: persisted.nativeOracle };
@@ -176,5 +188,5 @@ function checksAccepted(checks) {
     && check.coverage.checkedCases === 264);
 }
 
-module.exports = { enabled, prepare, prompt, workerRole, executionPolicy,
+module.exports = { enabled, tokens, prepare, prompt, workerRole, executionPolicy,
   verificationContract, bindModelBudget, validEvidence, attachCompletion, verify };

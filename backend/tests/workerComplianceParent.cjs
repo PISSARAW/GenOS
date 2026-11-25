@@ -23,7 +23,7 @@ async function prepare(input) {
   const contractRecord = await contracts.getLatestContract(db, parentId, workspaceId);
   const timeoutMs = Number(process.env.GENOS_COMPLIANCE_LATENCY_MS) || 180000;
   const code = require('./boundedCodeWorkerQualification.cjs').enabled(kind);
-  const budget = { tokens: 5000, events: 40, latencyMs: timeoutMs, ...(code ? { costUsd: 0.2 } : {}) };
+  const budget = { tokens: require('./boundedCodeWorkerQualification.cjs').tokens(kind), events: 40, latencyMs: timeoutMs, ...(code ? { costUsd: 0.2 } : {}) };
   const authority = await require('../src/services/missionExecutionAuthority').rotate(db, { missionId, agentId: parentId });
   const run = await execution.createExecutionRun(db, { agentId: parentId, missionId, contractRecord, budget });
   const normalizedMission = { agentId: parentId, missionId, workspaceId, workspaceRoot: rootWorkspace,

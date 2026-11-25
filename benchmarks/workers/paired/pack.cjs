@@ -11,7 +11,7 @@ const CASE_FILE = /^(?:result|execution|provider|request|response|process|native
 
 function collect(root) {
   const files = {};
-  for (const name of ROOT_FILES) files[name] = fs.readFileSync(path.join(root, name), 'utf8');
+  for (const name of ROOT_FILES.filter(name => fs.existsSync(path.join(root, name)))) files[name] = fs.readFileSync(path.join(root, name), 'utf8');
   const protocol = JSON.parse(files['protocol.json']);
   for (const item of protocol.items) {
     for (const seed of protocol.seeds) {
