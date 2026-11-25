@@ -13,7 +13,7 @@ function fixture() {
   const keys = crypto.generateKeyPairSync('ed25519');
   const item = { id: 'case', publicInput: { target: 10 } };
   const row = { runId: 'current', context: { nonce: 'nonce', deadline: 10000,
-    publicationAt: 9000, verifierDigest: digest('verifier') } };
+    publicationAt: 9000, verifierDigest: digest('verifier'), taskDigest: digest(item.publicInput) } };
   const request = { item, nonce: 'nonce', answer: { sum: 10 } };
   const result = { nonce: 'nonce', caseId: 'case', candidateDigest: digest(request.answer), verified: true };
   const payload = { runId: row.runId, nonce: 'nonce', taskDigest: digest(item.publicInput),
@@ -27,8 +27,11 @@ function fixture() {
 
 test('Portable audit rejects edited, foreign and substituted host execution witnesses', () => {
   const value = fixture();
-  const { validate } = require('./audit-gate.cjs');
+  const { validate, valid } = require('./audit-gate.cjs');
   assert.doesNotThrow(() => validate(value.record, value.input));
+  assert.equal(valid(value.record.witness, value.input, 9000), true);
+  assert.equal(valid(value.record.witness, value.input, 7000), false);
+  assert.equal(valid(value.record.witness, value.input, 10000), false);
   const edited = structuredClone(value.record);
   edited.witness.payload.verified = false;
   assert.throws(() => validate(edited, value.input), /signature/);

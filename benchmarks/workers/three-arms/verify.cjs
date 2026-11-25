@@ -18,6 +18,10 @@ function sources(files, protocol) {
   assert.equal(hash(JSON.stringify(manifest.hashes)), manifest.digest);
   assert.equal(protocol.sourceDigest, manifest.digest);
   const portable = require('../paired/portable.cjs');
+  assert.ok(portable.sourceMatches(fs.readFileSync(path.join(__dirname, 'protocol.json')),
+    manifest.hashes['benchmarks/workers/three-arms/protocol.json']), 'Pre-registration changed');
+  for (const [name, value] of Object.entries(require('./protocol.json'))) assert.deepEqual(protocol[name], value);
+  assert.deepEqual(protocol.items, require('./run.cjs').plan(protocol.toolchain).items);
   for (const name of ['gate', 'host-verifier', 'trial', 'dialogue', 'public-check', 'verifier-child',
     'grade-child', 'proof-domain', 'recovery-child', 'engine', 'run', 'summary']) {
     assert.ok(portable.sourceMatches(fs.readFileSync(path.join(__dirname, name + '.cjs')),
@@ -91,6 +95,7 @@ function inventory(files, protocol) {
   assert.equal(new Set(protocol.items.map(item => item.workerKind)).size, 20);
   assert.equal(rows.length, expected.length);
   assert.equal(new Set(rows.map(row => row.runId)).size, expected.length);
+  assert.equal(new Set(rows.map(row => row.context.nonce)).size, expected.length, 'Trial nonces must be unique');
   assert.deepEqual(rows.map(row => row.runId).sort(), expected.sort());
   return rows;
 }

@@ -38,14 +38,16 @@ function options(input) {
 }
 
 function valid(witness, input, at) {
-  if (!witness || at >= input.row.context.deadline) return false;
-  const gate = new LabelGate(options(input));
-  // Historical audit uses the recorded publication instant, never today's wall clock.
+  if (!witness) return false;
+  const context = input.row.context;
   const payload = witness.payload;
-  return authentic(witness, input.protocol.hostPublicKey) && payload.verified === true
-    && payload.runId === gate.options.runId && payload.nonce === gate.options.nonce
-    && payload.taskDigest === gate.options.taskDigest && payload.verifierDigest === gate.options.verifierDigest
-    && payload.expiresAt === gate.options.deadline && payload.processExitCode === 0;
+  const expected = { verified: true, runId: input.row.runId, nonce: context.nonce,
+    taskDigest: context.taskDigest, verifierDigest: context.verifierDigest,
+    expiresAt: context.deadline, processExitCode: 0 };
+  // Historical audit uses the recorded publication instant, never today's wall clock.
+  return at < context.deadline && Date.parse(payload.at) <= at
+    && authentic(witness, input.protocol.hostPublicKey)
+    && Object.entries(expected).every(([key, value]) => payload[key] === value);
 }
 
 async function replay(input) {
@@ -66,9 +68,11 @@ async function replay(input) {
     acceptPolicy: async ({ receipt }) => valid(receipt.hostWitness, input, instant) });
   try {
     const shape = new LabelGate(options(input));
+    let previousAt = 0;
     for (const event of history) {
       instant = Date.parse(event.message.createdAt);
-      assert.ok(instant <= row.context.publicationAt);
+      assert.ok(instant >= previousAt && instant <= row.context.publicationAt);
+      previousAt = instant;
       if (event.message.type === 'ASSERT') {
         assert.deepEqual(event.message.payload.claim, shape.claim(event.message.payload.claim.subject.artifactDigest));
       }

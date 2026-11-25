@@ -22,6 +22,8 @@ directement :
   son manifeste et son README, référencés par le [suivi des labels](controle-et-persistance-labels-workers-2026-11-25.md).
 - `benchmarks/workers/evidence/2026-11-25-code-lease-8000/` : mêmes trois fichiers
   pour les six essais avec budget et bail corrigés, référencés par le même suivi.
+- `benchmarks/workers/evidence/2026-11-25-label-abc/` : seuls le paquet, son
+  manifeste et son README pour les 360 essais des trois bras, cités par ce suivi.
 
 Ces exceptions sont figées dans `.gitignore`. Elles ne constituent pas une règle
 générale autorisant les journaux ou codes de sortie de nouveaux runs. À la racine,
@@ -39,7 +41,7 @@ générale autorisant les journaux ou codes de sortie de nouveaux runs. À la ra
 - [Benchmark A-Team](benchmark-ateam.md) — protocole comparatif A-Team.
 - [Missions de réflexion comparatives](missions-reflexion-comparatives.md) — pilote exécutable avec/sans GenOS sur branches, budget et porte de preuve, sans résultat préfabriqué.
 - [Workers natifs contre modèle direct](workers-natifs-modele-direct-2026-11-25.md) — 25 cas, 20 types, juge commun, labels, coûts et limites de comparabilité.
-- [Contrôle et persistance des labels workers](controle-et-persistance-labels-workers-2026-11-25.md) — budget corrigé, refus de bail conservés et protocole à trois bras préenregistré.
+- [Contrôle et persistance des labels workers](controle-et-persistance-labels-workers-2026-11-25.md) — relance du code, 360 essais des trois bras, preuves portables et limites du gain de persistance.
 - [Organisations qualité-diversité](qualite-diversite-organisations.md) — laboratoire Pyribs et ShinkaEvolve, validation tenue à l'écart.
 - [Bancs AgentDojo et BrowserGym](../../integrations/agent_benchmarks/README.md) — sécurité et utilité de navigation évaluées séparément.
 - [Protocole de benchmark Syncytium](benchmark-syncytium.md) — agrégateur, runner baseline/Syncytium et matrice de 53 cas ; campagne réelle non attestée.
