@@ -213,6 +213,14 @@ benchmarks/cognitive-key-ablation/results/*
 !benchmarks/cognitive-key-ablation/results/evidence-runtime-llm-20261022/
 !benchmarks/cognitive-key-ablation/results/evidence-runtime-llm-20261022/**
 
+# Frozen worker evidence explicitly authorized and referenced by the campaign report.
+benchmarks/workers/evidence/*
+!benchmarks/workers/evidence/2026-11-25-v3/
+benchmarks/workers/evidence/2026-11-25-v3/*
+!benchmarks/workers/evidence/2026-11-25-v3/evidence.json.gz
+!benchmarks/workers/evidence/2026-11-25-v3/evidence.json.gz.manifest.json
+!benchmarks/workers/evidence/2026-11-25-v3/README.md
+
 # ---------------------------------------------------------------------------
 # 11. Temporaires & sauvegardes d'editeurs
 # ---------------------------------------------------------------------------

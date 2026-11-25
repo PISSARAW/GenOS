@@ -1,12 +1,13 @@
 # Campagne comparative des workers
 
-Le jeu contient 24 cas couvrant les 19 types de workers. Les 24 cas disposent
+Le jeu courant contient 25 cas couvrant les 20 types de workers. Les 25 cas disposent
 d'un oracle : LPT, procédure bornée, `subset_sum`, vérification et falsification
 de reçu, vérification de code, arithmétique exacte et Lean, mesure expérimentale,
 synthèse de désaccord, surveillance numérique, reconstruction de liens déclarés,
 recherche littérale, transfert enseigné, adaptation LPT, niche et capacité hôte,
 combinaison créative, revue éducative synthétique, restauration de checkpoint,
-préparation de passation, délégation multi-enfant et correction de code bornée.
+préparation de passation, délégation multi-enfant, intégrales premières bornées
+et correction de code bornée.
 `bounded-code` lance une mission worker Ollama réelle; son oracle relit le reçu
 biologique, l'acceptation du quorum natif, les tests exécutés et les deux
 stratégies qui couvrent 264 cas chacune. Sans `GENOS_LOCAL_MODEL` pointant vers
@@ -26,6 +27,13 @@ artefacts, références et reçu parent des deux enfants.
 Le rapport de qualification du 2026-10-12 contient 24/24 cas passés et leurs
 scores ont été recalculés depuis le rapport, avec Lean 4.34.0 configuré. Cette
 mesure ne démontre pas la parité avec un rival.
+
+Le runner [workers natifs contre modèle direct](paired/README.md) ajoute un bras
+local à prompt court, un juge de résultat commun et une mesure des labels et
+des coûts. Il distingue explicitement méthodes natives sans LLM, mission de
+code avec modèle et opérations non comparables à un simple appel texte.
+Le [rapport du 25 novembre 2026](../../docs/06-benchmarks/workers-natifs-modele-direct-2026-11-25.md)
+conserve les résultats par type, les refus de budget et les limites du passage 7B.
 
 Exécution locale actuelle :
 
@@ -60,7 +68,7 @@ différentes et les cas manquants ou dupliqués. Elle ne compare que les cas
 munis d'un oracle et mesurés des deux côtés. Le temps mesuré comprend
 l'exécution de l'adaptateur, pas la validation de l'oracle. La campagne
 locale mesure les cas non formels disponibles, et les deux cas formels avec Lean configuré ;
-avec Ollama et Lean configurés, les 24 cas sont mesurables. Elle ne démontre aucune parité
+avec Ollama et Lean configurés, les 25 cas sont mesurables. Elle ne démontre aucune parité
 avec un rival. Les sorties JSON sont des artefacts temporaires à conserver
 hors du dépôt.
 
