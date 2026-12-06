@@ -12,6 +12,8 @@
 
 Le niveau le plus étayé est celui d'un **runtime local gouverné pour tâches bornées**, avec des contrôles de provenance et de résultat. Le dépôt ne suffit pas à qualifier un agent autonome général qui apprend durablement, choisit toujours la bonne organisation et améliore plusieurs projets sans supervision.
 
+**La sécurité de livraison présente une dette prioritaire ouverte** : 55 alertes Dependabot sur `v3`, dont 18 élevées ; npm classe aussi `cross-spawn` critique dans les graphes backend et MCP. Le [relevé détaillé des dépendances](dependances-et-alertes-securite-2026-12-06.md) distingue ces résultats des tests fonctionnels verts.
+
 Trois maturités doivent rester séparées :
 
 | Question | État observé |
@@ -32,7 +34,7 @@ Les matrices historiques [1–7](audit-concepts-01-07.md), [8–15](audit-concep
 
 Vocabulaire de ce rapport : **documentaire**, **primitive locale**, **intégré**, **qualifié sur un périmètre borné**, **terrain longitudinal**. Un domaine peut contenir plusieurs de ces niveaux. « Qualifié borné » porte exclusivement sur le contrat et les cas cités ; il ne signifie pas production générale.
 
-L'audit ne lance aucune nouvelle campagne payante ou longue d'inférence, ne certifie pas Linux, n'effectue pas de pentest externe, ne consulte pas les alertes privées GitHub et ne déduit pas la vérité d'un contenu de sa signature. Les contrôles exécutés le 6 décembre sont consignés en section 10.
+L'audit ne lance aucune nouvelle campagne payante ou longue d'inférence, ne certifie pas Linux, n'effectue pas de pentest externe, inclut finalement la lecture authentifiée de Dependabot après le premier push, puis trois audits npm, et ne déduit pas la vérité d'un contenu de sa signature. Les contrôles exécutés le 6 décembre sont consignés en section 10.
 
 ## 3. Taille réelle et couverture déclarée
 
@@ -85,7 +87,7 @@ Chaque ligne indique la maturité dominante et ses frontières. L'annexe énumè
 | Mondes possibles | Branches, états, snapshots et replays réels ; ontologie et causalité ont aussi des audits descriptifs. | Rejouer un état ne prouve pas une causalité externe ; l'accessibilité philosophique n'est pas une simulation complète du monde. |
 | Philosophie | 420 contrats descriptifs ou audits bornés ; normalisation et dispositions vérifiables. | 195 références sans service métier exécutable ; aucun des 420 contrats n'autorise une promotion ni ne prouve une thèse. |
 | Interfaces | REST, gRPC, MCP stdio, CLI, Studio, providers et SQLite sont présents. Des parcours de navigateur et multiprocessus sont documentés. | Couverture différente selon interface, runtime et lease ; une API locale verte ne qualifie pas tous les clients ou providers. |
-| Sécurité / gouvernance | Tenancy, scopes, Cedar, authentification, approbations, validation des chemins, SSRF, signatures et audit ont des mécanismes. | Worktree/copie/VFS ne forment pas une sandbox OS universelle ; certification, audit externe et fermeture d'alertes GitHub non vérifiés ici. |
+| Sécurité / gouvernance | Tenancy, scopes, Cedar, authentification, approbations, validation des chemins, SSRF, signatures et audit ont des mécanismes. | Worktree/copie/VFS ne forment pas une sandbox OS universelle ; certification et audit externe non réalisés ; alertes de dépendances ouvertes détaillées dans l’annexe. |
 | Exploitation / résilience | Heartbeats, WAL, leases, fencing, retries, dead-letter, restauration, daemon et reprise de plusieurs processus démontrables. | Pas de preuve globale de haute disponibilité, restauration après perte physique de disque ou tolérance à toute partition réseau. |
 | Chaîne centrale | Mission → contrat → autorité/lease → exécution → reçus → preuve → décision est une architecture concrète sur plusieurs parcours. | La chaîne n'est pas un pipeline unique qui couvre automatiquement tous les termes et tous les effets ; toute transition garde ses gates. |
 
@@ -227,7 +229,7 @@ Le dossier [Core du 27 octobre](qualification-genos-core-2026-10-27.md) est hist
 | --- | --- |
 | Installation propre Windows/Linux | Environnement Windows existant contrôlé ; aucune nouvelle installation propre ni campagne Linux/Docker réalisée ici. |
 | Gates complets sur la livraison | Résultats exacts de cette intervention en section 10 ; aucun passage ciblé ne remplace une suite globale. |
-| Sécurité | Contrôles de refus et isolation dans les suites ; aucun scan externe ni statut des alertes GitHub certifié. |
+| Sécurité | Contrôles de refus et isolation testés ; 55 alertes Dependabot ouvertes et `cross-spawn` critique selon npm dans backend/MCP. Dette à traiter avant une livraison qualifiée ; aucun pentest externe. |
 | Reprise réelle | Plusieurs scénarios à vrais processus et une campagne daemon courte sont documentés ; panne disque/OS et HA générales non qualifiées. |
 | Utilisateurs extérieurs | Aucune campagne extérieure suffisante identifiée dans les sources examinées pour qualifier le produit complet. |
 | Apprentissage / effet durable | Critères, mécanismes et petites expériences présents ; bénéfice longitudinal multi-projets non établi. |
@@ -252,7 +254,8 @@ Environnement observé : Windows, Node.js `v24.18.0`, Rust `1.97.1`, Python `3.1
 | Qualification officielle des principes et contrôle du reçu | Codes 0 ; 11 programmes, 44 références stables | Dix-neuf principes dans le contrat borné ; aucune promotion. |
 | Rejeu portable workers | Cinq codes 0 | Archives et oracles publiés ; aucune nouvelle comparaison causale. |
 | Index ADR | Code 0 ; 987 fichiers / 987 lignes | Cohérence de l’index. |
-| Inventaires et liens | Deux `--check` réussis ; 32 documents, 2 292 liens locaux valides | Cohérence documentaire, sans qualification automatique des concepts. |
+| Inventaires et liens | Deux `--check` réussis ; 33 documents, 2 295 liens locaux valides | Cohérence documentaire, sans qualification automatique des concepts. |
+| `npm audit --json` sur racine, backend et MCP | Codes 1 / 1 / 1 ; vulnérabilités signalées | Respectivement 10, 14 et 9 paquets ou méta-vulnérabilités ; un critique `cross-spawn` dans chacun des deux derniers graphes. |
 
 Les profils anticipés des dernières étapes ont également terminé avec code 0.
 Ils ont permis de détecter les attentes contradictoires avant leur passage dans
@@ -262,7 +265,7 @@ la suite racine ; ils ne sont pas substitués à son résultat intégral.
 
 Le premier gate complet a contrôlé **9 465 fichiers source, zéro violation**, code 0. L'index ADR a initialement contrôlé **986 fichiers, 986 lignes, zéro problème**, puis **987 fichiers, 987 lignes, zéro problème** après l'ADR Trinity, code 0. L'inventaire technique et le relevé exhaustif ont été régénérés depuis les modules.
 
-Après retrait des copies et scripts locaux et ajout du générateur : **9 378 fichiers source, zéro violation**, puis **9 380 fichiers source, zéro violation** avec le résolveur Trinity et son test, code 0. Après le correctif du montage de concurrence : **9 381 fichiers source, zéro violation**, code 0. Le contrôle ciblé des fichiers corrigés et du générateur confirme aussi zéro violation. Les six documents/index initialement vérifiés totalisent 948 liens locaux sans cible manquante. À la clôture, les **32 documents modifiés ou nouveaux totalisent 2 292 liens locaux, zéro cible manquante** ; les deux inventaires passent leur mode `--check` et les diffs passent `git diff --check`.
+Après retrait des copies et scripts locaux et ajout du générateur : **9 378 fichiers source, zéro violation**, puis **9 380 fichiers source, zéro violation** avec le résolveur Trinity et son test, code 0. Après le correctif du montage de concurrence : **9 381 fichiers source, zéro violation**, code 0. Le contrôle ciblé des fichiers corrigés et du générateur confirme aussi zéro violation. Les six documents/index initialement vérifiés totalisent 948 liens locaux sans cible manquante. À la clôture, les **33 documents modifiés ou nouveaux totalisent 2 295 liens locaux, zéro cible manquante** ; les deux inventaires passent leur mode `--check` et les diffs passent `git diff --check`.
 
 ### Suite npm racine
 
@@ -294,6 +297,10 @@ Le deuxième passage a atteint `run_quality_suite.js`, puis refusé l'ancienne a
 
 Les cinq commandes `node benchmarks/workers/paired/verify.cjs benchmarks/workers/evidence/<annexe>/evidence.json.gz` terminent avec code 0 pour `2026-11-25-v3`, `2026-11-25-budget-8000`, `2026-11-25-code-lease-8000`, `2026-11-25-label-abc` et `2026-11-25-code-repair`. Les nombres de lignes relues sont respectivement **150, 6, 6, 360 et 6**. Le résultat est `trace_and_oracles_verified` ; Lean réel recompile les cas formels concernés. Cela vérifie les traces publiées et les oracles dont les sources concordent, sans réattester l'honnêteté d'une exécution distante ni rehacher toute la source historique complète.
 
+### Dépendances : signal constaté après le premier push
+
+Le serveur GitHub signale 55 alertes. `git ls-remote --symref origin HEAD` confirme que sa branche par défaut est `v3` ; l’API Dependabot confirme 18 alertes élevées, 29 modérées et 8 faibles, réparties entre les trois lockfiles npm. Les trois audits npm terminent chacun avec code 1 et signalent aussi `cross-spawn` critique dans backend et MCP. Les compteurs et leur unité diffèrent ; ils ne sont pas cumulés. Aucun lockfile n’a été changé et les alertes restent ouvertes. Leur inventaire individuel, les versions verrouillées et les premiers correctifs déclarés figurent dans [l’annexe de sécurité](dependances-et-alertes-securite-2026-12-06.md).
+
 ### Workflow GenOS de l'audit
 
 Les premiers appels de recherche et snapshot n'ont pas répondu dans leur fenêtre d'attente ; aucun succès n'en a été inféré. L'accès a ensuite répondu : recherche de cinq mémoires d'échec, snapshot `snap-64edebcef31e45ab846202ba0a401dbb` écrit et relu, diagnostics des deux échecs et décisions persistées. Ce checkpoint porte sur l'agent, pas sur une sauvegarde de tous les fichiers. Les tests restent les probes locaux explicités ci-dessus ; l'audit ne revendique pas l'activation automatique des hooks hôte.
@@ -304,16 +311,17 @@ Le tri initial a conservé les évolutions de production avec leurs migrations, 
 
 Les copies et sorties de missions sous `workspace/` et `local-code-temp-native-20261104/`, les fichiers accidentels `0` et `1`, les dix scripts de diagnostic à identités de workers figées, ainsi que deux scripts d'administration à identités de base locales fixes, sont retirés de l'arbre de travail et conservés dans le dossier local ignoré de cet audit. Il s'agit de seize chemins de tête, sans suppression de source de production sur un seul critère d'import. Aucun de ces fichiers locaux n'est publié. Les dossiers de travail générés sont désormais ignorés à la racine.
 
-La synthèse canonique, l'inventaire technique et les index renvoient à ce bilan. Les preuves historiques ne sont pas réécrites comme si elles avaient été produites aujourd'hui. Les évolutions et leur requalification exécutable sont commitées ensemble ; la synthèse de maturité et les registres sont livrés séparément ; les commits déjà en avance sont conservés sans réécriture d'historique. La publication porte sur `origin/v3`, sans force push. Le code et sa requalification sont consolidés par `e3285b54c` ; les consignes sont alignées par `78b18f387`. Le présent bilan et son inventaire forment le troisième commit de cette intervention, en complément des douze commits déjà en avance au début de l’audit.
+La synthèse canonique, l'inventaire technique et les index renvoient à ce bilan. Les preuves historiques ne sont pas réécrites comme si elles avaient été produites aujourd'hui. Les évolutions et leur requalification exécutable sont commitées ensemble ; la synthèse de maturité et les registres sont livrés séparément ; les commits déjà en avance sont conservés sans réécriture d'historique. La publication porte sur `origin/v3`, sans force push. Le code et sa requalification sont consolidés par `e3285b54c` ; les consignes sont alignées par `78b18f387`. Le présent bilan et son inventaire forment le troisième commit de cette intervention, en complément des douze commits déjà en avance au début de l’audit. Un quatrième commit documentaire intègre le signal de dépendances reçu après ce premier push ; il ne prétend pas résoudre ces alertes.
 
 ## 12. Priorités pour progresser
 
-1. **Figer un Core supporté.** Définir les missions, interfaces, OS et providers officiellement couverts ; installation propre et CI complète sur une même révision. Réduire les ambiguïtés entre modèle Rust, runtime Node et preuves historiques.
-2. **Fermer les parcours d'autorité et de résultat.** Garder identité mission/run/worker, coûts connus/inconnus, révocation et reprise liés jusqu'à la clôture ; préserver les tests négatifs avant d'ajouter des noms de capacités.
-3. **Mesurer l'effet des topologies.** Corpus réservé, tâches faisables pour chaque bras, budget total comparable, mêmes outils disponibles, coûts de vérification inclus et publication des échecs. Qualifier les variantes utilisées, pas seulement leur catalogue.
-4. **Prouver l'apprentissage durable.** Acquisition d'une procédure, conservation après restart, réutilisation et transfert sur tâches réservées ; comparaison contre une boucle autonome sans apprentissage et mesure des interventions humaines.
-5. **Qualifier la durée et les pannes.** Plusieurs projets réels et fenêtres indépendantes, durée dépassant largement trente minutes, révocations, effets inconnus, restauration et suivi d'incidents. Séparer disponibilité de la qualité cognitive.
-6. **Compléter les relations métier.** Collaboration et mentorat évalués, engagements de partenaires puis transmission runtime ; étendre la revue attestée uniquement avec des domaines d'oracle explicites.
-7. **Valider les évaluateurs créatifs et sémantiques.** Panels ou oracles indépendants, répétitions, contrôles et budgets appariés ; conserver les désaccords et éviter de transformer un score de structure en qualité réelle.
+1. **Traiter la dette de dépendances.** Priorité aux occurrences critiques de `cross-spawn` et aux alertes runtime HTTP/MCP ; vérifier les chaînes de dépendances, qualifier les mises à jour et migrations majeures, puis rejouer les audits et suites sur les versions réellement installées.
+2. **Figer un Core supporté.** Définir les missions, interfaces, OS et providers officiellement couverts ; installation propre et CI complète sur une même révision. Réduire les ambiguïtés entre modèle Rust, runtime Node et preuves historiques.
+3. **Fermer les parcours d'autorité et de résultat.** Garder identité mission/run/worker, coûts connus/inconnus, révocation et reprise liés jusqu'à la clôture ; préserver les tests négatifs avant d'ajouter des noms de capacités.
+4. **Mesurer l'effet des topologies.** Corpus réservé, tâches faisables pour chaque bras, budget total comparable, mêmes outils disponibles, coûts de vérification inclus et publication des échecs. Qualifier les variantes utilisées, pas seulement leur catalogue.
+5. **Prouver l'apprentissage durable.** Acquisition d'une procédure, conservation après restart, réutilisation et transfert sur tâches réservées ; comparaison contre une boucle autonome sans apprentissage et mesure des interventions humaines.
+6. **Qualifier la durée et les pannes.** Plusieurs projets réels et fenêtres indépendantes, durée dépassant largement trente minutes, révocations, effets inconnus, restauration et suivi d'incidents. Séparer disponibilité de la qualité cognitive.
+7. **Compléter les relations métier.** Collaboration et mentorat évalués, engagements de partenaires puis transmission runtime ; étendre la revue attestée uniquement avec des domaines d'oracle explicites.
+8. **Valider les évaluateurs créatifs et sémantiques.** Panels ou oracles indépendants, répétitions, contrôles et budgets appariés ; conserver les désaccords et éviter de transformer un score de structure en qualité réelle.
 
 Le prochain progrès de maturité doit être un parcours complet assorti d'une preuve utile et reproductible.

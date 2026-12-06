@@ -175,3 +175,5 @@ Validation du dépôt, évaluation de la qualité et résultats de benchmarks.
 - [Répétitions, troncature et relance native du 4 novembre](dernier-sas-generation-bornee-2026-11-04.md).
 
 - [Requalification des principes fondateurs — 6 décembre 2026](requalification-principes-fondateurs-2026-12-06.md) — onze programmes exécutés, 44 références stables, reçu borné renouvelé et anciens reçus conservés.
+
+- [Dépendances et alertes de sécurité — 6 décembre 2026](dependances-et-alertes-securite-2026-12-06.md) — 55 alertes Dependabot, audits npm non nuls et dette critique `cross-spawn` à traiter.
