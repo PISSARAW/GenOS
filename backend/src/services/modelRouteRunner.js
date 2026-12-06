@@ -263,7 +263,7 @@ function withoutBufferedTokens(result) {
 }
 
 async function noteFailure(ctx, record, refreshed) {
-  record.attempts.push({ model: record.uri, status: 'failed', error: record.error.message, code: record.error.code });
+  record.attempts.push({ model: record.uri, status: 'failed', error: record.error.message, code: record.error.code || null });
   telemetry.emitEvent({
     eventType: 'MODEL_ROUTE_FAILED',
     agentId: ctx.agentId || 'model-router',

@@ -96,21 +96,27 @@ function mockMissionBoundaries(t, missionId, state) {
   });
 }
 
-test('handleBiological completes Syncytium from run-bound workers and shared contributions', async (t) => {
-  const db = await open({ filename: ':memory:', driver: sqlite3.Database });
-  t.after(() => db.close());
-  const missionId = 'mission-syncytium-dispatch-completion';
-  const state = {};
-  mockMissionBoundaries(t, missionId, state);
+function dispatchSyncytium(db, missionId) {
   delete require.cache[require.resolve('../src/services/topology/biologicalDispatchHandler.cjs')];
   const { handleBiological } = require('../src/services/topology/biologicalDispatchHandler.cjs');
   const fields = Object.fromEntries(Array.from({ length: 8 }, (_item, index) => [
     `contribution_${index}`, { dataType: 'LWW_REGISTER' }
   ]));
-  const envelope = await handleBiological(db, { missionId, orchestratorId: 'orchestrator',
+  return handleBiological(db, { missionId, orchestratorId: 'orchestrator',
     task: 'Build and verify a shared result.', request: { mode: 'syncytium',
       mission: 'Build and verify a shared result.', activateOrganization: false,
       configuration: { useVariantRuntime: false, fields }, timeoutMs: 10000 } });
+}
+
+test('Syncytium unit dispatch wires shared contributions to the mocked native closure boundary', async (t) => {
+  const db = await open({ filename: ':memory:', driver: sqlite3.Database });
+  t.after(() => db.close());
+  const missionId = 'mission-syncytium-dispatch-completion';
+  const state = {};
+  mockMissionBoundaries(t, missionId, state);
+  const nativeClosure = t.mock.method(require('../src/services/publicTopologyCompletionService'),
+    'finalizeNative', async () => {});
+  const envelope = await dispatchSyncytium(db, missionId);
 
   assert.equal(envelope.success, true);
   const output = envelope.result.biologicalMode;
@@ -121,4 +127,19 @@ test('handleBiological completes Syncytium from run-bound workers and shared con
   assert.equal(state.runtimeMode, 'generic');
   assert.deepEqual(new Set(state.readRuns),
     new Set(state.accepted.map((member) => member.executionRunId)));
+  assert.equal(nativeClosure.mock.callCount(), 1);
+  const input = nativeClosure.mock.calls[0].arguments[0];
+  assert.equal(input.context.missionId, missionId);
+  assert.equal(input.context.persistLifecycle, true);
+  assert.equal(input.result.success, true);
+  assert.deepEqual(new Set(input.dossier.roster.requiredMemberIds),
+    new Set(state.accepted.map(member => member.workerId)));
+});
+
+test('Syncytium dispatch refuses fabricated worker receipts at the real native closure boundary', async (t) => {
+  const db = await open({ filename: ':memory:', driver: sqlite3.Database });
+  t.after(() => db.close());
+  const missionId = 'mission-syncytium-fabricated-receipts';
+  mockMissionBoundaries(t, missionId, {});
+  await assert.rejects(dispatchSyncytium(db, missionId), { code: 'TOPOLOGY_NATIVE_CLOSURE_REQUIRED' });
 });

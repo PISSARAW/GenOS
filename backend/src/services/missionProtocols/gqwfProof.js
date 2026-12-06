@@ -13,7 +13,7 @@ const environment = () => ({ ...Object.fromEntries(['SystemRoot', 'WINDIR'].filt
 
 function executionClosure() {
   return { command: { executable: process.execPath, arguments: ['--check', '--input-type=commonjs'] },
-    runtime: { name: 'node', version: process.version, digest: raw(fs.readFileSync(process.execPath)) },
+    runtime: { name: 'node', version: process.version, digest: require('../evidenceProtocol/fileDigest').rawHex(process.execPath) },
     dependencies: [{ name: 'genos.mission.node-syntax', version: '1', digest: raw(fs.readFileSync(__filename)) }],
     environment: Object.entries(environment()).map(([name, value]) => ({ name, valueHash: raw(value) })) };
 }

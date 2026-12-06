@@ -40,7 +40,7 @@ function communication(input) {
   collection(authorization.recipientIds, 'recipientIds', 256);
   collection(authorization.readableRefIds, 'readableRefIds', 4096);
   const receiver = context.agents.find((agent) => agent.id === request.receiverId);
-  const reasons = [];
+  const reasons = require('./authority').guardianChecks(input);
   if (!receiver || receiver.state !== 'active') reasons.push('RECEIVER_UNAVAILABLE');
   if (!authorization.recipientIds?.includes(request.receiverId)) reasons.push('RECIPIENT_NOT_AUTHORIZED');
   const edges = between(activeRelations(context, request.at), [request.actorId, request.receiverId]);

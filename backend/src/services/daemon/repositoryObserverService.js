@@ -8,6 +8,7 @@
  */
 
 const crypto = require('node:crypto');
+const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const eventBridge = require('./daemonEventBridgeService');
@@ -22,6 +23,7 @@ const GIT_TIMEOUT_MS = 10000;
 async function execGit(rootPath, args) {
   const result = await execFileAsync('git', ['-C', rootPath, ...args], {
     encoding: 'utf8', timeout: GIT_TIMEOUT_MS, windowsHide: true,
+    env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },
     maxBuffer: 4 * 1024 * 1024
   });
   return result.stdout || '';
@@ -57,10 +59,11 @@ function fingerprint(snapshot) {
   })).digest('hex');
 }
 
-async function repositorySnapshot(rootPath) {
+async function repositorySnapshot(rootPath, scopePath = '/') {
+  const scope = scopePath.replace(/^\/+|\/+$/g, '');
   const [head, status] = await Promise.all([
     execGit(rootPath, ['rev-parse', 'HEAD']),
-    execGit(rootPath, ['status', '--porcelain=v1', '-z', '--untracked-files=all'])
+    execGit(rootPath, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', scope || '.'])
   ]);
   const headSha = head.trim().toLowerCase();
   if (!/^[a-f0-9]{40}$/.test(headSha)) throw new Error('Repository HEAD is unavailable');
@@ -73,7 +76,7 @@ async function filesBetween(rootPath, heads) {
   if (!/^[a-f0-9]{40}$/.test(heads.oldHead || '') || !/^[a-f0-9]{40}$/.test(heads.newHead || '')) return null;
   try {
     const output = await execGit(rootPath, ['diff', '--name-only', '-z', '--no-renames',
-      `${heads.oldHead}..${heads.newHead}`]);
+      `${heads.oldHead}..${heads.newHead}`, '--', (heads.scopePath || '/').replace(/^\/+|\/+$/g, '') || '.']);
     const files = output.split('\0').map(safePath).filter(Boolean);
     return files.length <= MAX_CHANGED_FILES ? files : null;
   } catch (_) {
@@ -98,10 +101,15 @@ async function latestFingerprint(db, territoryId) {
 
 async function createObserver(input) {
   if (!input?.db || !input.territoryId || !input.rootPath) throw new Error('Repository observer context is incomplete');
+  const stored = await territoryService.getTerritory(input.db, { id: input.territoryId });
+  if (!stored.found || path.resolve(stored.territory.rootPath) !== path.resolve(input.rootPath)) {
+    throw new Error('Repository observer territory root mismatch');
+  }
   return {
     db: input.db,
     territoryId: input.territoryId,
     rootPath: input.rootPath,
+    scopePath: stored.territory.scopePath,
     bridge: eventBridge.createBridge({ db: input.db }),
     lastFingerprint: await latestFingerprint(input.db, input.territoryId)
   };
@@ -111,7 +119,7 @@ async function observeHead(observer, snapshot) {
   const stored = await territoryService.getTerritory(observer.db, { id: observer.territoryId });
   if (!stored.found || stored.territory.headSha === snapshot.headSha) return null;
   const changedFiles = await filesBetween(observer.rootPath, {
-    oldHead: stored.territory.headSha, newHead: snapshot.headSha
+    oldHead: stored.territory.headSha, newHead: snapshot.headSha, scopePath: observer.scopePath
   });
   return eventBridge.ingestEvent(observer.bridge, {
     type: 'TERRITORY_COMMIT', territoryId: observer.territoryId,
@@ -138,7 +146,7 @@ async function observeWorktree(observer, snapshot) {
 }
 
 async function observeRepository(observer) {
-  const snapshot = await repositorySnapshot(observer.rootPath);
+  const snapshot = await repositorySnapshot(observer.rootPath, observer.scopePath);
   const head = await observeHead(observer, snapshot);
   const worktree = await observeWorktree(observer, snapshot);
   return { observed: true, head, worktree, snapshot };

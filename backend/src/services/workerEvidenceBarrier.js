@@ -299,7 +299,7 @@ function attachSemanticReport(ctx, dossiers) {
 }
 
 async function applyCommonClosure(ctx) {
-  const missionId = truthGate.missionId(ctx) || ctx.agentId;
+  const missionId = await truthGate.resolveMissionId(ctx) || ctx.agentId;
   const topology = closureAdapter.topologyContext(ctx);
   const invariants = ctx.partial ? [
     { id: 'partial_worker_evidence_preserved', passed: Array.isArray(ctx.dossiers) && ctx.dossiers.length > 0 }

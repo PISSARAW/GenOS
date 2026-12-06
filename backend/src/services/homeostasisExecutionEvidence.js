@@ -20,17 +20,19 @@ async function missionScope(db, mission) {
 async function collect(db, mission) {
   const scope = await missionScope(db, typeof mission === 'string' ? { id: mission } : mission);
   const missionId = scope.id;
+  await migrateBiologicalExecutionReceipts(db);
+  await require('./biologicalWorkerStore').ensure(db);
+  await require('./regenerationAttemptService').ensureStorage(db);
+  const registered = await db.get('SELECT mission_id FROM missions WHERE mission_id = ?', missionId);
+  if (registered) await require('../db/migrations/migrateHomeostasisAuthority').ensureCompletionGuard(db);
   const team = await require('./aTeamCompletionEvidenceService')
     .latest(db, [missionId, scope.legacyAuthorityMissionId, scope.orchestratorAgentId]);
   if (team) return aTeamExecution(team);
-  const registered = await db.get('SELECT mission_id FROM missions WHERE mission_id = ?', missionId);
   const runtime = ontogenesisRuntimeExecution(scope, registered);
   if (runtime) return runtime;
-  await migrateBiologicalExecutionReceipts(db);
   const workers = registered ? await biology.missionEvidence(db, missionId)
     : { satisfied: true, missing: [], rejected: [], receipts: [] };
   const rust = await rustReferences(db, missionId);
-  if (registered) await require('../db/migrations/migrateHomeostasisAuthority').ensureCompletionGuard(db);
   const references = [...rust.references, ...workers.receipts.map(workerReference)].sort((a, b) => a.receiptId.localeCompare(b.receiptId));
   return { satisfied: workers.satisfied, missing: workers.missing, rejected: workers.rejected,
     workerCount: workers.receipts.length, references,

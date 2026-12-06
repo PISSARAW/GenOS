@@ -76,6 +76,33 @@ function edgeKey(source, target) {
   return `${source}\u0001${target}`;
 }
 
+async function updateNeighbor(db, edge, spatial) {
+  const relation = await relations.getRelation({ db, id: edge.id });
+  return require('./relationPersistenceService').writeMetadata({ db, relation,
+    metadata: { ...relations.deriveProperties('neighbor'), ...relation.metadata, ...spatial } });
+}
+
+async function allocateNeighborId(db, scope, pair) {
+  const key = JSON.stringify([scope.organizationId, scope.projectId, pair.left.id, pair.right.id]);
+  let id = relations.stableRelationId('neighbor', key);
+  for (let generation = 0; generation < 32; generation += 1) {
+    const occupied = await relations.getRelation({ db, id });
+    if (!occupied) return id;
+    assertPromotedNeighbor(occupied, { scope, pair });
+    id = relations.stableRelationId('neighbor', JSON.stringify([key, occupied.id]));
+  }
+  throw new Error('NEIGHBOR_RELATION_GENERATION_LIMIT');
+}
+
+function assertPromotedNeighbor(relation, context) {
+  const { scope, pair } = context;
+  const matches = require('./relationPersistenceService').sameScope(relation, scope)
+    && relation.sourceAgentId === pair.left.id && relation.targetAgentId === pair.right.id
+    && relation.relationType === 'friend';
+  if (!matches) throw Object.assign(new Error('Spatial relation id belongs to another edge.'),
+    { code: 'RELATION_OPERATION_CONFLICT' });
+}
+
 async function reconcileNeighborEdges({ db, scope, pairs, existing } = {}) {
   const desired = new Map(pairs.map((pair) => [edgeKey(pair.left.id, pair.right.id), pair]));
   const current = new Map(existing.map((edge) => [edgeKey(edge.sourceAgentId, edge.targetAgentId), edge]));
@@ -83,18 +110,19 @@ async function reconcileNeighborEdges({ db, scope, pairs, existing } = {}) {
   let removed = 0;
   for (const [key, edge] of current) {
     if (!desired.has(key)) {
-      await db.run('DELETE FROM agent_relations WHERE id = ?', [edge.id]);
+      await updateNeighbor(db, edge, { spatialPresent: false });
       removed += 1;
     }
   }
   for (const [key, pair] of desired) {
-    const metadata = { spatiallyDerived: true, distance: Number(pair.distance.toFixed(6)), radius: scope.radius };
+    const metadata = { spatiallyDerived: true, spatialPresent: true,
+      distance: Number(pair.distance.toFixed(6)), radius: scope.radius };
     if (current.has(key)) {
-      await db.run('UPDATE agent_relations SET metadata_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-        [JSON.stringify(metadata), current.get(key).id]);
+      await updateNeighbor(db, current.get(key), metadata);
       continue;
     }
-    await relations.createRelation({ db, id: `neighbor:${scope.organizationId}:${scope.projectId}:${pair.left.id}:${pair.right.id}`,
+    const id = await allocateNeighborId(db, scope, pair);
+    await relations.createRelation({ db, id,
       sourceAgentId: pair.left.id, targetAgentId: pair.right.id, relationType: 'neighbor', relationClass: 'social',
       organizationId: scope.organizationId, projectId: scope.projectId, metadata });
     created += 1;

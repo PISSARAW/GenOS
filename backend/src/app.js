@@ -168,6 +168,9 @@ function createApp() {
   app.use('/api/gci/v1', capabilityInheritanceRoutes);
   app.use('/api/signals', signalCognitiveRoutes);
   app.use('/api/signals', signalDeliveryRoutes);
+  app.use('/api/guardianships', require('./routes/guardianRoutes'));
+  app.use('/api/relation-contracts', require('./routes/relationContractRoutes'));
+  app.use('/api/relation-reviews', require('./routes/relationReviewRoutes'));
   app.use('/api/signals', signalReceptorRoutes);
   app.use('/api/frameworks', frameworkRoutes);
   app.use('/api/product-proofs', productProofRoutes);

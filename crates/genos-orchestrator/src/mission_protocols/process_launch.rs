@@ -4,10 +4,36 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
+use sha2::{Digest, Sha256};
 
 pub fn executable_hash(executable: &Path) -> Result<String, String> {
-    let bytes = std::fs::read(executable).map_err(|e| e.to_string())?;
-    Ok(raw_hash(&bytes))
+    let mut file = std::fs::File::open(executable).map_err(|e| e.to_string())?;
+    let mut hasher = Sha256::new();
+    let mut buffer = [0u8; 65536];
+    loop {
+        let count = match file.read(&mut buffer) {
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            result => result.map_err(|error| error.to_string())?,
+        };
+        if count == 0 { break; }
+        hasher.update(&buffer[..count]);
+    }
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+#[cfg(test)]
+mod fingerprint_tests {
+    #[test]
+    fn streaming_executable_hash_preserves_raw_digest_and_read_errors() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("executable");
+        for length in [0, 1, 65535, 65536, 65537, 131073] {
+            let bytes: Vec<u8> = (0..length).map(|index| (index % 251) as u8).collect();
+            std::fs::write(&path, &bytes).unwrap();
+            assert_eq!(super::executable_hash(&path).unwrap(), super::raw_hash(&bytes));
+        }
+        assert!(super::executable_hash(&directory.path().join("missing")).is_err());
+    }
 }
 
 pub fn execute(binding: &Binding, request: Launch<'_>) -> Result<ProcessReceipt, String> {

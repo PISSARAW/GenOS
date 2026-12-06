@@ -223,13 +223,23 @@ async function listRelations(input) {
   return rows.map(deserializeRelation);
 }
 
+async function listActiveRelations(input) {
+  const relations = await listRelations(input);
+  const at = Date.now();
+  return relations.filter((relation) => require('./relationState').isOperational(relation, at));
+}
+
 async function recordPlasmid(input) {
   const db = await resolveDb(input.db);
   const plasmidId = String(input.plasmidId || '').trim();
   if (!plasmidId) throw new Error('plasmidId is required to persist a plasmid relation.');
   const id = resolveRelationId(input.id || stableRelationId('plasmid', `${plasmidId}:${input.sourceAgentId}:${input.targetAgentId}`));
   return withTransaction(db, async (tx) => {
-    const relation = await createRelation({ ...input, db: tx, id, relationType: 'plasmid', relationClass: 'lineage' });
+    const previous = await getRelation({ db: tx, id });
+    const binding = await tx.get('SELECT * FROM plasmid_bindings WHERE plasmid_id = ?', plasmidId);
+    assertPlasmidBinding(binding, { ...input, replay: Boolean(previous) });
+    const relation = await require('./relationPersistenceService').ensureRelation({
+      ...input, db: tx, id, relationType: 'plasmid', relationClass: 'lineage' });
     await tx.run(
       `INSERT INTO plasmid_bindings
         (plasmid_id, owner_agent_id, source_agent_id, organization_id, project_id, status)
@@ -241,6 +251,24 @@ async function recordPlasmid(input) {
     );
     return relation;
   });
+}
+
+function assertPlasmidBinding(binding, input) {
+  if (!binding) {
+    if (input.replay) throwPlasmidConflict();
+    return;
+  }
+  const scopeMatches = binding.organization_id === toNull(input.organizationId)
+    && binding.project_id === toNull(input.projectId);
+  if (!scopeMatches) throwPlasmidConflict();
+  if (!input.replay) return;
+  if (binding.owner_agent_id !== input.targetAgentId || binding.source_agent_id !== input.sourceAgentId
+    || binding.status !== 'active') throwPlasmidConflict();
+}
+
+function throwPlasmidConflict() {
+  throw Object.assign(new Error('Plasmid binding changed; the original operation cannot be replayed.'),
+    { code: 'RELATION_OPERATION_CONFLICT' });
 }
 
 function deserializeRelation(row) {
@@ -260,4 +288,4 @@ function deserializeRelation(row) {
   };
 }
 
-module.exports = { RELATION_TYPES, RELATION_CLASSES, createRelation, getRelation, listRelations, recordPlasmid, stableRelationId, deriveProperties, inferRelationClass };
+module.exports = { RELATION_TYPES, RELATION_CLASSES, createRelation, getRelation, listRelations, listActiveRelations, recordPlasmid, stableRelationId, deriveProperties, inferRelationClass };

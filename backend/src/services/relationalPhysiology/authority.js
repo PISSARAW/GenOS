@@ -57,9 +57,17 @@ function guardianRule(rule, data) {
   const edge = edges.find((relation) => relation.id === rule.relationId && relation.type === 'guardian'
     && relation.targetId === request.actorId);
   if (!edge) return ['REQUIRED_GUARDIAN_UNAVAILABLE'];
+  if (!dependentAvailable({ rule, edges, edge, request })) return ['REQUIRED_DEPENDENT_UNAVAILABLE'];
   const approval = (authorization.approvals || []).find((item) => item.signerId === edge.sourceId
     && approvalMatches(item, authorization, request));
   return approval ? [] : ['GUARDIAN_APPROVAL_REQUIRED'];
+}
+
+function dependentAvailable({ rule, edges, edge, request }) {
+  if (!rule.dependentRelationId) return true;
+  return edges.some((relation) => relation.id === rule.dependentRelationId
+    && relation.type === 'dependent' && relation.sourceId === request.actorId
+    && relation.targetId === edge.sourceId);
 }
 
 function approvalMatches(item, authorization, request) {

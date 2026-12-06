@@ -1,5 +1,8 @@
 const crypto = require('crypto');
-const { createRelation, stableRelationId } = require('../../crossAgentRelationalService');
+const { stableRelationId } = require('../../crossAgentRelationalService');
+const { ensureRelation } = require('../../relationPersistenceService');
+const { getDatabase, withTransaction } = require('../../../db');
+const { digest } = require('../../biologicalIntegrity');
 
 // State registry for chimeric mosaic agents
 let chimericRegistry = new Map(); /* persisterHook: chimericRegistry */
@@ -120,18 +123,21 @@ module.exports = {
   onMutation};
 
 async function chimericMergeFuseMosaic({ args, mosaicId, branchGenome, branchEpigenome, toolsProvided, vaccinesProvided, mosaic }) {
-  await Promise.all([
-    createRelation({
+  const fusionHash = digest({ branchGenome, branchEpigenome, toolsProvided, vaccinesProvided,
+    reasoningStrategy: args.reasoning_strategy || 'PARALLEL_TREE_SEARCH',
+    pruningRules: args.pruning_rules || ['prune_dead_ends', 'reinforce_verified_claims'] });
+  await withTransaction(await getDatabase(), async (db) => {
+    await ensureRelation({ db,
       id: stableRelationId('chimera', `mosaic:${mosaicId}:${branchGenome}`), sourceAgentId: branchGenome,
       targetAgentId: mosaicId, relationType: 'chimera', organizationId: args.organization_id, projectId: args.project_id,
-      metadata: { mosaicId, subtype: 'functional_genome_origin' }
-    }),
-    createRelation({
+      metadata: { mosaicId, fusionHash, subtype: 'functional_genome_origin' }
+    });
+    await ensureRelation({ db,
       id: stableRelationId('chimera', `mosaic:${mosaicId}:${branchEpigenome}`), sourceAgentId: branchEpigenome,
       targetAgentId: mosaicId, relationType: 'chimera', organizationId: args.organization_id, projectId: args.project_id,
-      metadata: { mosaicId, subtype: 'epigenetic_memory_origin' }
-    })
-  ]);
+      metadata: { mosaicId, fusionHash, subtype: 'epigenetic_memory_origin' }
+    });
+  });
   mosaic.lineageGenomeId = branchGenome;
   mosaic.lineageEpigenomeId = branchEpigenome;
 

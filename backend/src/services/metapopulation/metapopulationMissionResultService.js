@@ -26,7 +26,7 @@ function assembleResult({ member, agent, evidence }) {
   const baselineValidation = validateBaseline({ member, review, expectedMethod, fixtureId });
   const migrationDecisions = validateMigrations({ structured, review, baselineValidation, domainValidation });
   const complete = completedEvidence({ agent, evidence, report, answer, methodValidated, domainValidation });
-  const status = complete ? 'completed' : agent?.status === 'completed' ? 'unverified' : agent?.status || 'NO_EVIDENCE';
+  const status = complete ? 'completed' : incompleteStatus(agent, evidence);
   return { workerId: member.workerId, role: member.role, status,
     verified: complete, answer: answer || null, evidenceEventId: evidenceEventId(evidence), outcome: report?.outcome || null,
     expectedMethod: expectedMethod || null, methodValidated, domainValidation,
@@ -99,7 +99,7 @@ function normalizeMethodEvidence(value) {
 }
 
 function methodEvidenceMatches(answer, expectedMethod) {
-  if (!expectedMethod) return true;
+  if (!expectedMethod || expectedMethod === 'prompt_defined') return true;
   const methods = {
     'recherche gloutonne': ['gloutonne', 'greedy', 'lpt'], gloutonne: ['gloutonne', 'greedy', 'lpt'],
     'programmation dynamique': ['programmation dynamique', 'dynamic programming', 'subset-sum'],
@@ -140,6 +140,7 @@ function readableAnswer(value) {
     const parsed = JSON.parse(candidate);
     if (typeof parsed.answer === 'string') return parsed.answer;
     const content = parsed.workerArtifact?.content || parsed;
+    if (!Array.isArray(content.claims)) return JSON.stringify(content);
     const claims = Array.isArray(content.claims) ? content.claims : [];
     return claims.map((claim) => readableAnswer(claim?.statement)).filter(Boolean).join('\n');
   } catch (_) {
@@ -147,12 +148,19 @@ function readableAnswer(value) {
   }
 }
 
-function completedEvidence({ agent, evidence, report, answer, methodValidated, domainValidation }) {
+function completedEvidence({ evidence, report, answer, methodValidated, domainValidation }) {
   return evidence.valid && evidence.receipt?.result?.status === 'completed'
     && evidence.receipt?.result?.verified === true
-    && agent?.status === 'completed' && report?.outcome === 'success' && answer.length > 0
+    && report?.outcome === 'success' && answer.length > 0
     && methodValidated && domainValidation?.valid !== false
     && (!domainValidation?.applicable || domainValidation.valid === true);
+}
+
+function incompleteStatus(agent, evidence) {
+  if (!evidence.valid) return 'unverified';
+  const status = evidence.receipt?.result?.status;
+  if (['failed', 'blocked', 'cancelled'].includes(status)) return status;
+  return agent?.status === 'completed' ? 'unverified' : agent?.status || 'NO_EVIDENCE';
 }
 
 function evidenceEventId(evidence) {

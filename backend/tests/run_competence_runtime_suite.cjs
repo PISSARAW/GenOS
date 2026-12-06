@@ -13,6 +13,7 @@ const files = [
   'test_trinity_comparison_quiescence.cjs',
   'test_local_workspace_bootstrap.cjs',
   'test_truth_graph_mission_identity.cjs',
+  'test_trinity_truth_graph_scope.cjs',
   'test_local_orchestrator_model_forwarding.cjs',
   'test_worker_required_evidence_schema.cjs',
   'test_function_induction_oracle.cjs',

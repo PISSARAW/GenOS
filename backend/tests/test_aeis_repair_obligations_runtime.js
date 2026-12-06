@@ -34,7 +34,7 @@ async function qualify(options = {}) {
   try {
     const result = await realWorker.dispatch(value, { mode: options.accepted ? 'repair-proof' : 'complete', payload: { workerAssignment: {
       workerKind: 'bounded_worker', workspaceVerificationContract: input.contract } } });
-    assert.equal(result.code, 0, result.stderr + result.stdout);
+    assert.equal(result.code, options.accepted ? 0 : 2, result.stderr + result.stdout);
     if (options.accepted) assert.match(result.stdout, /REPAIR_CURRENT_PROOF_PROBES_PASS/);
     const row = await value.db.get("SELECT * FROM strategy_execution_runs WHERE agent_id LIKE 'worker_%' ORDER BY rowid LIMIT 1");
     assert.ok(row, result.stdout);

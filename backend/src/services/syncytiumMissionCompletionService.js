@@ -55,7 +55,10 @@ async function validateAndComplete(context) {
   applySemanticValidation(context.output, context.validation, context.expectedCount);
   const evidence = await completionEvidence.collect({ db: context.db, missionId: context.missionId,
     members: context.output.members, evidenceProofs: context.evidenceProofs });
-  const result = completionContract.evaluate(contractInput(context, evidence));
+  const result = context.output.topologyValidation.status === 'verified'
+    ? await require('./topologyCompletionAdapters').close({ context: { ...context, mode: 'syncytium' }, evidence },
+      require('./missionClosureService').closeMission)
+    : completionContract.evaluate(contractInput(context, evidence));
   return applyCompletionResult(context.output, result);
 }
 

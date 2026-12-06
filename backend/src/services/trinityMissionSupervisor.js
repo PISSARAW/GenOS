@@ -13,6 +13,7 @@ function launch(options = {}) {
   const child = spawn(process.execPath, [script, payload], {
     cwd: options.repoRoot,
     detached: true,
+    windowsHide: true,
     stdio: 'ignore'
   });
   child.unref();

@@ -17,6 +17,7 @@ const projection = require('../src/services/relationalPhysiology/executionProjec
 const mutation = require('../src/services/primitiveHandlers/evolutionMutate');
 const breed = require('../src/services/primitiveHandlers/evolutionBreed');
 const genosCli = require('../src/services/genosCli');
+const { signedResult } = require('./helpers/agentRelationFixture.cjs');
 
 const SCOPE = { organizationId: 'relations-e2e-org', projectId: 'relations-e2e-project' };
 const WORKSPACE = 'relations-e2e-workspace';
@@ -63,7 +64,9 @@ async function addVerifiedOutcomes(db) {
       (id,benchmark,model_version,prompt_hash,config_hash,score,result_json,agent_id,organization_id,project_id)
       VALUES (?,'SocialWorld:code','e2e',?,?,1,?,'parent-b',?,?)`,
     id, `prompt-${index}`, `config-${index}`,
-    JSON.stringify({ verified: true, oracleRef: `oracle-${index}` }),
+    JSON.stringify(signedResult({ ...SCOPE, id, score: 1, domain: 'code',
+      relationId: 'friendship-candidate', sourceAgentId: 'parent-a', targetAgentId: 'parent-b',
+      evaluatorId: 'evaluator-independent' })),
     SCOPE.organizationId, SCOPE.projectId);
   }
 }

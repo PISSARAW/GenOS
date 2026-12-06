@@ -109,7 +109,7 @@ function resultFromEvidence(context) {
   return {
     workerId: member.workerId,
     role: member.role,
-    status: resultStatus(agent, verified, evidence.valid),
+    status: resultStatus({ agent, verified, evidence }),
     verified,
     answer: answer || null,
     evidenceEventId: evidenceEventId(evidence),
@@ -139,9 +139,11 @@ function mergeSpecializedResult(generic, specialized) {
   return result;
 }
 
-function resultStatus(agent, verified, validEvidence) {
+function resultStatus({ agent, verified, evidence }) {
   if (verified) return 'completed';
-  if (!validEvidence || agent?.status === 'completed') return 'unverified';
+  if (!evidence.valid || agent?.status === 'completed') return 'unverified';
+  const status = evidence.receipt?.result?.status;
+  if (['failed', 'blocked', 'cancelled'].includes(status)) return status;
   return agent?.status || 'missing';
 }
 

@@ -89,10 +89,13 @@ function validateBudgetEntry(key, budget, parent) {
   }
 }
 
-function selectedRoutingPolicy(member, localModel) {
-  return member.localRoutingPolicy || (localModel ? {
+function selectedRoutingPolicy(member, localModel, request) {
+  if (member.localRoutingPolicy) return member.localRoutingPolicy;
+  if (request?.localRoutingPolicy) return { ...request.localRoutingPolicy,
+    primary: localModel || request.localRoutingPolicy.primary };
+  return localModel ? {
     primary: localModel, fallbacks: [], parallelReview: [], mode: 'fallback', preferLocal: true
-  } : undefined);
+  } : undefined;
 }
 
 function selectedWorkspaceRoot(context, member, parent) {
@@ -160,7 +163,7 @@ function workerLaunchPayload(args) {
     localContextTokens: context.request?.localContextTokens,
     readOnlyWorkspaceEvidence: context.request?.readOnlyWorkspaceEvidence === true,
     ...selectedWorkerPolicy(context.request),
-    localRoutingPolicy: selectedRoutingPolicy(member, localModel),
+    localRoutingPolicy: selectedRoutingPolicy(member, localModel, context.request),
     missionScope: member.missionScope || context.request?.missionScope,
     organization: context.request?.organization,
     coordinationPolicy: selectedCoordinationPolicy(context),
@@ -177,6 +180,7 @@ function workerLaunchPayload(args) {
     capabilityManifest: capabilityManifest || null,
     toolLease: isolatedBaselineLease(context, toolLease),
     execution_budget: selectedBudget(member, context.request),
+    workerTokenLimit: selectedBudget(member, context.request)?.tokens,
     timeoutMs: context.request?.timeoutMs,
     workspace_root: selectedWorkspaceRoot(context, member, parent),
     reuseChecked: true,

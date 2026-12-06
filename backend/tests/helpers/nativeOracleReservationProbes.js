@@ -7,8 +7,6 @@ const { openDatabase } = require('./biologyDatabase');
 const journal = require('../../src/services/epistemic/nativeOracleJournal');
 
 async function contention(db, dispatch) {
-  const other = openDatabase(process.env.GENOS_DB_PATH);
-  await other.exec('PRAGMA busy_timeout=5000');
   const original = db.run.bind(db);
   let entered;
   let release;
@@ -22,20 +20,26 @@ async function contention(db, dispatch) {
     return original(sql, ...params);
   };
   let first;
+  let second;
   let request;
   try {
     first = dispatch();
     await Promise.race([pending, first.then(() => { throw new Error('Native reservation missed the write barrier.'); })]);
     const row = await db.get('SELECT id,agent_id FROM strategy_execution_runs ORDER BY rowid DESC LIMIT 1');
     request = { runId: row.id, agentId: row.agent_id };
-    let settled = false;
-    const second = journal.reserve(other, request).then(value => { settled = true; return value; });
+    second = require('./nativeOracleReservationRace.cjs').start(request);
+    await second.ready;
     await new Promise(resolve => setTimeout(resolve, 150));
-    assert.equal(settled, false, 'second connection waits for the actual durable reservation');
+    assert.equal(second.isSettled(), false, 'a separate process waits for the actual durable reservation');
     release();
-    assert.equal((await second).owned, false);
+    assert.equal((await second.result).owned, false);
     await first;
-  } finally { release(); db.run = original; await first?.catch(() => {}); await other.close(); }
+  } finally {
+    release(); db.run = original;
+    if (second && !second.isSettled()) second.stop();
+    await second?.result.catch(() => {});
+    await first?.catch(() => {});
+  }
   await freshProcess(request);
   console.log('Native reservation: concurrent connection receives no second allocation; fresh process reuses sealed attestation.');
 }

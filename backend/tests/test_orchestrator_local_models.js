@@ -104,4 +104,10 @@ const fs = require('fs'); let input = ''; process.stdin.on('data', chunk => inpu
   console.log('Orchestrator local-model routing: all assertions passed.');
 }
 
-main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => closeDatabase());
+const telemetry = require('../src/services/telemetryObserver');
+const originalPersist = telemetry.persistAsync;
+telemetry.persistAsync = () => {};
+main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => {
+  telemetry.persistAsync = originalPersist;
+  await closeDatabase();
+});

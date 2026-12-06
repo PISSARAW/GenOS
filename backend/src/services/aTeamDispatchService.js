@@ -93,8 +93,11 @@ async function dispatchTeam({ db, context, parent, launchWorker }) {
   const setup = await prepareDispatch({ db, context });
   setup.finalArtifactOutput = require('./qualityElevation/qualityFinalDelivery').contract(context.request, parent.workspace_root);
   const canonical = await createCanonicalRun(setup);
-  if (shouldReturnExisting(canonical)) return { ...existingRunResponse(context, canonical, setup.team),
-    delivery: await require('./qualityElevation/qualityFinalDelivery').resume(db, canonical.run) };
+  if (shouldReturnExisting(canonical)) {
+    const response = existingRunResponse(context, canonical, setup.team);
+    Object.assign(response.aTeam, await require('./aTeam/resumeNativeClosure').resume({ db, context, run: canonical.run }));
+    return { ...response, delivery: await require('./qualityElevation/qualityFinalDelivery').resume(db, canonical.run) };
+  }
   const activeRun = await advanceRunToExecution(db, canonical.run);
   const execution = await aTeamRuntime.claimExecution({ db, teamRunId: activeRun.teamRunId, ownerId: context.orchestratorId });
   if (!execution.claimed) return existingRunResponse(context, { run: execution.run }, setup.team);
@@ -208,7 +211,7 @@ function createCanonicalRun(setup) {
     successCriteria: requestedSuccessCriteria(request) || [],
     organization: team.organization,
     execution: { runnerLease: null, organizationPolicy: team.executionPolicy, morphology: setup.morphology,
-      ...(setup.adaptiveMorphogenesis || request.relationalPolicy ? { runtimeMissionId: context.missionId } : {}) },
+      ...(context.missionId ? { runtimeMissionId: context.missionId } : {}) },
     requiredCapabilities: [...new Set(team.members.flatMap((member) => member.capabilities || []))].map((capability) => ({ capability, weight: 1 })),
     status: 'READY',
     phase: 'PREBRIEF',
@@ -236,14 +239,18 @@ async function launchDispatch({ setup, activeRun, runnerToken, context, parent, 
   // launching the consumer stages.
   const stageZero = stageZeroMembers(activeRun, plan, existingWorkerIds);
   const accepted = await withRunnerLease({ db: setup.db, teamRunId: activeRun.teamRunId, runnerToken },
-    () => Promise.all(stageZero.map((member, index) => launchWorker({ db: setup.db, context, member, index: index + 1, parent, suppliedWorkerId: member.workerId }))));
+    () => require('./aTeam/execution/initialWorkerLaunch').launch({ db: setup.db, context,
+      members: stageZero, parent, launchWorker }));
   if (context.request.background === false) {
     const terminal = await executeForegroundTeam({ setup, activeRun, runnerToken, context, parent, launchWorker, plan, existingWorkerIds });
     await aTeamRuntime.releaseExecution({ db: setup.db, teamRunId: activeRun.teamRunId, token: runnerToken });
     emit(context.orchestratorId, terminal.accepted ? 'A_TEAM_STAGES_COMPLETED' : 'A_TEAM_STAGES_FAILED',
       'VALIDATE_INTEGRATION', 'A-Team run finished: ' + terminal.status, terminal, terminal.accepted ? 'info' : 'warning');
     if (!terminal.accepted) throw terminalFailure(terminal);
-    return terminalResponse({ context, activeRun, setup, team, plan, accepted, terminal });
+    const closure = context.missionId ? await require('./publicTopologyCompletionService').complete({
+      db: setup.db, context, mode: 'a_team', sessionId: activeRun.teamRunId, members: plan.members
+    }) : null;
+    return terminalResponse({ context, activeRun, setup, team, plan, accepted, terminal, closure });
   }
   const runner = await (context.startAteamRunner || spawnStageRunner)({ context, plan, parentWorkspaceRoot: parent.workspace_root, skipWorkerIds: [...existingWorkerIds], runnerToken });
   if (!runner) await aTeamRuntime.releaseExecution({ db: setup.db, teamRunId: activeRun.teamRunId, token: runnerToken });
@@ -306,6 +313,7 @@ function terminalFailure(terminal) {
 function terminalResponse(input) {
   return { orchestratorId: input.context.orchestratorId, aTeam: {
     status: input.terminal.status.toLowerCase(), terminal: true, accepted: true,
+    ...input.closure,
     teamRunId: input.activeRun.teamRunId, workGraphId: input.activeRun.workGraphId,
     runRevision: input.activeRun.revision, projectGoal: input.setup.projectGoal,
     organization: input.team.organization, planId: input.plan.planId, members: input.accepted,

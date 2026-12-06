@@ -51,7 +51,8 @@ async function main() {
   assert.throws(() => contract.parse({ claims: [{ statement: 'Result obtained successfully' }] }));
   const truth = require('../src/services/workerEvidenceTruthGate');
   assert.equal(truth.missionId({ normalizedMission: { missionId: 'root' },
-    autonomyPlan: { trinity: { missionId: 'child' } } }), 'child');
+    autonomyPlan: { trinity: { missionId: 'child' } } }), 'root',
+  'An unactivated comparison alias cannot replace the canonical mission.');
   console.log('Equation oracle: two real independent processes, arithmetic, foreign premises, forged text and false-success refusals passed.');
 }
 

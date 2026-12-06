@@ -8,7 +8,7 @@ const routing = require('../modelRouteRunner');
 const GROUPS = { READ: 'readers', SELECT: 'selectors', CHECK: 'verifiers', INFER: 'inferers' };
 const EMITTER = 'mission.result';
 const copy = value => JSON.parse(canonicalize(value));
-const RUNTIME = { node: process.version, executable: digest(fs.readFileSync(process.execPath).toString('base64')),
+const RUNTIME = { node: process.version, executable: require('../evidenceProtocol/fileDigest').base64Json(process.execPath),
   implementation: digest(fs.readFileSync(__filename, 'utf8')) };
 
 function source(input) {

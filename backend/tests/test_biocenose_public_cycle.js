@@ -123,7 +123,7 @@ async function testMcpContinuationRoute(db, resume) {
     });
     const before = await db.get('SELECT COUNT(*) AS value FROM biocenose_communities');
     const response = await handler({ params: { name: 'genos_biological_mode', arguments: resume } });
-    assert.equal(response.isError, undefined);
+    assert.equal(response.isError, undefined, JSON.stringify(response));
     const result = JSON.parse(response.content[0].text);
     assert.equal(result.status, 'topology_cycle_recorded');
     assert.equal(result.communityId, resume.community_id);
@@ -153,6 +153,9 @@ function modelAnswer(name) {
 async function run() {
   const db = await open({ filename: ':memory:', driver: sqlite3.Database });
   try {
+    await db.exec(`CREATE TABLE agents (id TEXT PRIMARY KEY, execution_mode TEXT,
+      parent_agent_id TEXT, workspace_id TEXT);
+      INSERT INTO agents (id, execution_mode) VALUES ('operator', 'orchestrator');`);
     await testSelectedFormation(db);
     await testExplicitPublicCycle(db);
   } finally { await db.close(); }

@@ -105,6 +105,7 @@ async function composeSyncytium({ db, orchestratorId, mission, options = {} }) {
     configuration,
     sessionOptions: {
       ...(options.sessionOptions || {}), db,
+      missionId: options.missionId,
       nuclearDomains: options.sessionOptions?.nuclearDomains
     }
   });
@@ -152,7 +153,8 @@ async function composeMetapopulation({ db, orchestratorId, mission, options = {}
 }
 
 async function composeRhizome({ db, orchestratorId, mission, options = {} }) {
-  const session = await rhizomeCoordinationService.composeRhizome(mission, { ...options, db });
+  const session = await rhizomeCoordinationService.composeRhizome(mission, { ...options, db,
+    members: options.sessionOptions?.members });
   await applyOrganization({ db, orchestratorId, organization: session.organization,
     reason: 'Rhizome mode activation', enabled: options.activateOrganization !== false });
   return session;

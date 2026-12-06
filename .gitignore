@@ -166,6 +166,8 @@ yarn-debug.log*
 # ---------------------------------------------------------------------------
 # 9. Scratch de session (travail exploratoire, pas du projet)
 # ---------------------------------------------------------------------------
+/workspace/
+/local-code-temp-native-*/
 /test.json
 commit_msg.txt
 commit_receipt.txt
@@ -205,6 +207,8 @@ backend/logs/
 
 # Exceptions figees et documentees : annexes de preuve deja referencees par
 # les comptes rendus de campagne. Les nouveaux runs restent ignores ailleurs.
+# Requalification figee du 6 decembre, citee par son rapport ; aucun run ulterieur.
+!docs/06-qualite-preuves/receipts/principes-fondateurs-2026-12-06.json
 !benchmarks/biological-reproduction/campaigns/2026-10-22/logs/
 !benchmarks/biological-reproduction/campaigns/2026-10-22/logs/**
 !benchmarks/cognitive-key-ablation/results/

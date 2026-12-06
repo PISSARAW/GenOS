@@ -12,7 +12,8 @@ function workerResponseFormat(mission) {
         diagnosis: /artifact=diagnostic_matrix/i.test(mission.prompt || ''), missionCriteria: mission.missionCriteria || [],
         handoffs: mission.handoffContext || [], identityExperimentScenario: mission.identityExperimentScenario,
         specialtyNiche: mission.specialtyNiche, requiredEvidence: method?.requiredEvidence});
-  return require('./functionInduction/responseSchema').bind(format, method);
+  return require('./rhizome/workerResponseSchema').bind(require('./productPowerDifference/responseSchema').bind(
+    require('./functionInduction/responseSchema').bind(format, method), method), method);
 }
 function sourceReferenceInstruction(mission) {
   const refs = missionEvidenceRefs(mission);

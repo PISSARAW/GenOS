@@ -131,6 +131,17 @@ async function specializedResultCanOnlyDowngrade(db) {
   assert.equal(member.result.answer, 'Verified worker answer.');
 }
 
+async function idleAgentRetainsNativeFailure(db) {
+  await db.run("UPDATE agents SET status='idle' WHERE id='worker-4'");
+  await persistEvidence(db, { workerId: 'worker-4', missionId: 'failed-mission',
+    runId: 'failed-run', report: report('Provider failed.', 'failure'),
+    runStatus: 'failed', verified: false });
+  const member = { workerId: 'worker-4', role: 'solver' };
+  await reader.readAll(db, { members: [member], missionId: 'failed-mission' });
+  assert.equal(member.result.status, 'failed');
+  assert.equal(member.result.verified, false);
+}
+
 function conditionRequiresCompletedWorkers() {
   const complete = { biologicalMode: { complete: true, status: 'completed',
     dispatchFailures: [], members: [{ status: 'completed' }] } };
@@ -148,6 +159,7 @@ async function main() {
   await reusedWorkerCannotReuseOldSuccess(db);
   await mismatchedAuthorityFailsClosed(db);
   await specializedResultCanOnlyDowngrade(db);
+  await idleAgentRetainsNativeFailure(db);
   conditionRequiresCompletedWorkers();
   await db.close();
   await absentAndAlteredEvidenceFailClosed();

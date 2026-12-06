@@ -5,83 +5,15 @@
  * resolving into twin agents sharing 100% maternal invariants and 50% paternal traits (75% overall similarity).
  */
 
-const crypto = require('crypto');
-const { createRelation, stableRelationId } = require('../../crossAgentRelationalService');
 
 // In-memory registry of sesquizygotic pairs
 let SESQUIZYGOTIC_REGISTRY = new Map();
 
-function hashPayload(payload) {
-  return crypto.createHash('sha256').update(JSON.stringify(payload || {})).digest('hex').substring(0, 16);
-}
-
 async function handleDispermicSplit(args) {
-  const maternalBase = args.maternal_base || { system_prompt: 'STANDARD_INVARIANTS', model_family: 'gemini_core' };
-  const paternalVectorA = args.paternal_vector_a || { specialization: 'rust_opt', tools: ['cargo_check'] };
-  const paternalVectorB = args.paternal_vector_b || { specialization: 'security_audit', tools: ['audit_tracer'] };
-
-  const pairId = `sesqui_pair_${Date.now()}`;
-  const matHash = hashPayload(maternalBase);
-  const patAHash = hashPayload(paternalVectorA);
-  const patBHash = hashPayload(paternalVectorB);
-
-  // Twin 1 gets 100% Maternal + Paternal A (primary) blended with 50% Paternal B traits
-  const twin1 = {
-    agentId: `sesqui_twin_1_${Math.random().toString(36).substring(2, 7)}`,
-    maternalBase,
-    primaryPaternal: paternalVectorA,
-    chimericPaternalRatio: 0.5,
-    epigeneticBlend: {
-      activeTools: Array.from(new Set([...(paternalVectorA.tools || []), (paternalVectorB.tools || [])[0]].filter(Boolean))),
-      consensusOrientation: 0.75
-    }
-  };
-
-  // Twin 2 gets 100% Maternal + Paternal B (primary) blended with 50% Paternal A traits
-  const twin2 = {
-    agentId: `sesqui_twin_2_${Math.random().toString(36).substring(2, 7)}`,
-    maternalBase,
-    primaryPaternal: paternalVectorB,
-    chimericPaternalRatio: 0.5,
-    epigeneticBlend: {
-      activeTools: Array.from(new Set([...(paternalVectorB.tools || []), (paternalVectorA.tools || [])[0]].filter(Boolean))),
-      consensusOrientation: 0.75
-    }
-  };
-
-  const record = {
-    pairId,
-    maternalHash: matHash,
-    paternalHashes: [patAHash, patBHash],
-    overallGeneticOverlap: 0.75,
-    twins: [twin1, twin2],
-    createdAt: new Date().toISOString()
-  };
-
-  await createRelation({
-    id: stableRelationId('twin', `sesqui:${pairId}`),
-    sourceAgentId: twin1.agentId,
-    targetAgentId: twin2.agentId,
-    relationType: 'twin',
-    organizationId: args.organization_id,
-    projectId: args.project_id,
-    metadata: { pairId, subtype: 'sesquizygotic', maternalHash: matHash, paternalHashes: [patAHash, patBHash] }
-  });
-
-  SESQUIZYGOTIC_REGISTRY.set(pairId, record);
-
-  return {
-    configured: true,
-    success: true,
-    status: 'dispermic_split_complete',
-    pair_id: pairId,
-    maternal_identity_ratio: 1.0,
-    paternal_identity_ratio: 0.5,
-    composite_identity_ratio: 0.75,
-    twin_1: twin1,
-    twin_2: twin2,
-    output: `Sesquizygotic twins [${twin1.agentId}] and [${twin2.agentId}] generated (75% composite genomic identity).`
-  };
+  return { configured: true, success: false, status: 'unsupported_runtime_operation',
+    execution_scope: 'metadata_simulation', runtime_agent_created: false,
+    canonical_relations_created: false,
+    error: 'Sesquizygotic runtime agent creation is not implemented; no agents or lineage edges were written.' };
 }
 
 function handleInspect(args) {

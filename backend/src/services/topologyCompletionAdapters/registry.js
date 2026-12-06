@@ -45,6 +45,15 @@ function createRegistry(initial = {}) {
   async function close(input = {}, closeMission) {
     const adapter = resolve(input.context?.mode);
     if (typeof adapter.close === 'function') return adapter.close(input, closeMission);
+    if (input.context?.persistLifecycle === true) {
+      return require('../../db').withTransaction(input.context.db, async () => {
+        const dossier = await adapter.build(input);
+        const result = await closeMission(closureInput(dossier));
+        if (result.success) await require('../publicTopologyCompletionService').finalizeNative({
+          db: input.context.db, context: input.context, dossier, result });
+        return result;
+      });
+    }
     return closeMission(await build(input));
   }
 

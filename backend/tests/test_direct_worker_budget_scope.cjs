@@ -31,6 +31,18 @@ async function main() {
       context: { ...context, request: { execution_budget: { costUsd: 0.5, tokens: 1000 } } } }),
       { code: 'DIRECT_WORKER_BUDGET_REQUIRED' });
     assert.equal((await ctx.db.get('SELECT COUNT(*) count FROM strategy_execution_runs')).count, count);
+    const inheritedContext = { ...context };
+    const inheritedMission = { ...mission };
+    await budget.bindDirectWorkerBudget({ ...input, context: inheritedContext, mission: inheritedMission });
+    assert.notEqual(inheritedContext.directWorkerParentBudgetRunId, context.directWorkerParentBudgetRunId);
+    assert.deepEqual(inheritedMission.modelBudgetScope, scope);
+    const inheritedBinding = await require('../src/services/missionProtocols/context').load(ctx.db,
+      inheritedContext.directWorkerParentBudgetRunId);
+    assert.deepEqual(inheritedBinding.mission.modelBudgetScope, scope);
+    assert.equal((await ctx.db.get('SELECT COUNT(*) count FROM mission_model_budget_scopes')).count, 1);
+    await assert.rejects(budget.bindDirectWorkerBudget({ ...input,
+      mission: { ...mission, modelBudgetScope: { ...scope, tokens: scope.tokens + 1 } } }),
+    { code: 'MISSION_MODEL_BUDGET_SCOPE_INVALID' });
     context.delegatedWorkerId = ctx.agentId;
     await budget.closeParentFromWorkers(ctx.db, context, [{ id: ctx.agentId, latest_run_status: 'running' }]);
     assert.equal((await ctx.db.get('SELECT status FROM strategy_execution_runs WHERE id=?', context.directWorkerParentBudgetRunId)).status, 'running');

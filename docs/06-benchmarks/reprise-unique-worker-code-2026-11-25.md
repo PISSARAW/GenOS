@@ -140,6 +140,10 @@ cumulés, budgets, absence d'appel excédentaire, diagnostic public dans la seco
 requête, octets/hashes du fichier appliqué, enregistrements de promotion et oracle
 externe des 264 entrées. Il ne demande ni GPU, modèle, CLI ou Lean. Les signatures
 privées du runtime ne sont pas une attestation publique indépendante de l'hôte.
+Il passe depuis une extraction propre de `a939c29de`, en interdisant les lectures
+de l'ancien dépôt et des dossiers de campagne, le réseau et les sous-processus.
+Les dépendances installées sont reliées à cette extraction ; aucune nouvelle
+installation `npm ci` ni validation sur un autre système n'est revendiquée.
 
 Une erreur de projection de télémétrie est découverte à la relecture : le premier
 candidat enregistré est `null`, car la projection lisait le dernier fragment vide
@@ -154,7 +158,8 @@ labels, jugements, budgets ou coûts observés.
 Les tests ciblés avant inférence passent : 31 tests des benchmarks, plus les
 régressions des limites, de la réparation et du lancement du worker. Le test
 ajouté après capture valide aussi la reconstruction des réponses streamées.
-Le contrôle de qualité et `cargo test --workspace` terminent avec code 0.
+Le contrôle de qualité final vérifie 9 446 fichiers sources sans violation
+(19:29:20 UTC) et `cargo test --workspace` termine avec code 0 (19:11:05 UTC).
 
 La première suite npm générale échoue par manque d'allocation mémoire
 (`VirtualAlloc`, heap Node et limite de commit Windows), pendant les validations
@@ -162,3 +167,8 @@ parallèles. La seconde tentative est refusée par le prévol du dépôt : 254 M
 libres sur C:, sous le seuil de 512 Mio. Ces échecs de validation sont conservés
 séparément des six essais du benchmark. Une nouvelle exécution standard est en
 cours après retour de la marge mémoire/disque, sans abaisser les gardes.
+
+Les contrôles généraux portent sur le workspace partagé, avec des modifications
+concurrentes hors de cette tâche. Le rejeu de l'annexe depuis le commit propre
+est un contrôle distinct. Les journaux des validations restent séparés du paquet
+de données expérimentales.

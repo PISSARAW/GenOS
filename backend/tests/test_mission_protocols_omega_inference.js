@@ -19,6 +19,10 @@ async function endpoint() {
     request.on('end', () => {
       const input = JSON.parse(body); calls += 1;
       response.setHeader('content-type', 'application/json');
+      if (input.model === 'protocol-failure') {
+        response.statusCode = 503;
+        return response.end(JSON.stringify({ error: 'Injected provider failure without an error code.' }));
+      }
       response.end(JSON.stringify({ id: `fixture-response:${calls}`, choices: [{ message: { content: `received:${input.messages[0].content}` } }],
         usage: { prompt_tokens: 2, completion_tokens: 1 } }));
     });
@@ -35,6 +39,7 @@ async function schema(db, url) {
     CREATE TABLE usage_ledger(id TEXT PRIMARY KEY,organization_id TEXT,project_id TEXT,release_id TEXT,
       category TEXT,quantity REAL,cost_usd REAL,metadata_json TEXT);`);
   await db.run('INSERT INTO provider_configs VALUES (?,?,?,?,?,?,?,?)', 'ollama', 'protocol-fixture', url, '[]', 0, 0, 1, 1);
+  await db.run('INSERT INTO provider_configs VALUES (?,?,?,?,?,?,?,?)', 'ollama', 'protocol-failure', url, '[]', 0, 0, 1, 1);
 }
 
 async function main() {
@@ -62,6 +67,14 @@ async function main() {
     assert.equal(rows.length, 2); assert.equal(rows.reduce((sum, row) => sum + row.actual_tokens, 0), 6);
     assert.ok(rows.every(row => row.status === 'settled'));
     assert.ok(rows.every(row => JSON.parse(row.scope_id)[0] === binding.scope.organizationId));
+    const fallbackInput = { ...input, candidates: ['ollama://protocol-failure', 'ollama://protocol-fixture'],
+      context: { ...context, routeActionId: undefined } };
+    const recovered = await omega.executeInference(fallbackInput);
+    assert.equal(recovered.result.text, 'received:loopback protocol fixture');
+    assert.equal(recovered.result.route.attempts[0].code, null);
+    assert.equal(service.calls(), 4);
+    assert.deepEqual(await omega.executeInference(fallbackInput), recovered);
+    assert.equal(service.calls(), 4, 'replay preserves both the failed attempt and accepted fallback without new calls');
     console.log('Mission OMEGA native route, loopback provider receipts, shared native budget and distinct attempts: PASS');
   } finally {
     await service.close();

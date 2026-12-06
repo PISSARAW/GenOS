@@ -26,7 +26,7 @@ function agentRole(row) {
 function relationOf(row, scope) {
   if (!TYPES.includes(row.relation_type)) throw new Error('RPE_UNMAPPED_RELATION_TYPE');
   const metadata = JSON.parse(row.metadata_json || '{}');
-  const state = metadata.state || 'active';
+  const state = require('../relationState').projectedState(metadata);
   const validFrom = metadata.validFrom ?? 0;
   const validUntil = metadata.validUntil ?? null;
   return {

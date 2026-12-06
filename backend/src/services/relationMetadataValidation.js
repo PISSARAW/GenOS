@@ -41,6 +41,7 @@ function validateOptionalText(metadata) {
 
 function validateRelationMetadata(metadata, contract) {
   objectMetadata(metadata);
+  if (!require('./relationState').validLifecycle(metadata)) invalid('lifecycle');
   validateClass(metadata, contract);
   for (const field of UNIT_FIELDS) unit(metadata[field], field);
   if (!Number.isSafeInteger(metadata.interactionCount) || metadata.interactionCount < 0) invalid('interactionCount');

@@ -16,7 +16,7 @@ function transition(edge, command) {
   natural(edge.version, 'edge.version');
   natural(edge.updatedAt, 'edge.updatedAt');
   natural(edge.validFrom, 'edge.validFrom');
-  if (command.at < edge.validFrom) invalid('lifecycle.before.validity');
+  if (command.at < edge.validFrom && command.event !== 'revoke') invalid('lifecycle.before.validity');
   natural(command.expectedVersion, 'expectedVersion');
   natural(command.at, 'at');
   if (edge.version !== command.expectedVersion) invalid('version.conflict');

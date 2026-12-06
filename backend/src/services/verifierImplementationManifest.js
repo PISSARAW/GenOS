@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const SOURCES = Object.freeze([
+  'relationReviews/validation.js', 'relationReviews/sources.js', 'relationReviews/relations.js',
+  'relationReviews/native.js', 'relationReviews/store.js', 'relationReviews/workflow.js', 'relationReviews/service.js',
+  '../../bin/genos-review-reproduce.cjs',
   'functionInduction/contract.js', 'functionInduction/mathematics.js',
   'functionInduction/responseSchema.js',
   'functionInduction/prompt.js', 'functionInduction/promptAudit.js',

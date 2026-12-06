@@ -1,7 +1,7 @@
 'use strict';
 
 const { getDatabase } = require('../../db');
-const { listRelations, deriveProperties } = require('../crossAgentRelationalService');
+const { listActiveRelations: listRelations, deriveProperties } = require('../crossAgentRelationalService');
 
 const CLASS_DEFAULTS = Object.freeze({
   lineage: { inheritedContext: 'high', dialectProbability: 'high', explanationRequirement: 'low', preferredEncoding: 'dialect', recommendedGrounding: 'semantic_ack' },

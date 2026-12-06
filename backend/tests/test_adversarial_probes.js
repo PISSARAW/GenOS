@@ -112,7 +112,7 @@ async function verifyTelemetryBurst(database) {
   console.log(`  Burst completed: ${BURST_COUNT} requests in ${Date.now() - startedAt}ms.`);
   const flushed = await telemetryObserver.flush(30000);
   if (!flushed.flushed) throw new Error(`Telemetry persistence left ${flushed.pending} events unflushed.`);
-  const count = await database.get('SELECT COUNT(*) as c FROM telemetry_events WHERE event_type = "HIGH_LOAD_BURST"');
+  const count = await database.get('SELECT COUNT(*) as c FROM telemetry_events WHERE event_type = ?', 'HIGH_LOAD_BURST');
   if (count.c !== BURST_COUNT) throw new Error(`Expected ${BURST_COUNT} persisted telemetry events, found ${count.c}.`);
   console.log(`  Persisted telemetry events: ${count.c}/${BURST_COUNT}`);
 }

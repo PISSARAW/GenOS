@@ -9,6 +9,7 @@ const handoffs = require('../../aTeamHandoffEvidenceService');
 const { closeMission } = require('../../missionClosureService');
 const { digest } = require('../../evidenceContractService');
 const { assertLease, requireLease, withRunnerLease } = require('./runnerLeaseService');
+const { runtimeMissionId } = require('../missionIdentity');
 
 async function executeTeamRun(input) {
   const run = await runStore.load(input.db, input.teamRunId);
@@ -85,16 +86,16 @@ function multiteamClosureInput(run, program) {
   const records = program.teams.map((team) => {
     const completed = team.status === 'SUCCEEDED' && team.receipt?.verified === true;
     const content = { schema: 'genos.ateam-subteam-closure-proof/v1',
-      missionId: run.missionId, workerId: team.teamId,
+      missionId: runtimeMissionId(run), workerId: team.teamId,
       result: { status: completed ? 'completed' : 'partial', verified: completed }, receipt: team.receipt };
     const proof = { reference: digest(content), content, source: 'a_team_program' };
     return { member: { memberId: team.teamId, status: completed ? 'completed' : 'partial',
       evidenceRefs: completed ? [proof.reference] : [] }, proof };
   });
-  const receipt = { schema: 'genos.ateam-program-oracle/v1', missionId: run.missionId,
+  const receipt = { schema: 'genos.ateam-program-oracle/v1', missionId: runtimeMissionId(run),
     programId: program.programId, teams: program.teams };
-  return { missionId: run.missionId, topology: 'a_team_multiteam', lifecycleState: 'completed',
-    producerId: run.missionId, requiredMemberIds: program.teams.map((team) => team.teamId),
+  return { missionId: runtimeMissionId(run), topology: 'a_team_multiteam', lifecycleState: 'completed',
+    producerId: runtimeMissionId(run), requiredMemberIds: program.teams.map((team) => team.teamId),
     members: records.map((record) => record.member), evidenceProofs: records.map((record) => record.proof),
     topologyValidation: { status: 'verified', reasons: [] }, barrierStatus: 'complete',
     invariants: [{ id: 'subteams_verified', passed: program.status === 'SUCCEEDED' }],
@@ -151,7 +152,7 @@ function memberClosureRecord(input, member) {
   const completed = input.observed.statuses.get(member.workerId) === 'completed'
     && verdict?.promoted === true;
   const content = { schema: 'genos.ateam-member-closure-proof/v1',
-    missionId: input.run.missionId, workerId: member.workerId,
+    missionId: runtimeMissionId(input.run), workerId: member.workerId,
     result: { status: completed ? 'completed' : 'partial', verified: completed },
     reportHash: verdict?.report ? digest(verdict.report) : null,
     sourceEvidenceRefs: verdict?.evidenceRefs || [] };
@@ -162,7 +163,7 @@ function memberClosureRecord(input, member) {
 
 function teamOracle(input, records) {
   const receipt = { schema: 'genos.ateam-independent-observer/v1',
-    missionId: input.run.missionId, observerReport: input.observed.observation.observerReport,
+    missionId: runtimeMissionId(input.run), observerReport: input.observed.observation.observerReport,
     qualityGate: input.observed.gate };
   return { status: input.observed.gate.passed ? 'verified' : 'failed', independent: true,
     verifierIds: ['a-team-integration-observer'],
@@ -181,8 +182,8 @@ function teamClosureInput(input) {
     { id: 'mission_mechanisms_verified', passed: input.mechanisms?.passed !== false },
     ...require('../../qualityElevation/qualityFinalArtifactService').finalQualityInvariant(input)
   ];
-  return { missionId: input.run.missionId, topology: 'a_team', lifecycleState: 'completed',
-    producerId: input.run.missionId, requiredMemberIds: input.plan.members.map((member) => member.workerId),
+  return { missionId: runtimeMissionId(input.run), topology: 'a_team', lifecycleState: 'completed',
+    producerId: runtimeMissionId(input.run), requiredMemberIds: input.plan.members.map((member) => member.workerId),
     members: records.map((record) => record.member), evidenceProofs: records.map((record) => record.proof),
     topologyValidation: { status: 'verified', reasons: [] }, barrierStatus: 'complete',
     invariants, oracle: teamOracle(input, records) };

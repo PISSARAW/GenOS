@@ -3,6 +3,7 @@
 const sessionStore = require('../topologySessionStore');
 const runStore = require('../aTeam/teamRunStore');
 const graphStore = require('../aTeam/workGraph/workGraphStore');
+const { runtimeMissionId } = require('../aTeam/missionIdentity');
 
 function requestedRunId(context = {}) {
   return context.teamRunId || context.output?.teamRunId
@@ -18,7 +19,7 @@ async function missionRunIds(db, missionId) {
   await sessionStore.ensureTable(db);
   const rows = await db.all(`SELECT id, state_json FROM topology_sessions
     WHERE topology = 'a_team' ORDER BY updated_at DESC, id`);
-  return rows.filter((row) => parseState(row)?.missionId === missionId)
+  return rows.filter((row) => runtimeMissionId(parseState(row)) === missionId)
     .map((row) => row.id);
 }
 
@@ -44,7 +45,7 @@ async function loadGraph(db, workGraphId) {
 function runIssue(run, missionId) {
   if (run?.integrityFailure) return { status: 'failed', reason: 'ateam_run_integrity_failed' };
   if (!run) return { status: 'partial', reason: 'ateam_run_missing' };
-  if (run.missionId !== missionId) return { status: 'failed', reason: 'ateam_mission_scope_mismatch', run };
+  if (runtimeMissionId(run) !== missionId) return { status: 'failed', reason: 'ateam_mission_scope_mismatch', run };
   if (!run.workGraphId) return { status: 'partial', reason: 'ateam_work_graph_missing', run };
   return null;
 }

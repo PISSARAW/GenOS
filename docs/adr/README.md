@@ -939,6 +939,14 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [0800](0800-projection-transactionnelle-relations-workers.md) | Projection transactionnelle des relations entre workers | Accepté | 2026-11-15 | workers, lignée, relations sociales, autorité, évolution |
 | [0802](0802-delegation-types-workers-contrats-complets.md) | Délégation des types de workers par contrat complet | Voir le fichier | -- | -- |
 | [0803](0803-adaptation-native-bornee-et-oracles-independants.md) | Adaptation native bornée et oracles indépendants | Accepté | 2026-11-25 | workers, adaptation, ordonnancement, preuves |
+| [0804](0804-recherche-externe-bornee-et-endurance-daemon.md) | Recherche externe bornée et endurance des daemons | Implémenté, qualification bornée | 2026-11-25 | daemons, sources, baux, reprise, endurance |
+| [0805](0805-cycle-de-vie-et-preuves-relationnelles.md) | Cycle de vie et preuves des relations | Accepté | 2026-11-25 | relations, preuves, révocation, reproduction, reprise |
+| [0806a](0806-budget-partage-et-echec-des-workers-de-topologie.md) | Budget partagé et échec des workers de topologie | Voir le fichier | -- | -- |
+| [0806b](0806-tutelle-persistante-et-admission-relationnelle.md) | Tutelle persistante et admission relationnelle | accepté. | 2026-11-25. | contrôle backend, relations, communication RPE. |
+| [0807](0807-cloture-native-des-missions-de-topologie.md) | Identité et clôture natives des missions de topologie | Voir le fichier | -- | -- |
+| [0808](0808-contrats-client-fournisseur-et-livraisons.md) | Contrats client/fournisseur et livraisons | accepté. | 2026-11-25. | relations, coordination contractuelle, contrôle HTTP backend. |
+| [0809](0809-revue-relationnelle-attestee-et-contre-exemples.md) | Revue relationnelle attestée et contre-exemples | accepté. | 2026-12-03. | relations critiques, sources, vérification native, contrôle HTTP backend. |
+| [0810](0810-perimetre-probant-des-sous-missions-trinity.md) | Périmètre probant des sous-missions Trinity | accepté | 2026-12-06 | identité, provenance et clôture des sous-missions comparatives |
 | [2026a](2026-11-02-campagne-native-agow-appariee.md) | ADR — Campagne native AGOW appariée | Accepté pour une qualification locale bornée | 2026-11-02 | AGOW, protocole expérimental, état initial et couverture |
 | [2026b](2026-11-02-contrat-actions-modele-ett.md) | Contrat explicite des actions modèle ETT | Accepté | 2026-11-02 | -- |
 | [2026c](2026-11-02-gns-arbitrage-agow.md) | Raccorder GNS à l'arbitrage AGOW | Voir le fichier | -- | -- |

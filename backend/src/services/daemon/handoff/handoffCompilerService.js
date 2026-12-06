@@ -164,6 +164,7 @@ async function buildBrief(db, job) {
   const missionFiles = await missionFileRefs(db, { territoryId: args.territoryId, mission: args.mission });
   const tests = await testPaths(db, args.territoryId);
   const deadEndRows = await deadEnds(db, args.territoryId);
+  const externalResearch = await researchSection(db, territory);
   const findingRows = top.map(toBriefFinding);
   const staleSections = [];
   if (territory.state === 'STALE') staleSections.push('territory-index');
@@ -177,6 +178,7 @@ async function buildBrief(db, job) {
     relevanceClass: relevance.relevanceClass(ranked, relevance.RELEVANCE_THRESHOLDS),
     activePhenotypes: phenotypes.active,
     phenotypeFocus: phenotypes.focus,
+    externalResearch,
     summary: {
       ...summary,
       openFindings: ranked.length,
@@ -197,6 +199,14 @@ async function buildBrief(db, job) {
     stalenessWarnings: stalenessWarnings(territory, ranked.map((r) => r.finding)),
     generatedAt: new Date().toISOString()
   };
+}
+
+async function researchSection(db, territory) {
+  const episodes = await require('../research/researchStore').list(db, territory.id);
+  return episodes.filter(row => row.head_sha === territory.headSha && row.result?.findingId)
+    .slice(0, 5).map(row => ({ researchId: row.id, question: row.question, status: row.status,
+      findingId: row.result.findingId, sources: row.result.sources,
+      authority: 'observational', mayPromote: false }));
 }
 
 function inspectionTargets(findings, refs) {

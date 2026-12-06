@@ -15,7 +15,8 @@ const genosCli = require('../genosCli');
 async function resolveParentB(db, input) {
   if (input.context.parentB) return input.context.parentB;
   return require('../breedingRelationshipService').selectPartner(db, {
-    parentA: input.parentA, workspaceId: input.workspaceId, scope: input.scope
+    parentA: input.parentA, workspaceId: input.workspaceId, scope: input.scope,
+    allowRelatedParents: input.context.allowRelatedParents === true
   });
 }
 
@@ -23,7 +24,7 @@ async function validateBreedingPair(db, input) {
   return require('../breedingRelationshipService').assertCompatible(db, {
     parentA: input.parentA, parentB: input.parentB, scope: input.scope,
     allowRelatedParents: input.context.allowRelatedParents === true,
-    requirePartnerRelation: input.context.requirePartnerRelation === true
+    requirePartnerRelation: !input.context.parentB || input.context.requirePartnerRelation === true
   });
 }
 
@@ -124,6 +125,9 @@ async function persistBredChild(db, options) {
   const modelTier = options.modelTier || 'standard';
   try {
     await withTransaction(db, async () => {
+      const scope = await require('../workerRelationProjectionService').workspaceScope(db, workspaceId);
+      await validateBreedingPair(db, { parentA, parentB: options.parentB,
+        scope, context: options.context });
       await db.run(
         "INSERT INTO agents (id, name, name_meaning, role, status, agent_type, execution_mode, workspace_id, model_tier, parent_agent_id, lineage_relation, current_task) VALUES (?, ?, ?, 'offspring', 'idle', 'GenOS', 'worker', ?, ?, ?, 'crossover', ?)",
         childId, childTitle, childMeaning, workspaceId, modelTier, parentA, crossoverTask
@@ -203,6 +207,8 @@ async function breed(context) {
     workspaceId: rowA.workspace_id,
     modelTier: rowA.model_tier,
     parentA,
+    parentB,
+    context,
     crossoverTask,
     lineagePayload: buildLineagePayload({ params, childRecomb, nativeRecomb, rowA, rowB, parentA, parentB })
   });

@@ -302,6 +302,8 @@ async function startWorker({ db, context, parent, reusable, worker }) {
     await require('./directWorkerBudgetScope.cjs').closeParentBudgetRun(db, context, 'failed'); await require('../src/services/directWorkerCellBridge').fail(db, context, error); throw error;
   }
   const agents = await context.waitForCompletion(db); await require('./directWorkerBudgetScope.cjs').closeParentFromWorkers(db, context, agents);
+  const outcome = agents.find(agent => agent.id === context.delegatedWorkerId)?.latest_run_status;
+  if (!['completed', 'awaiting_approval'].includes(outcome)) process.exitCode = 2;
   process.stdout.write(JSON.stringify({ orchestratorId: context.orchestratorId, workerId: context.id, workerName: worker.name, reusedWorker: context.reusedWorker, ...require('../src/services/directWorkerCellBridge').receipt(context), ...(reusable?.affinity ? { matchedScope: reusable.affinity.shared } : {}), garage: { slot: garage.slot, capacity: garage.capacity }, agents }) + '\n');
 }
 async function startWorkerMission({ db, context, parent, reusable, worker }) {

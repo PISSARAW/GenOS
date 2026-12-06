@@ -184,7 +184,9 @@ function buildCoordinationHint(params) {
 
 function buildReviewHint(isWorker, runtimeAutonomyPlan) {
   if (isWorker || !runtimeAutonomyPlan.localModelReview?.consulted) return '';
-  return 'The local-model review above is advisory evidence. Explicitly compare it with the strategy contract before dispatching, replaying, merging, or rejecting its recommendations; mention the accepted or rejected recommendations in your final evidence report.';
+  const review = hasActiveAutonomyWork(runtimeAutonomyPlan) ? ''
+    : `[LOCAL MODEL REVIEW]\n${JSON.stringify(runtimeAutonomyPlan.localModelReview)}\n\n`;
+  return review + 'The local-model review above is advisory evidence. Explicitly compare it with the strategy contract before dispatching, replaying, merging, or rejecting its recommendations; mention the accepted or rejected recommendations in your final evidence report.';
 }
 
 function buildParasitismHint(isWorker, autonomyPlan) {

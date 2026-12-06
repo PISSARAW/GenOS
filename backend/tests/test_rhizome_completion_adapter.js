@@ -52,8 +52,10 @@ function nativeOracle(overrides = {}) {
 function receipt(options = {}) {
   const value = { schema: 'genos.worker-biological-execution-receipt/v1',
     receiptId: 'receipt-rhizome-worker-1', missionId: MISSION, runId: RUN,
-    workerId: WORKER, result: { status: 'completed', verified: true } };
+    workerId: WORKER, budgetAssessment: { satisfied: true },
+    result: { status: 'completed', verified: true } };
   if (options.oracle !== null) value.semanticVerification = options.oracle || nativeOracle();
+  if (options.budget === null) delete value.budgetAssessment;
   return value;
 }
 
@@ -187,6 +189,15 @@ async function foreignMissionFails(fixture) {
     { status: 'failed', reasons: ['rhizome_mission_scope_mismatch'] });
 }
 
+async function missingBudgetBlocksClosure(fixture) {
+  const dossier = await adapter.build(adapterInput(fixture.db, fixture.graph, {
+    workerReceipt: fixture.workerReceipt }));
+  const closed = closeMission(closureInput(dossier));
+  assert.equal(closed.verdict, 'partial');
+  assert.ok(closed.reasons.includes('required_member_evidence_invalid'));
+  assert.equal(closed.promotionEligible, false);
+}
+
 async function missingStateIsPartial(fixture) {
   await fixture.db.run('DELETE FROM topology_sessions WHERE id = ?', SESSION);
   const dossier = await adapter.build(adapterInput(fixture.db, fixture.graph, {
@@ -263,6 +274,7 @@ async function fabricatedOracleFails() {
 
 async function run() {
   await withFixture(nominal);
+  await withFixture(missingBudgetBlocksClosure, { budget: null });
   await withFixture(foreignMissionFails);
   await withFixture(missingStateIsPartial);
   await withFixture(missingPhaseIsPartial);

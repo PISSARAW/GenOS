@@ -1,4 +1,13 @@
 module.exports = (createMigrationRunner) => [
+  createMigrationRunner('158-relation-reviews', 'Persist source-bound attested reviews, follow-up and counterexample reproduction', async (db) => {
+    await require('./migrateRelationReviews').migrateRelationReviews(db);
+  }),
+  createMigrationRunner('157-relation-contracts', 'Persist client supplier contracts, immutable deliveries and acceptance receipts', async (db) => {
+    await require('./migrateRelationContracts').migrateRelationContracts(db);
+  }),
+  createMigrationRunner('156-guardianships', 'Persist scoped guardian policies, operation approvals and paired relations', async (db) => {
+    await require('./migrateGuardianships').migrateGuardianships(db);
+  }),
   createMigrationRunner('109-worker-recovery-queue', 'Persist idempotent worker recovery queue, claims, retries and terminal states', async (db) => {
     await require('./migrateWorkerRecoveryQueue').migrateWorkerRecoveryQueue(db);
   }),

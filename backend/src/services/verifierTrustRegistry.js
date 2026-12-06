@@ -139,6 +139,7 @@ const KNOWN_VERIFIER_TYPES = [
   'model_semantic',
   'workspace_semantic',
   'native_oracle_quality',
+  'relational_review',
 ];
 
 for (const type of KNOWN_VERIFIER_TYPES) {

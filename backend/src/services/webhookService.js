@@ -112,6 +112,9 @@ async function dispatchEvent(event) {
 }
 
 function dispatch(event) {
+  const organizationId = event.payload?.organizationId || event.payload?.organization_id;
+  const projectId = event.payload?.projectId || event.payload?.project_id;
+  if (!organizationId || !projectId) return;
   if (pendingEvents.length >= MAX_PENDING_EVENTS) pendingEvents.shift();
   pendingEvents.push(event);
   if (draining) return;

@@ -88,6 +88,21 @@ async function learnDialect(query) {
 }
 
 async function learnRelation(query) {
+  return require('../../db').withTransaction(query.db, async () => learnActiveRelation(query));
+}
+
+async function activeRelationIds(query) {
+  const relations = await require('../crossAgentRelationalService').listActiveRelations({
+    db: query.db, agentId: query.senderId,
+    organizationId: query.organizationId, projectId: query.projectId });
+  return relations.filter((relation) =>
+    [relation.sourceAgentId, relation.targetAgentId].includes(query.receiverId)
+    && (!query.relationId || relation.id === query.relationId)).map((relation) => relation.id);
+}
+
+async function learnActiveRelation(query) {
+  const ids = await activeRelationIds(query);
+  if (!ids.length) return { noted: false };
   const delta = query.actionTaken ? 0.05 : -0.05;
   const result = await query.db.run(
     `UPDATE agent_relations SET interaction_count = interaction_count + 1,
@@ -97,9 +112,10 @@ async function learnRelation(query) {
        last_interaction = CURRENT_TIMESTAMP
      WHERE ((source_agent_id = ? AND target_agent_id = ?) OR (source_agent_id = ? AND target_agent_id = ?))
        AND organization_id IS ? AND project_id IS ?
-       AND (? IS NULL OR id = ?)`,
+       AND (? IS NULL OR id = ?) AND id IN (${ids.map(() => '?').join(',')})`,
     [delta, delta, query.senderId, query.receiverId, query.receiverId, query.senderId,
-      query.organizationId ?? null, query.projectId ?? null, query.relationId ?? null, query.relationId ?? null]
+      query.organizationId ?? null, query.projectId ?? null, query.relationId ?? null, query.relationId ?? null,
+      ...ids]
   );
   return { noted: result.changes > 0 };
 }

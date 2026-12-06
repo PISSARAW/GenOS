@@ -98,7 +98,7 @@ function branchFromEvidence(context) {
   const { worker, row, evidence } = context;
   const report = evidence.receipt?.evidence?.report || null;
   const answer = reportAnswer(report);
-  const complete = branchHasSuccessfulEvidence(row, report, answer);
+  const complete = Boolean(answer) && branchHasSuccessfulEvidence(row, report, evidence);
   const parsed = complete ? parseStructured(answer) : null;
   const structured = parsed ? normalizeRhizomeStructure({ value: parsed, report }) : null;
   return {
@@ -162,8 +162,11 @@ function normalizedEvidence(value, claims, report) {
   return evidence.length ? evidence : limitedList(report?.workerArtifact?.provenance?.sourceRefs);
 }
 
-function branchHasSuccessfulEvidence(row, report, answer) {
-  return row?.status === 'completed' && report?.outcome === 'success' && Boolean(answer);
+function branchHasSuccessfulEvidence(row, report, evidence) {
+  return !['error', 'failed', 'blocked', 'cancelled'].includes(row?.status)
+    && evidence.valid === true && evidence.receipt?.result?.status === 'completed'
+    && evidence.receipt.result.verified === true && evidence.receipt.budgetAssessment?.satisfied === true
+    && report?.outcome === 'success';
 }
 
 function failedBranch(worker) {
@@ -185,6 +188,9 @@ function evidenceEventId(evidence) {
 }
 
 function reportAnswer(report) {
+  if (report?.answer || report?.capabilities || report?.workerArtifact?.content?.capabilities) {
+    return JSON.stringify(report);
+  }
   const claims = report?.claims?.length ? report.claims : report?.workerArtifact?.content?.claims || [];
   const statement = claims.find((claim) => typeof claim?.statement === 'string')?.statement;
   return String(statement || '').trim();

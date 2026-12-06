@@ -89,8 +89,8 @@ async function publish(db, input) {
   });
 }
 
-async function supervise(input) {
-  const db = await getDatabase();
+async function supervise(input, suppliedDb) {
+  const db = suppliedDb || await getDatabase();
   try {
     const scope = await resolveScope(db, input.missionId);
     const configuration = await loadDispatchConfig(db, scope.experimentId);
@@ -111,6 +111,7 @@ async function supervise(input) {
     });
     await publish(db, { ...input, result, promotion });
     telemetry.emitEvent({ eventType: 'TRINITY_MISSION_COMPLETED', agentId: input.orchestratorId, action: 'COMPLETE_TRINITY', detail: 'Trinity supervision completed.', payload: { missionId: input.missionId, canMerge: result.canMerge }, severity: 'info' });
+    return { result, promotion };
   } catch (error) {
     if (error.code === 'TRINITY_EXECUTION_BUSY') {
       telemetry.emitEvent({ eventType: 'TRINITY_SUPERVISION_ALREADY_ACTIVE', agentId: input.orchestratorId,
@@ -118,11 +119,12 @@ async function supervise(input) {
       return;
     }
     await persistFailure(db, input, error);
+    if (suppliedDb) throw error;
     process.exitCode = 1;
     await publish(db, { ...input, result: { canMerge: false, error: error.message }, promotion: { promoted: false } }).catch(() => {});
     telemetry.emitEvent({ eventType: 'TRINITY_MISSION_FAILED', agentId: input.orchestratorId, action: 'FAIL_TRINITY', detail: error.message, payload: { missionId: input.missionId }, severity: 'error' });
   } finally {
-    await closeDatabase(db);
+    if (!suppliedDb) await closeDatabase(db);
   }
 }
 

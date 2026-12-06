@@ -1,6 +1,10 @@
 'use strict';
 
+const { outcomeOf } = require('./relationOutcomeReceipt');
+const { aggregate } = require('./relationOutcomeAggregation');
+const { isOperational } = require('./relationState');
 const FRIENDSHIP_ORIGINS = new Set(['colleague', 'coworker', 'collaborator', 'neighbor']);
+const LIMIT = 10000;
 
 function requiredText(value, field) {
   const text = String(value || '').trim();
@@ -8,83 +12,81 @@ function requiredText(value, field) {
   return text;
 }
 
-function resultOf(run) {
-  let result;
-  try { result = JSON.parse(run.result_json || '{}'); }
-  catch (_) { throw Object.assign(new Error('Evaluation result is not valid JSON.'), { code: 'RELATION_OUTCOME_UNVERIFIED' }); }
-  if (result.verified !== true || !String(result.oracleRef || '').trim()) {
-    throw Object.assign(new Error('Relation learning requires a verified evaluation with an oracle reference.'), { code: 'RELATION_OUTCOME_UNVERIFIED' });
-  }
-  const score = Number(run.score);
-  if (!Number.isFinite(score) || (score !== 0 && score !== 1)) {
-    throw Object.assign(new Error('Relation learning accepts only resolved binary evaluations.'), { code: 'RELATION_OUTCOME_UNRESOLVED' });
-  }
-  return { success: score === 1, oracleRef: result.oracleRef };
-}
-
 async function loadRelation(db, relationId, scope) {
-  const relation = await db.get(
-    `SELECT id, target_agent_id AS targetAgentId, relation_type AS relationType,
-       relation_class AS relationClass, metadata_json AS metadataJson
-     FROM agent_relations WHERE id = ? AND organization_id = ? AND project_id = ?`,
-    [relationId, scope.organizationId, scope.projectId]);
-  if (!relation) throw Object.assign(new Error('Relation is outside the requested scope.'), { code: 'RELATION_NOT_FOUND' });
-  return relation;
+  const row = await db.get(`SELECT id, source_agent_id AS sourceAgentId,
+    target_agent_id AS targetAgentId, relation_type AS relationType,
+    relation_class AS relationClass, metadata_json AS metadataJson
+    FROM agent_relations WHERE id=? AND organization_id=? AND project_id=?`,
+  [relationId, scope.organizationId, scope.projectId]);
+  if (!row) throw Object.assign(new Error('Relation is outside the requested scope.'), { code: 'RELATION_NOT_FOUND' });
+  row.metadata = JSON.parse(row.metadataJson);
+  if (!isOperational(row)) throw Object.assign(new Error('Relation is not active.'), { code: 'RELATION_INACTIVE' });
+  return row;
 }
 
-async function verifiedEvaluation({ db, evaluationRunId, relation, scope, domain } = {}) {
-  const run = await db.get(
-    `SELECT id, score, result_json FROM evaluation_runs
-     WHERE id = ? AND agent_id = ? AND organization_id = ? AND project_id = ? AND benchmark = ?`,
-    [evaluationRunId, relation.targetAgentId, scope.organizationId, scope.projectId, `SocialWorld:${domain}`]);
-  if (!run) throw Object.assign(new Error('Evaluation is missing, out of scope, or belongs to another agent/domain.'), { code: 'RELATION_OUTCOME_UNVERIFIED' });
-  return { ...resultOf(run), id: run.id };
+async function evaluations(db, context) {
+  const { relation, scope, domain } = context;
+  const rows = await db.all(`SELECT id, score, result_json FROM evaluation_runs
+    WHERE agent_id=? AND organization_id=? AND project_id=? AND benchmark=? ORDER BY id LIMIT ?`,
+  [relation.targetAgentId, scope.organizationId, scope.projectId, `SocialWorld:${domain}`, LIMIT + 1]);
+  if (rows.length > LIMIT) throw new Error('RELATION_OUTCOME_HISTORY_TOO_LARGE');
+  return rows;
 }
 
-async function aggregateEvidence({ db, relation, scope, domain } = {}) {
-  const rows = await db.all(
-    `SELECT id, score, result_json FROM evaluation_runs
-     WHERE agent_id = ? AND organization_id = ? AND project_id = ? AND benchmark = ? ORDER BY id`,
-    [relation.targetAgentId, scope.organizationId, scope.projectId, `SocialWorld:${domain}`]);
-  const outcomes = rows.map((row) => ({ id: row.id, ...resultOf(row) }));
-  const successes = outcomes.filter((outcome) => outcome.success).length;
-  const failures = outcomes.length - successes;
-  return { outcomes, successes, failures, trust: Number(((1 + successes) / (2 + outcomes.length)).toFixed(6)) };
-}
-
-function friendshipPromotion(relation, aggregate) {
-  return FRIENDSHIP_ORIGINS.has(relation.relationType)
-    && aggregate.outcomes.length >= 3 && aggregate.trust >= 0.75;
-}
-
-function promotedType(relation, promoted) {
-  return promoted ? 'friend' : relation.relationType;
-}
-
-async function updateRelationEvidence({ db, relation, domain, aggregate } = {}) {
-  let metadata;
-  try { metadata = JSON.parse(relation.metadataJson || '{}'); }
-  catch (_) { throw Object.assign(new Error('Relation metadata is not valid JSON.'), { code: 'RELATION_METADATA_INVALID' }); }
-  const trustByDomain = { ...(metadata.trustByDomain || {}), [domain]: aggregate.trust };
-  const learningEvidence = { ...(metadata.learningEvidence || {}), [domain]: aggregate.outcomes.map((item) => item.id) };
-  metadata.trustByDomain = trustByDomain;
-  metadata.learningEvidence = learningEvidence;
-  const promoted = friendshipPromotion(relation, aggregate);
-  if (promoted) metadata.friendship = { status: 'established',
-    evidenceRunIds: aggregate.outcomes.map((item) => item.id) };
-  if (promoted) {
-    metadata.interactionCount = aggregate.outcomes.length;
-    metadata.sharedHistory = aggregate.successes / aggregate.outcomes.length;
-    metadata.familiarity = aggregate.trust;
+function friendshipState(context, summary) {
+  const { relation, domain } = context;
+  const qualified = summary.outcomes.length >= 3 && summary.trust >= 0.75;
+  const prior = relation.metadata.friendship;
+  if (qualified && FRIENDSHIP_ORIGINS.has(relation.relationType)) {
+    return { type: 'friend', cls: 'social', promoted: true,
+      friendship: { status: 'established', domain,
+        originType: relation.relationType, originClass: relation.relationClass } };
   }
-  await db.run(`UPDATE agent_relations SET trust_for_domain = ?, metadata_json = ?,
-    relation_type = ?, relation_class = ?, interaction_count = ?, shared_history = ?,
-    familiarity = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-  [aggregate.trust, JSON.stringify(metadata), promotedType(relation, promoted),
-    promoted ? 'social' : relation.relationClass,
-    metadata.interactionCount, metadata.sharedHistory, metadata.familiarity, relation.id]);
-  return { trustByDomain, learningEvidence,
-    relationType: promotedType(relation, promoted), promoted };
+  if (relation.relationType === 'friend' && prior?.domain === domain && FRIENDSHIP_ORIGINS.has(prior.originType)) {
+    return { type: qualified ? 'friend' : prior.originType, cls: qualified ? 'social' : prior.originClass,
+      promoted: false, friendship: { ...prior, status: qualified ? 'established' : 'degraded' } };
+  }
+  return { type: relation.relationType, cls: relation.relationClass, promoted: false, friendship: prior };
+}
+
+function updatedMetadata(context, summary, state) {
+  const { relation, domain } = context;
+  const metadata = { ...relation.metadata, relationClass: state.cls,
+    interactionCount: summary.outcomes.length, sharedHistory: summary.successes / (summary.outcomes.length || 1),
+    familiarity: summary.trust ?? 0, trustForDomain: summary.trust ?? 0,
+    trustByDomain: { ...relation.metadata.trustByDomain },
+    learningEvidence: { ...relation.metadata.learningEvidence, [domain]: summary.outcomes.map((item) => item.id) },
+    learningRejected: { ...relation.metadata.learningRejected, [domain]: summary.rejectedOutcomes } };
+  if (summary.trust === null) delete metadata.trustByDomain[domain];
+  else metadata.trustByDomain[domain] = summary.trust;
+  if (state.friendship) metadata.friendship = friendshipEvidence(state.friendship, context, summary);
+  return metadata;
+}
+
+function friendshipEvidence(friendship, context, summary) {
+  if (friendship.domain !== context.domain) return friendship;
+  return { ...friendship, evidenceRunIds: summary.outcomes.map((item) => item.id) };
+}
+
+function validateUpdate(metadata, state) {
+  const classes = require('./crossAgentRelationalService').RELATION_CLASSES;
+  require('./relationMetadataValidation').validateRelationMetadata(metadata, {
+    relationType: state.type, relationClass: state.cls, classes });
+  if (!classes[state.cls]?.types.has(state.type)) throw new Error('RELATION_OUTCOME_CLASS_INVALID');
+}
+
+async function persist(db, context, summary) {
+  const state = friendshipState(context, summary);
+  const metadata = updatedMetadata(context, summary, state);
+  validateUpdate(metadata, state);
+  const result = await db.run(`UPDATE agent_relations SET trust_for_domain=?, metadata_json=?,
+    relation_type=?, relation_class=?, interaction_count=?, shared_history=?, familiarity=?,
+    updated_at=CURRENT_TIMESTAMP WHERE id=? AND metadata_json=?`,
+  [metadata.trustForDomain, JSON.stringify(metadata), state.type, state.cls,
+    metadata.interactionCount, metadata.sharedHistory, metadata.familiarity,
+    context.relation.id, context.relation.metadataJson]);
+  if (result.changes !== 1) throw new Error('RELATION_OUTCOME_WRITE_CONFLICT');
+  return state;
 }
 
 async function recordEvaluationOutcome(input = {}) {
@@ -96,13 +98,14 @@ async function recordEvaluationOutcome(input = {}) {
   const db = input.db || await require('../db').getDatabase();
   return require('../db').withTransaction(db, async (tx) => {
     const relation = await loadRelation(tx, relationId, scope);
-    const current = await verifiedEvaluation({ db: tx, evaluationRunId: evaluationRunId, relation: relation, scope: scope, domain: domain });
-    const aggregate = await aggregateEvidence({ db: tx, relation: relation, scope: scope, domain: domain });
-    const persisted = await updateRelationEvidence({ db: tx, relation: relation, domain: domain, aggregate: aggregate });
-    return { relationId, domain, evaluationRunId, current, outcomes: aggregate.outcomes,
-      successes: aggregate.successes, failures: aggregate.failures, trust: aggregate.trust,
-      relationType: persisted.relationType, friendshipPromoted: persisted.promoted,
-      persisted: persisted.trustByDomain[domain] === aggregate.trust };
+    const context = { relation, scope, domain };
+    const rows = await evaluations(tx, context);
+    const row = rows.find((item) => item.id === evaluationRunId);
+    const current = outcomeOf(row || {}, context);
+    const summary = aggregate(rows, context);
+    const state = await persist(tx, context, summary);
+    return { relationId, domain, evaluationRunId, current, ...summary,
+      relationType: state.type, friendshipPromoted: state.promoted, persisted: true };
   });
 }
 

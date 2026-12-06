@@ -19,7 +19,7 @@ function relation(row, scope) {
   if (!TYPES.includes(row.relation_type)) throw fail('ATEAM_RPE_RELATION_INVALID');
   const metadata = JSON.parse(row.metadata_json || '{}');
   return { id: row.id, sourceId: row.source_agent_id, targetId: row.target_agent_id,
-    type: row.relation_type, state: metadata.state || 'active', scope,
+    type: row.relation_type, state: require('../../relationState').projectedState(metadata), scope,
     validFrom: metadata.validFrom ?? 0, validUntil: metadata.validUntil ?? null };
 }
 

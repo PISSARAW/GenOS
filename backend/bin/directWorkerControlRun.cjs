@@ -13,6 +13,8 @@ async function prepareLocked(input) {
     throw Object.assign(new Error('Direct worker control parent is not the active mission owner.'),
       { code: 'DIRECT_WORKER_CONTROL_SCOPE_REQUIRED' });
   }
+  const inheritedScope = mission.modelBudgetScope
+    ? await require('./directWorkerInheritedBudget.cjs').validate({ db, context, parent, mission }) : null;
   const run = await execution.createExecutionRun(db, { agentId: parent.id,
     missionId: context.missionId, budget, contractRecord });
   context.directWorkerParentBudgetRunId = run.id;
@@ -24,7 +26,8 @@ async function prepareLocked(input) {
     dispatchedAgent: { ...parent, execution_mode: 'orchestrator' },
     normalizedMission, normalizedExecutionBudget: run.budget, runtimeBudget: run.budget,
     autonomyPlan: {}, executable: path.join(__dirname, 'genos-orchestrate.cjs') };
-  if (input.model) await require('../src/services/missionModelBudgetScope').bindParent(ctx);
+  if (inheritedScope) normalizedMission.modelBudgetScope = inheritedScope;
+  else if (input.model) await require('../src/services/missionModelBudgetScope').bindParent(ctx);
   await require('../src/services/missionEnvelopeAuthority').seal(ctx);
   await require('../src/services/missionProtocols/runtime').initialize(ctx);
   await require('../src/services/missionProtocols/continuity').beforeExecution(ctx.protocolBinding);

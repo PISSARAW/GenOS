@@ -48,11 +48,14 @@ async function rootRecord(db, record, scope) {
 }
 
 async function socialEdge({ db, senderAgentId, recipientAgentId, scope } = {}) {
-  const relation = await db.get(`SELECT id, relation_type AS relationType FROM agent_relations
+  const rows = await db.all(`SELECT id, relation_type AS relationType, metadata_json FROM agent_relations
     WHERE ((source_agent_id = ? AND target_agent_id = ?) OR (source_agent_id = ? AND target_agent_id = ?))
       AND relation_type IN ('friend', 'neighbor') AND organization_id = ? AND project_id = ?
-    ORDER BY CASE relation_type WHEN 'friend' THEN 0 ELSE 1 END, updated_at DESC LIMIT 1`,
+    ORDER BY CASE relation_type WHEN 'friend' THEN 0 ELSE 1 END, updated_at DESC`,
   senderAgentId, recipientAgentId, recipientAgentId, senderAgentId, scope.organizationId, scope.projectId);
+  const at = Date.now();
+  const relation = rows.find((row) => require('./relationState').isOperational({
+    metadata: JSON.parse(row.metadata_json || '{}') }, at));
   if (!relation) fail('SOCIAL_ROUTE_FORBIDDEN', 'Evidence may only travel across a scoped friend or neighbor relation.');
   return relation;
 }

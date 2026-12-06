@@ -14,7 +14,8 @@ async function dispatchBiologicalMembers({ db, context, mode, parent, members })
   const waves = mode === 'metapopulation' || mode === 'syncytium'
     || context.request?.awaitWorkers === true
     || process.env.GENOS_TOPOLOGY_AWAIT_WORKERS === '1';
-  const selected = selectMembers(members, garage.available, waves ? 2 : members.length);
+  const selected = selectMembers(members, garage.available,
+    waves ? require('./biologicalWorkerConcurrency.cjs').waveSize(context) : members.length);
   if (mode === 'rhizome') return dispatchRhizomeMissionMembers({ db, context, members: selected, parent });
   return dispatchBiologicalMembersCore({ db, context, mode, parent, selected, waves });
 }

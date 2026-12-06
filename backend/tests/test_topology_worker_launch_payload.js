@@ -87,6 +87,21 @@ assert.equal(localModelWorker.localRuntime, true);
 assert.equal(localModelWorker.localModel, 'ollama://qwen2.5-coder:7b');
 assert.equal(localModelWorker.localRoutingPolicy.primary, 'ollama://qwen2.5-coder:7b');
 
+const routingPolicy = { primary: 'ollama://parent', fallbacks: ['ollama://recovery'],
+  parallelReview: [], mode: 'fallback', preferLocal: true };
+const allocatedWorker = workerLaunchPayload({
+  context: { ...context, request: { localRoutingPolicy: routingPolicy,
+    executionBudget: { tokens: 30000, costUsd: 1 } } },
+  member: { role: 'analyst', localModel: 'ollama://assigned',
+    executionBudget: { tokens: 12000, costUsd: 0.25 } },
+  workerId: 'allocated-worker', parent: {}
+});
+assert.equal(allocatedWorker.workerTokenLimit, 12000);
+assert.equal(allocatedWorker.execution_budget.tokens, 12000);
+assert.equal(allocatedWorker.localRoutingPolicy.primary, 'ollama://assigned');
+assert.deepEqual(allocatedWorker.localRoutingPolicy.fallbacks, ['ollama://recovery']);
+assert.equal(routingPolicy.primary, 'ollama://parent');
+
 const requestedWorkspace = path.resolve('requested-workspace');
 const camelWorkspaceWorker = workerLaunchPayload({
   context: { ...context, request: { workspaceRoot: requestedWorkspace } },

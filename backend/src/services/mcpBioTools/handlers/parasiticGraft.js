@@ -46,6 +46,8 @@ function handleParasiticGraft(args = {}, run) {
     configured: true,
     success: true,
     status: 'active',
+    execution_scope: 'metadata_simulation',
+    runtime_graft_applied: false,
     transport: 'autosite_parasitic_plane',
     graft_id: graftId,
     autosite: graft.autositeAgentId,
@@ -136,21 +138,23 @@ function ParasiticGraftGraftArrestedTwin({ args, action, autositeId, graftId, ar
   return {
     configured: true,
     success: true,
-    status: 'parasite_grafted',
+    status: 'graft_metadata_recorded',
+    execution_scope: 'metadata_simulation',
+    runtime_graft_applied: false,
     transport: 'autosite_parasitic_plane',
     graft_id: graftId,
     autosite_agent_id: autositeId,
     assimilated_twin_id: arrestedId,
     grafted_limbs_count: limbs.length,
     limbs: graft.graftedLimbs,
-    harvested_tokens: graft.harvestedTokens,
-    output: `Arrested twin '${arrestedId}' converted into parasitic auxiliary appendage for autosite '${autositeId}'. Harvested ${graft.harvestedTokens} residual tokens.`
+    harvested_tokens: null,
+    simulated_residual_tokens: graft.harvestedTokens,
+    output: `Graft metadata recorded for '${arrestedId}' and '${autositeId}'; no runtime capability or token account was changed.`
   };
   }
 
 function ParasiticGraftInvokeParasiticLimb({ args, action, autositeId, graftId, arrestedId, limbs, graft, cliOutput, cliFailed, cliErrorText }) {
   const limbName = args.limb_name || (graft.graftedLimbs[0] ? graft.graftedLimbs[0].limbName : 'default_limb');
-  const inputPayload = args.payload || {};
   const limb = graft.graftedLimbs.find(l => l.limbName === limbName);
 
   if (!limb) {
@@ -166,15 +170,17 @@ function ParasiticGraftInvokeParasiticLimb({ args, action, autositeId, graftId, 
 
   return {
     configured: true,
-    success: true,
-    status: 'limb_invoked',
+    success: false,
+    status: 'unsupported_runtime_operation',
+    execution_scope: 'metadata_simulation',
+    runtime_limb_invoked: false,
     transport: 'autosite_parasitic_plane',
     graft_id: graftId,
     autosite_agent_id: graft.autositeAgentId,
     invoked_limb: limbName,
-    overhead_tokens_consumed: 5, // ultra-low passive overhead
-    result: `Parasitic limb [${limbName}] executed successfully: ${JSON.stringify(inputPayload)}`,
-    output: `Autosite '${graft.autositeAgentId}' executed subordinate parasitic limb '${limbName}' with zero autonomous container cost.`
+    overhead_tokens_consumed: null,
+    result: null,
+    output: `Limb '${limbName}' exists only as metadata; no runtime executor is connected.`
   };
   }
 

@@ -33,6 +33,14 @@ async function executeRelationalTransport(input) {
     const result = await publishGuardedReferences({
       db, scope, actorId: agentId, communication: args.relational
     });
+    if (result.status === 'awaiting_guardian') {
+      return res.status(202).json({ configured: true, success: false, published: false,
+        status: result.status, guardianship: result.guardianship });
+    }
+    if (result.status === 'blocked') {
+      return error(res, { status: 403, code: result.reasonCodes[0],
+        message: result.reasonCodes.join(', '), details: result.guardianship });
+    }
     if (result.status === 'denied') {
       return error(res, { status: 403, code: 'RPE_DENIED',
         message: result.decision.reasonCodes.join(', '), details: result.decision });

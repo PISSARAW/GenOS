@@ -1,6 +1,7 @@
 const express = require('express');
 const controller = require('../controllers/daemonController');
 const residentController = require('../controllers/residentDaemonController');
+const researchController = require('../controllers/daemonResearchController');
 const { requirePermission } = require('../middleware/auth');
 const { routeRateLimit } = require('../middleware/routeRateLimit');
 
@@ -14,6 +15,9 @@ router.post('/autostart', requirePermission('workspace:write'), controller.setAu
 router.post('/audit', requirePermission('read'), controller.runAudit);
 
 router.get('/types', requirePermission('read'), residentController.getTypes);
+router.get('/territories/:id/research', requirePermission('read'), residentController.requireDb, researchController.list);
+router.post('/territories/:id/research/:researchId/authorize', requirePermission('workspace:write'), residentController.requireDb, researchController.authorize);
+router.post('/territories/:id/research/:researchId/run', requirePermission('workspace:write'), residentController.requireDb, researchController.execute);
 router.post('/repair/:id/verify', requirePermission('workspace:write'), residentController.requireDb, residentController.verifyRepairEpisode);
 
 // Resident daemon endpoints (ADR 0034)

@@ -36,7 +36,7 @@ async function qualify(expected, badSource = false) {
       sources: [{ path: 'sales.csv', sha256: badSource ? 'a'.repeat(64) : digest }] };
     const result = await fixture.dispatch(value, { payload: { workerAssignment: {
       workerKind: 'bounded_worker', workspaceVerificationContract: contract } } });
-    assert.equal(result.code, 0, result.stderr + result.stdout);
+    assert.equal(result.code, expected ? 0 : 2, result.stderr + result.stdout);
     const row = await value.db.get("SELECT * FROM strategy_execution_runs WHERE agent_id LIKE 'worker_%' ORDER BY rowid LIMIT 1");
     const receipt = await require('../src/services/biologicalWorkerStore').receipt(value.db, row.id);
     assert.equal(receipt.result.verified, expected, JSON.stringify({ row, receipt }));

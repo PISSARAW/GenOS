@@ -353,7 +353,7 @@ async function cleanupFailure(db, state, error) {
   if (!['orchestrate', 'dispatch_worker', 'dispatch_team', 'dispatch_trinity', 'dispatch_biological'].includes(action)) return;
   try { await runtime.stopMission(id); } catch (_) {}
   await db.run("UPDATE agents SET status = 'error', current_task = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", error.message, id).catch(() => {});
-  if (missionId) await missionIdentity.setStatus(db, missionId, 'failed').catch(() => {});
+  if (shouldAttachMissionOrchestrator(action, missionId, synthesizedWorkerMission)) await missionIdentity.setStatus(db, missionId, 'failed').catch(() => {});
   if (!state.delegatedWorkerId) return;
   await db.run("UPDATE agents SET status = 'error', current_task = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", error.message, state.delegatedWorkerId).catch(() => {});
   await db.run("UPDATE trinity_worlds SET status = 'error', updated_at = CURRENT_TIMESTAMP WHERE agent_id = ?", state.delegatedWorkerId).catch(() => {});

@@ -73,4 +73,4 @@ async function effectiveAgents(db, missionId, agents) {
   }));
 }
 
-module.exports = { reserve, mark, effectiveAgents };
+module.exports = { ensureStorage, reserve, mark, effectiveAgents };

@@ -8,6 +8,9 @@ de prévol sont conservés avec les six missions complètes.
 SHA-256 de `evidence.json.gz` :
 `1482dc683e6aee472446c3708610048d8522fa0e9deabd9f4f89da0df64bb52f`.
 Le paquet de 678 450 octets scelle 66 fichiers, sans clé privée, base ou binaire.
+Le rejeu depuis une extraction propre de `a939c29de` passe avec anciens chemins,
+réseau et sous-processus interdits. Cette révision fournit l'auditeur compatible
+avec les sources historiques ; les dépendances installées ont été réutilisées.
 
 ```sh
 node benchmarks/workers/paired/verify.cjs benchmarks/workers/evidence/2026-11-25-code-repair/evidence.json.gz

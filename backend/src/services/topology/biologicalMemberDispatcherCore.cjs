@@ -16,8 +16,9 @@ function selectMembers(members, available, waveSize) {
 async function dispatchBiologicalMembersCore({ db, context, mode, parent, selected, waves }) {
   if (waves) {
     const completed = [];
-    for (let offset = 0; offset < selected.length; offset += 2) {
-      const pair = selected.slice(offset, offset + 2);
+    const width = require('./biologicalWorkerConcurrency.cjs').waveSize(context);
+    for (let offset = 0; offset < selected.length; offset += width) {
+      const pair = selected.slice(offset, offset + width);
       if (mode === 'metapopulation') {
         completed.push(...await Promise.all(pair.map((member, index) =>
           launchWorker({ db, context, member, index: offset + index + 1, parent }))));

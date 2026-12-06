@@ -34,13 +34,14 @@ async function verifyATeamDispatch() {
   const broadMission = require('./fixtures/topology-missions-48.json').find(
     (entry) => entry.topology === 'a_team' && entry.level === 3
   ).mission;
+  const requiredSlots = require('../src/services/aTeamService').analyzeMission(broadMission).detectedDomains.length;
   const broadTeam = await composeMode({
-    mode: 'a_team', mission: broadMission, options: { variantId: 'project_dag', available: 5 }
+    mode: 'a_team', mission: broadMission, options: { variantId: 'project_dag', available: requiredSlots }
   });
-  assert.equal(broadTeam.members.length, 5);
+  assert.equal(broadTeam.members.length, requiredSlots);
   await assert.rejects(
     () => composeMode({
-      mode: 'a_team', mission: broadMission, options: { variantId: 'project_dag', available: 4 }
+      mode: 'a_team', mission: broadMission, options: { variantId: 'project_dag', available: requiredSlots - 1 }
     }),
     { code: 'WORKER_GARAGE_FULL' }
   );
@@ -129,6 +130,12 @@ async function run() {
   await verifySyncytiumVariantDispatch();
   await verifyIsolatedBaseline();
   await verifyRhizomeVariantDispatch();
+  const configured = await composeMode({ mode: 'rhizome', mission: 'Map a finite arithmetic capability.',
+    options: { sessionOptions: { members: ['capability_offshoot', 'arithmetic_scientist'].map(role => ({
+      role, capabilities: ['domain_specialization'], mission: 'Inspect the sealed arithmetic task.'
+    })) } } });
+  assert.deepEqual(configured.members.map(member => member.role), ['capability_offshoot', 'arithmetic_scientist']);
+  assert.ok(configured.members.every(member => member.workerKind === 'specialist'));
   await verifyHolobionteVariantDispatch();
   console.log('Biological topology dispatch checks: PASS');
 }

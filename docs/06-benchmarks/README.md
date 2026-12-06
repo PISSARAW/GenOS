@@ -33,6 +33,11 @@ générale autorisant les journaux ou codes de sortie de nouveaux runs. À la ra
 `docs/README.md`; les snapshots de session et requêtes de test ponctuelles doivent
 être écrits dans les emplacements ignorés.
 
+Une exception supplémentaire est limitée au reçu
+`docs/06-qualite-preuves/receipts/principes-fondateurs-2026-12-06.json`,
+annexe figée de la [requalification des principes du 6 décembre](../06-qualite-preuves/requalification-principes-fondateurs-2026-12-06.md).
+Elle ne couvre ni ses journaux locaux ni un run ultérieur ; les reçus historiques restent intacts.
+
 - [FP-AMB sur les services mémoire GenOS — campagne du 26 octobre 2026](fp-amb-genos-2026-10-26.md) — exécution complète du benchmark officiel, configuration, scores, catégories, preuves, limites et reproduction.
 
 - [Comparaison locale entre un agent Codex et un worker GenOS](comparaison-agent-codex-worker-genos-2026-10-15.md) — même mission MCP, preuves, coûts observés, verdict `unresolved` et gate de promotion.

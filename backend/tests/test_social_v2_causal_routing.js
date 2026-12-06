@@ -6,6 +6,7 @@ const { getDatabase, closeDatabase } = require('../src/db');
 const relations = require('../src/services/crossAgentRelationalService');
 const learning = require('../src/services/relationOutcomeLearningService');
 const routing = require('../src/services/communication/relationshipCommunicationRoutingService');
+const { signedResult } = require('./helpers/agentRelationFixture.cjs');
 
 const SCOPE = { organizationId: 'social-v2-org', projectId: 'social-v2-project' };
 const DOMAIN = 'navigation';
@@ -29,7 +30,9 @@ async function createCollaborationRelations(db) {
 }
 
 async function createEvaluation(db, input) {
-  const result = { verified: input.verified, oracleRef: input.verified ? `oracle:${input.id}` : null };
+  const result = input.verified ? signedResult({ ...SCOPE, id: input.id, score: input.score,
+    domain: DOMAIN, relationId: `relation-${input.agentId}`, sourceAgentId: 'agent-a',
+    targetAgentId: input.agentId, evaluatorId: 'independent-evaluator' }) : { verified: false };
   await db.run(`INSERT INTO evaluation_runs
     (id, benchmark, model_version, prompt_hash, config_hash, score, result_json, agent_id, organization_id, project_id)
     VALUES (?, ?, 'social-v2-fixture', ?, ?, ?, ?, ?, ?, ?)`,

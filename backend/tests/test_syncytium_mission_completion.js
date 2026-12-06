@@ -39,6 +39,11 @@ async function main() {
     evidenceProofs: [missionProof()] });
   assert.equal(accepted.complete, true);
   assert.equal(accepted.completionContract.verdict, 'succeeded');
+  const native = await completion.validateAndComplete({ sessionId: session.sessionId,
+    missionId: 'mission', output: workerOutput(), validation: semantic(), expectedCount: 1,
+    evidenceProofs: [missionProof()], persistLifecycle: true });
+  assert.equal(native.complete, false, 'Memory state and supplied worker JSON cannot close a native mission.');
+  assert.ok(native.completionContract.reasons.includes('syncytium_scope_missing'));
   assert.equal(accepted.stateValidation.stateVersion, 1);
   assert.equal(accepted.stateValidation.invariants[0].passed, true);
   await syncytium.applyOperation(session.sessionId, { opId: 'later', actorId: 'worker',

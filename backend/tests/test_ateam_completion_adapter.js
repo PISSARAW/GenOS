@@ -103,6 +103,18 @@ async function testForeignMissionFails() {
   } finally { await db.close(); }
 }
 
+async function testRuntimeMissionIdentity() {
+  const db = await database();
+  try {
+    await canonicalState(db, 'orchestrator-controller');
+    await mutateRun(db, run => ({ execution: { ...run.execution, runtimeMissionId: 'mission-a-team' } }));
+    assert.equal(closeMission(await dossier(db)).verdict, 'succeeded');
+    const unscoped = closeMission(await dossier(db, 'orchestrator-controller'));
+    assert.equal(unscoped.verdict, 'failed');
+    assert.ok(unscoped.reasons.includes('ateam_mission_scope_mismatch'));
+  } finally { await db.close(); }
+}
+
 async function testMissingPhaseIsPartial() {
   const db = await database();
   try {
@@ -145,6 +157,7 @@ async function testAlteredReviewFails() {
 async function main() {
   await testAcceptedCanonicalRun();
   await testForeignMissionFails();
+  await testRuntimeMissionIdentity();
   await testMissingPhaseIsPartial();
   await testMissingReviewIsPartial();
   await testAlteredReviewFails();

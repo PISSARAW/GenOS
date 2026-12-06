@@ -1,13 +1,18 @@
 'use strict';
 
 function missionId(context) {
-  return context.autonomyPlan?.trinity?.missionId || context.normalizedMission?.missionId || null;
+  return context.normalizedMission?.missionId || context.autonomyPlan?.trinity?.missionId || null;
+}
+
+async function resolveMissionId(context) {
+  return require('./trinityTruthGraphScope').resolve(context, missionId(context));
 }
 
 async function attachTruthGraph(context) {
   const compiler = require('./reportCompilerService');
+  const scopeId = await resolveMissionId(context);
   const graph = await compiler.buildTruthGraph(context.db, context.agentId,
-    { missionId: missionId(context) });
+    { missionId: scopeId });
   if (graph?.status !== 'measured') {
     throw Object.assign(new Error('Mission truth graph is unavailable or unmeasured.'), {
       code: 'MISSION_TRUTH_GRAPH_UNAVAILABLE'
@@ -41,4 +46,4 @@ async function enforceReportGate(context) {
   });
 }
 
-module.exports = { missionId, attachTruthGraph, enforceReportGate };
+module.exports = { missionId, resolveMissionId, attachTruthGraph, enforceReportGate };

@@ -72,15 +72,25 @@ async function handle(input) {
   });
   await persistDispatchConfig(db, { missionId, mission, variantSelection, juryConfig: jury });
   const accepted = await launchWorlds({ db, context, members, missionId, mission, parent, launchWorker, createOrchestratorId, sealed });
-  const supervision = trinityMissionSupervisor.launch({
-    missionId, orchestratorId: context.orchestratorId, repoRoot: context.repoRoot
-  });
+  const supervision = await finishDispatch({ db, context, missionId, members: accepted });
   process.stdout.write(JSON.stringify({ orchestratorId: context.orchestratorId, trinity: {
-    status: 'accepted', mission, missionId, variant: members[0]?.variant,
+    status: context.request.background === false ? 'completed' : 'accepted', mission, missionId, variant: members[0]?.variant,
     variantSelection: members[0]?.variantSelection,
     capacity: workerGarage.getDynamicCapacity(context.orchestratorId), worlds: accepted, supervision
   } }));
   } finally { await release(); }
+}
+
+async function finishDispatch(input) {
+  const { context, missionId } = input;
+  const configuration = { missionId, orchestratorId: context.orchestratorId, repoRoot: context.repoRoot };
+  if (context.request.background !== false) return trinityMissionSupervisor.launch(configuration);
+  const supervision = await require('./trinity-supervisor.cjs').supervise(configuration, input.db);
+  if (!supervision?.promotion?.promoted) throw Object.assign(new Error('Trinity promotion was not accepted.'), {
+    code: 'TRINITY_PROMOTION_REQUIRED', supervision });
+  const closure = await require('../src/services/publicTopologyCompletionService').complete({
+    ...input, mode: 'trinity', sessionId: missionId });
+  return { ...supervision, ...closure };
 }
 
 function prepareMembers(input) {
@@ -183,4 +193,4 @@ function shouldSkipExistingWorld(previous, agent) {
     || (agent && (agent.status !== 'idle' || agent.runtime_pid))));
 }
 
-module.exports = { handle, withDispatchRuntime, supervisionTimeoutMs, shouldSkipExistingWorld };
+module.exports = { handle, withDispatchRuntime, supervisionTimeoutMs, shouldSkipExistingWorld, finishDispatch };

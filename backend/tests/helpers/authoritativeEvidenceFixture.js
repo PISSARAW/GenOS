@@ -12,7 +12,8 @@ function record(input) {
     observations: [eventHash], hash: digest({ report: input.report, proof: null }) };
   const receipt = { schema: 'test-receipt/v1', receiptId: `receipt-${input.runId}`,
     runId: input.runId, missionId: input.missionId, workerId: input.workerId,
-    bindingHash: digest(binding), result: { status: 'completed', verified: true }, evidence };
+    bindingHash: digest(binding), result: { status: 'completed', verified: true }, evidence,
+    ...(input.budgetAssessment ? { budgetAssessment: input.budgetAssessment } : {}) };
   return {
     bindingRow: { run_id: input.runId, mission_id: input.missionId, agent_id: input.workerId,
       binding_hash: digest(binding), binding_json: JSON.stringify(binding) },

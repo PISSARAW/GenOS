@@ -1,7 +1,7 @@
 'use strict';
 
 const relational = require('../crossAgentRelationalService');
-const { listRelations, deriveProperties } = relational;
+const { listActiveRelations: listRelations, deriveProperties } = relational;
 
 const EXTENDED_RELATION_TYPES = Object.freeze([
   'stranger', 'neighbor', 'bonded_partner', 'rival', 'temporary_ally',

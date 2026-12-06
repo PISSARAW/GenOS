@@ -21,6 +21,9 @@ async function main() {
     await gate.attachTruthGraph(ctx);
     assert.equal(gate.missionId(ctx), ctx.normalizedMission.missionId);
     assert.equal(ctx.autonomyPlan.missionTruthGraph.claims.length, 1);
+    await assert.rejects(gate.attachTruthGraph({ ...ctx, autonomyPlan: { trinity: {
+      activated: true, missionId: 'comparison-worlds-alias', experimentId: 'comparison-worlds-alias'
+    } } }), { code: 'MISSION_TRUTH_GRAPH_UNAVAILABLE' });
     const alien = await compiler.buildTruthGraph(ctx.db, ctx.agentId, { missionId: 'comparison-worlds-alias' });
     assert.equal(alien.status, 'unavailable');
     await assert.rejects(gate.attachTruthGraph({ ...ctx,

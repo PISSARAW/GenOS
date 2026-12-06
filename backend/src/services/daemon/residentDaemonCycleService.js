@@ -105,6 +105,7 @@ async function investigate(context, job) {
     rootPath: job.territory.rootPath, ledger: context.ledger,
     detectors: attention.selectDetectors(job.active)
   });
+  await require('./research/daemonResearchService').proposeFromFindings(context.db, detected);
   await move(context, 'VERIFYING');
   const open = await findings.listFindings(context.db, { territoryId: context.territoryId });
   const verified = [];

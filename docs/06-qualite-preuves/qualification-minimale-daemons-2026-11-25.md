@@ -80,6 +80,12 @@ le contrat d'observation typée auparavant omis.
 
 ## Résultats
 
+La [qualification complémentaire de recherche et d'endurance](qualification-recherche-et-endurance-daemons-2026-11-25.md)
+ajoute les sources externes bornées, les routes autorisées et trente minutes
+d'observation réelle. Elle termine avec 57/57 suites daemon et `npm test` global
+au vert après correction du worker adaptatif. Les résultats intermédiaires
+ci-dessous restent conservés comme historique de cette première qualification.
+
 - Baseline avant correction : `npm run test:daemon`, **50/50**, code 0.
 - Suite complète après correction : `npm run test:daemon`, **52/52**, code 0.
 - Scénario ajouté et contrat `.cjs` : **2/2**, code 0 après correction.

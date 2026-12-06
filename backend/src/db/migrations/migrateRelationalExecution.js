@@ -17,6 +17,7 @@ async function migrateRelationalExecution(db) {
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (organization_id, project_id, operation_id)
   );`);
+  await require('./migrateGuardianships').migrateGuardianships(db);
 }
 
 module.exports = { migrateRelationalExecution };

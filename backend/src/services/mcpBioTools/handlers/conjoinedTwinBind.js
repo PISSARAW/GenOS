@@ -1,7 +1,7 @@
 const { probeBioFeature } = require('../featureProbe');
 const crypto = require('crypto');
 const { quoteCliArg } = require('../shellQuote');
-const { createRelation, stableRelationId } = require('../../crossAgentRelationalService');
+const twinRelations = require('./conjoinedTwinRelations');
 
 // Registry for active conjoined twin pairs
 let conjoinedTwinRegistry = new Map(); /* persisterHook: conjoinedTwinRegistry */
@@ -133,11 +133,8 @@ module.exports = {
   onMutation};
 
 async function conjoinedTwinBindBindConjoinedTwins({ args, pairId, twinA, twinB, initialPool, organs, pair }) {
-  await createRelation({
-    id: stableRelationId('twin', `conjoined:${pairId}`), sourceAgentId: twinA, targetAgentId: twinB,
-    relationType: 'twin', organizationId: args.organization_id, projectId: args.project_id,
-    metadata: { pairId, subtype: 'conjoined', status: 'active', sharedOrgans: organs }
-  });
+  await twinRelations.bind({ args, pairId, twinA, twinB, initialPool, organs });
+  if (pair.status === 'conjoined_visceral_link_active') return conjoinedBindingResult(pair);
   pair.twinA = twinA;
   pair.twinB = twinB;
   pair.sharedOrgans = organs;
@@ -145,7 +142,12 @@ async function conjoinedTwinBindBindConjoinedTwins({ args, pairId, twinA, twinB,
   pair.vitalCouplingScore = 0.98;
   pair.status = 'conjoined_visceral_link_active';
   pair.updatedAt = new Date().toISOString();
+  conjoinedTwinRegistry.set(pairId, pair);
 
+  return conjoinedBindingResult(pair);
+}
+
+function conjoinedBindingResult(pair) {
   return {
     configured: true,
     success: true,
@@ -153,12 +155,12 @@ async function conjoinedTwinBindBindConjoinedTwins({ args, pairId, twinA, twinB,
     execution_scope: 'metadata_simulation',
     runtime_coupling_applied: false,
     transport: 'visceral_conjoined_plane',
-    pair_id: pairId,
-    twins: [twinA, twinB],
-    shared_organs: organs,
+    pair_id: pair.pairId,
+    twins: [pair.twinA, pair.twinB],
+    shared_organs: pair.sharedOrgans,
     shared_token_pool: pair.sharedTokenPool,
     vital_coupling_score: pair.vitalCouplingScore,
-    output: `Conjoined-pair metadata recorded for '${twinA}' and '${twinB}'. Shared organs are labels only; no runtime coupling was applied.`
+    output: `Conjoined-pair metadata recorded for '${pair.twinA}' and '${pair.twinB}'. Shared organs are labels only; no runtime coupling was applied.`
   };
 }
 
@@ -203,7 +205,8 @@ async function conjoinedTwinBindTransfuseSharedResource({ args, pairId, twinA, t
 }
 
 async function conjoinedTwinBindSeverConjoinedBind({ args, pairId, twinA, twinB, organs, pair }) {
-  if (args.force !== true && pair.vitalCouplingScore > 0.5) {
+  const stored = await twinRelations.read(args);
+  if (args.force !== true && stored.metadata.status !== 'severed') {
     return {
       configured: true,
       success: false,
@@ -215,24 +218,21 @@ async function conjoinedTwinBindSeverConjoinedBind({ args, pairId, twinA, twinB,
     };
   }
 
-  pair.status = 'surgically_separated';
-  pair.vitalCouplingScore = 0.0;
-  pair.updatedAt = new Date().toISOString();
-  if (pair.twinA && pair.twinB) {
-    await createRelation({
-      id: stableRelationId('twin', `conjoined:${pairId}`), sourceAgentId: pair.twinA, targetAgentId: pair.twinB,
-      relationType: 'twin', organizationId: args.organization_id, projectId: args.project_id,
-      metadata: { pairId, subtype: 'conjoined', status: 'severed', sharedOrgans: pair.sharedOrgans }
-    });
-  }
+  const separated = await twinRelations.sever(args);
+  const next = { ...pair, twinA: separated.sourceAgentId, twinB: separated.targetAgentId,
+    sharedOrgans: separated.metadata.sharedOrgans, status: 'surgically_separated',
+    vitalCouplingScore: 0, updatedAt: new Date(separated.metadata.updatedAtMs).toISOString() };
+  conjoinedTwinRegistry.set(pairId, next);
 
   return {
     configured: true,
     success: true,
     status: 'surgically_separated',
+    execution_scope: 'metadata_simulation',
+    runtime_coupling_applied: false,
     transport: 'visceral_conjoined_plane',
     pair_id: pairId,
-    output: `Conjoined twins '${pair.twinA}' and '${pair.twinB}' separated successfully into autonomous independent entities.`
+    output: `Conjoined-pair metadata for '${next.twinA}' and '${next.twinB}' was separated; historical shared origin is retained.`
   };
 }
 

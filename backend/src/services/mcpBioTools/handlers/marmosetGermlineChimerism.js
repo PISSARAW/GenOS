@@ -68,7 +68,6 @@ async function handleExchange(args) {
 
 async function handleSpawnProxy(args) {
   const exchangeId = args.exchange_id;
-  const childGoal = args.child_task_goal || 'continuation_task';
   const record = MARMOSET_REGISTRY.get(exchangeId);
 
   if (!record) {
@@ -80,46 +79,10 @@ async function handleSpawnProxy(args) {
     };
   }
 
-  const childId = generateId('marmoset_descendant');
-  const childRecord = {
-    childId,
-    geneticParentId: record.donorTwinId,
-    proxyParentId: record.proxyTwinId,
-    taskGoal: childGoal,
-    inheritedGermline: record.germlinePayload,
-    germlineChecksum: record.payloadChecksum,
-    spawnedAt: new Date().toISOString()
-  };
-
-  await Promise.all([
-    createRelation({
-      id: stableRelationId('parent', `marmoset:${childId}:${record.donorTwinId}`), sourceAgentId: record.donorTwinId,
-      targetAgentId: childId, relationType: 'parent', organizationId: args.organization_id, projectId: args.project_id,
-      metadata: { exchangeId, subtype: 'genetic_donor', germlineChecksum: record.payloadChecksum }
-    }),
-    createRelation({
-      id: stableRelationId('parent', `marmoset:${childId}:${record.proxyTwinId}`), sourceAgentId: record.proxyTwinId,
-      targetAgentId: childId, relationType: 'parent', organizationId: args.organization_id, projectId: args.project_id,
-      metadata: { exchangeId, subtype: 'gestational_proxy', germlineChecksum: record.payloadChecksum }
-    })
-  ]);
-
-  record.descendants.push(childRecord);
-
-  return {
-    configured: true,
-    success: true,
-    status: 'proxy_descendant_spawned',
-    execution_scope: 'metadata_simulation',
-    runtime_agent_created: false,
-    payload_record_created: true,
-    germline_dna_inherited: false,
-    child_agent_id: childId,
-    genetic_donor_parent: record.donorTwinId,
-    gestational_proxy_parent: record.proxyTwinId,
-    germline_checksum: record.payloadChecksum,
-    output: `Proxy-descendant metadata [${childId}] recorded for [${record.proxyTwinId}] with a copy of [${record.donorTwinId}] payload; no runtime child or inherited DNA was created.`
-  };
+  return { configured: true, success: false, status: 'unsupported_runtime_operation',
+    execution_scope: 'metadata_simulation', runtime_agent_created: false,
+    payload_record_created: false, germline_dna_inherited: false,
+    error: 'Proxy runtime reproduction is not implemented; no child or parent relations were written.' };
 }
 
 function handleInspect(args) {

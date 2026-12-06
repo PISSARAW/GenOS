@@ -1,10 +1,11 @@
 'use strict';
 
 const { getDatabase, withTransaction } = require('../../db');
-const { digest } = require('./index');
+const { digest, evaluate } = require('./index');
 const { runGuarded } = require('./runtimeBoundary');
 const { loadProjection, authorizationFor } = require('./executionProjection');
 const { admitSignal } = require('./executionSignal');
+const guardianship = require('../guardianship/requests');
 
 function requestFrom(input) {
   const { scope, actorId, communication } = input;
@@ -55,22 +56,29 @@ async function finishDecision(db, request, result) {
 
 async function runWithinTransaction(db, request, requestHash) {
   const at = Date.now();
+  const reviewRequest = { ...request };
   const projection = await loadProjection(db, { ...request, at });
   if (request.expectedRevision === undefined) request.expectedRevision = projection.context.revision;
+  const timed = { ...request, at };
+  const preflight = evaluate({ context: projection.context, request: timed,
+    authorization: authorizationFor(projection, timed) });
+  const guard = preflight.permitted && preflight.plan.disposition !== 'silence'
+    ? await guardianship.prepareGuard(db, { request: reviewRequest, requestHash }) : null;
+  if (guard?.status) return guard;
   const ports = {
     withBoundary: async (_operationId, task) => task(),
     now: () => Date.now(),
     loadContext: async () => projection.context,
-    authorize: async (timed) => authorizationFor(projection, timed),
+    authorize: async (current) => guardianship.guardianAuthorization(guard, authorizationFor(projection, current)),
     recordDecision: async (decision) => recordDecision({ db, request, decision, requestHash }),
     execute: async ({ plan, planHash }) => {
-      if (Date.now() >= projection.grant.valid_until_ms) {
-        throw new Error('RPE_AUTHORIZATION_EXPIRED_BEFORE_ADMISSION');
-      }
       const identity = await require('../identity/peers').recognizeRegistered(db, {
         observerId: request.actorId, peerId: request.receiverId, scope: request.scope,
         operationId: request.operationId });
-      const admitted = await admitSignal(db, { plan, planHash, at: Date.now() });
+      const admittedAt = Date.now();
+      if (admittedAt >= projection.grant.valid_until_ms) throw new Error('RPE_AUTHORIZATION_EXPIRED_BEFORE_ADMISSION');
+      if (guard && admittedAt >= guard.validUntil) throw new Error('GUARDIAN_APPROVAL_EXPIRED_BEFORE_ADMISSION');
+      const admitted = await admitSignal(db, { plan, planHash, at: admittedAt });
       return { ...admitted, identity };
     }
   };
@@ -87,6 +95,8 @@ async function publishGuardedReferences(input) {
   return withTransaction(db, async (tx) => {
     const prior = await priorResult(tx, request, requestHash);
     if (prior) return prior;
+    const pending = await guardianship.requestById(tx, { scope: request.scope, operationId: request.operationId });
+    guardianship.assertBound(pending, { requestHash });
     return runWithinTransaction(tx, request, requestHash);
   });
 }

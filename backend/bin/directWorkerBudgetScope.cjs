@@ -39,19 +39,20 @@ async function closeParentFromWorkers(db, context, agents) {
 }
 
 async function bindDirectWorkerBudget({ db, context, parent, mission, contractRecord }) {
-  if (mission.modelBudgetScope) {
-    throw Object.assign(new Error('Direct CLI workers require a native allocation bound to their own control run; supplied model scopes are not adopted.'),
-      { code: 'DIRECT_WORKER_BUDGET_REQUIRED' });
-  }
-  const model = !mission.modelBudgetScope && mission.localRuntime && !limits.isDeterministicWorkerMission(mission);
+  const model = mission.localRuntime && !limits.isDeterministicWorkerMission(mission);
   const budget = model ? parentBudget(context, mission)
     : execution.normalizedBudget(context.request?.execution_budget || context.request?.executionBudget || mission.executionBudget);
+  const previousRunId = context.directWorkerParentBudgetRunId;
   try {
-    const { ctx } = await require('./directWorkerControlRun.cjs').prepare({ db, context, parent, mission, contractRecord, budget, model });
+    const { ctx } = await require('./directWorkerControlRun.cjs').prepare({ db, context, parent, mission,
+      contractRecord, budget, model });
     if (!model) return;
     if (!ctx.normalizedMission.modelBudgetScope) throw new Error('Direct worker parent budget scope was not persisted.');
     mission.modelBudgetScope = ctx.normalizedMission.modelBudgetScope;
-  } catch (error) { await closeParentBudgetRun(db, context, 'failed'); throw error; }
+  } catch (error) {
+    if (context.directWorkerParentBudgetRunId !== previousRunId) await closeParentBudgetRun(db, context, 'failed');
+    throw error;
+  }
 }
 
 

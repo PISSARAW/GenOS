@@ -27,7 +27,7 @@ function attachWorkerArtifact(evidenceReport, context) {
   assertBoundaryArtifact(evidenceReport, context);
   const provenance = artifactProvenance(mission, context, evidenceReport);
   require('./workerTeamContract').assertReport({ ...mission,
-    allowedEvidenceRefs: provenance.allowedEvidenceRefs }, evidenceReport);
+    allowedEvidenceRefs: provenance.allowedEvidenceRefs }, responseForValidation(evidenceReport, context));
   const kind = workerKinds.resolveWorkerKind(mission.workerKind, mission.role);
   const source = context.codeWorker ? evidenceReport : originalReply(context, evidenceReport);
   const inspected = inspectWorkerArtifact(kind, source, provenance);
@@ -39,6 +39,25 @@ function attachWorkerArtifact(evidenceReport, context) {
   evidenceReport.workerArtifact = inspected.artifact;
   if (!inspected.artifact) throw invalidArtifactError(kind, inspected.issues, evidenceReport);
   evidenceReport.claims = inspected.artifact.content.claims || evidenceReport.claims;
+  assertEquationCandidate(evidenceReport, mission);
+}
+
+function responseForValidation(report, context) {
+  if (context.mission?.methodContract?.evaluator?.domain !== 'product_power_difference') return report;
+  try { return JSON.parse(context.result.text); }
+  catch (error) { throw invalidArtifactError(context.mission.workerKind,
+    [`equation.response.must_be_one_json_object:${error.message}`], report); }
+}
+
+function assertEquationCandidate(report, mission) {
+  const contract = require('./productPowerDifference/contract');
+  if (mission.methodContract?.evaluator?.domain !== contract.DOMAIN) return;
+  try { contract.parse(report); }
+  catch (error) {
+    throw invalidArtifactError(mission.workerKind, [
+      `equation.candidate.invalid:${error.message}; return exactly one claim with a JSON-encoded integer object A,B,C,D,E,N`
+    ], report);
+  }
 }
 
 function assertBoundaryArtifact(report, context) {

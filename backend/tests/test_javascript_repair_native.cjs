@@ -32,7 +32,7 @@ async function qualify(code, expected) {
         sha256: crypto.createHash('sha256').update(code).digest('hex') }] };
     const dispatched = await fixture.dispatch(value, { payload: { workerAssignment: {
       workerKind: 'bounded_worker', workspaceVerificationContract: contract } } });
-    assert.equal(dispatched.code, 0, dispatched.stderr + dispatched.stdout);
+    assert.equal(dispatched.code, expected ? 0 : 2, dispatched.stderr + dispatched.stdout);
     const run = await value.db.get("SELECT * FROM strategy_execution_runs WHERE agent_id LIKE 'worker_%' ORDER BY rowid LIMIT 1");
     const receipt = await require('../src/services/biologicalWorkerStore').receipt(value.db, run.id);
     assert.equal(receipt.result.verified, expected, JSON.stringify(receipt));

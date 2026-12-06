@@ -31,11 +31,11 @@ async function write(binding, next, previous) {
 async function nativeSnapshot(binding, runId) {
   const run = await binding.db.get('SELECT * FROM strategy_execution_runs WHERE id=?', runId);
   if (!run) throw new Error('MISSION_CONTINUITY_SOURCE_RUN_MISSING');
-  const membership = await binding.db.get('SELECT * FROM mission_agents WHERE mission_id=? AND agent_id=?', binding.missionId, run.agent_id);
-  if (!membership) throw new Error('MISSION_CONTINUITY_SOURCE_MISSION_MISMATCH');
   const mission = await binding.db.get('SELECT * FROM missions WHERE mission_id=?', binding.missionId);
+  const membership = await binding.db.get('SELECT * FROM mission_agents WHERE mission_id=? AND agent_id=?', binding.missionId, run.agent_id);
+  if (!mission || (!membership && mission.orchestrator_agent_id !== run.agent_id)) throw new Error('MISSION_CONTINUITY_SOURCE_MISSION_MISMATCH');
   const steps = await binding.db.all('SELECT * FROM strategy_execution_steps WHERE run_id=? ORDER BY sequence', runId);
-  return { mission, run, membership, steps };
+  return { mission, run, membership: membership || null, steps };
 }
 
 async function checkpoint(binding, snapshot) {

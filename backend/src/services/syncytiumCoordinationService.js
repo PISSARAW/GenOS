@@ -33,12 +33,14 @@ const { createSyncytiumCodeFacade } = require('./syncytiumCodeFacade');
 const sessions = new Map();
 const DEFAULT_ORGANIZATION = 'memory_compilation';
 const sessionHistory = createSessionHistoryService({ getSession, persist });
+function sessionMissionId(value) { return value.missionId || null; }
 const diagnostics = createSyncytiumDiagnosticsService({ getSession, applyOperation });
 const speculation = createSyncytiumSpeculationService({ getSession, persist });
 
 function serialize(session) {
   return {
     mission: session.mission,
+    missionId: sessionMissionId(session),
     recommended: session.recommended,
     variantPolicy: session.variantPolicy,
     variantSelection: session.variantSelection,
@@ -71,6 +73,7 @@ function createRestoredSession(record, state, organization) {
     revision: sessionRevision(record),
     persisted: true,
     mission: state.mission || '',
+    missionId: sessionMissionId(state),
     recommended: state.recommended === true,
     variantPolicy: state.variantPolicy || null,
     variantSelection: state.variantSelection || null,
@@ -156,6 +159,7 @@ async function createSession(mission, options = {}) {
   const session = {
     sessionId,
     mission: String(mission || ''),
+    missionId: sessionMissionId(options),
     recommended: syncytiumService.analyzeMission(mission).recommended,
     variantPolicy,
     variantSelection: options.variantSelection || null,

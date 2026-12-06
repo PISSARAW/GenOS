@@ -69,7 +69,7 @@ function otherSide(relation, agentId) {
 }
 
 async function recipientCandidates(input) {
-  const relations = await require('./crossAgentRelationalService').listRelations({
+  const relations = await require('./crossAgentRelationalService').listActiveRelations({
     db: input.db, agentId: input.agentId, ...input.scope
   });
   const allowed = relations.filter((relation) => SOCIAL_CLASSES.has(relation.relationClass)
