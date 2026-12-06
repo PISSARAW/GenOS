@@ -18,7 +18,9 @@ registre déclaratif de capacités : voir le
 - **Composition / topologie** : *qui* exécute et *comment* ils communiquent.
   - Modes : Trinity, A-Team, Biome, Biocénose, Holobionte, Syncytium, Rhizome, Métapopulation.
   - Organisations dynamiques : les 20 organisations de `dynamicOrganizationService`.
-    Le miroir Rust en contient encore 19 et ne porte pas `cross_functional_pod`.
+    Le miroir Rust contient également 20 profils, dont `cross_functional_pod`
+    (`crates/genos-orchestrator/src/organization.rs`). L'égalité des catalogues
+    ne qualifie pas à elle seule toute leur parité d'exécution.
 - **Capacités / concepts** : *ce que* chaque agent sait faire (stratégie, preuve,
   mémoire, biomimétique, immunité, isolation, modèles, observabilité, perception).
 

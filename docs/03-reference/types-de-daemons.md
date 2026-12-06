@@ -20,7 +20,7 @@ Références normatives :
 - [ADR 0034](../adr/0034-resident-daemon-ecology.md) — écologie des daemons résidents (accepté).
 - [ADR 0079](../adr/0079-daemons-symbiontes-residents.md) — daemons comme symbiontes résidents (accepté).
 - [État de maturité des daemons](../04-exploitation/etat-maturite-daemons.md) — revue de référence.
-- [Types de workers](types-de-workers.md) — catalogue des 19 `WorkerKind`, dont `resident_daemon`.
+- [Types de workers](types-de-workers.md) — catalogue des 20 `WorkerKind`, dont `resident_daemon` ; les campagnes historiques à 19 types précèdent `math_worker`.
 
 ---
 
@@ -493,6 +493,13 @@ flowchart LR
 Source : `backend/src/services/daemon/repair/repairEpisodeService.js:26-237`.
 
 ### 7.10 `deep_research` — déficit de connaissance locale
+
+Le parcours borné de collecte externe est décrit par l'[ADR 0804](../adr/0804-recherche-externe-bornee-et-endurance-daemon.md)
+et le [runbook](../04-exploitation/recherche-externe-et-endurance-daemons.md).
+Une lacune crée une proposition durable ; le plan de contrôle autorise une liste
+de sources, un littéral falsifiable et un budget. Deux processus collectent et
+relisent les sources publiques sous bail. Les verdicts restent des observations
+littérales sourcées ; aucune promotion ni vérité sémantique n'en découle.
 
 - **Pression** : `max(0.6 × staleness, DEAD_END, KNOWLEDGE_STALE / 3, stale-documentation / 3)`.
 - **Organes** : `cartographer.knowledge-gaps`, `investigator.deficit-detectors`,

@@ -2,7 +2,11 @@
 
 - **Statut** : Référence transversale — implémentation hétérogène
 - **Portée** : les 23 sections de l'inventaire humain et les 24 domaines du registre machine
-- **Dernière revue** : 2026-10-18
+- **Dernière revue des registres** : 2026-12-06
+
+Le [bilan détaillé du 6 décembre](../06-qualite-preuves/bilan-maturite-genos-2026-12-06.md)
+et son [relevé individuel reproductible](../06-qualite-preuves/inventaire-maturite-2026-12-06.md)
+complètent cette synthèse : les comptes courants ne requalifient pas les campagnes historiques.
 
 ## 1. Objet et règle de lecture
 
@@ -25,20 +29,21 @@ Les statuts employés ici sont les suivants :
 L'invariant demeure : un transport réussi, un handler appelé ou un statut
 technique positif ne prouve pas une décision valide.
 
-## 2. Sources de vérité au 18 octobre 2026
+## 2. Sources de vérité au 6 décembre 2026
 
 | Registre | État observé | Interprétation |
 | --- | ---: | --- |
-| Inventaire de l'Ontogenèse | 24 domaines, 711 entrées demandables | `canonicalConceptInventory.js` catalogue les termes ; le résolveur décide ensuite s'ils sont documentaires, contractuels ou raccordés. |
+| Inventaire de l'Ontogenèse | 24 domaines, 712 entrées demandables, 658 identifiants distincts | `canonicalConceptInventory.js` catalogue les termes ; le résolveur décide ensuite s'ils sont documentaires, contractuels ou raccordés. |
 | Topologies canoniques | 8 | Trinity, A-Team, Biocénose, Holobionte, Syncytium, Biome, Rhizome et Métapopulation. Garage Fabric reste transversal. |
-| Organisations dynamiques Node | 20 | `cross_functional_pod` s'ajoute aux 19 entrées historiques. Le miroir Rust en expose encore 19 : la parité complète n'est donc pas acquise. |
-| Capacités topologiques | 51 | Registre déclaratif ; une capacité requise ne crée ni lease, ni handler, ni preuve. |
-| Types de workers | 19 | Kinds contractuels ; un rôle de mission n'est pas automatiquement un worker incarné. |
+| Organisations dynamiques Node et Rust | 20 dans chaque registre | `cross_functional_pod` est également présent dans `crates/genos-orchestrator/src/organization.rs` ; l'égalité du compte ne prouve pas une parité fonctionnelle complète. |
+| Capacités topologiques | 51 : 29 opérationnelles, 20 partielles, 2 conceptuelles | États déclarés par la matrice d'accès ; une capacité requise ne crée ni lease, ni handler, ni preuve. |
+| Types de workers | 20 | `math_worker` complète le catalogue historique ; la qualification minimale des tâches bornées est distincte de la compétence générale. |
 | Stratégies | 95 `ready` dans le registre | `ready` signifie registre cohérent et primitives déclarées disponibles, pas réussite générale sur mission réelle. |
 | Concepts philosophiques | 420 | 195 `reference-only`, 222 `bounded-audit`, 3 `runtime-capability`; aucun contrat philosophique n'accorde la promotion. |
 | Nosologie | 28 conditions, 9 familles | Catalogue et traitements bornés présents ; le parcours clinique complet reste conditionné par l'autorité et les preuves. |
 | Outils backend déclarés | 185 | Registre de dispatch backend, distinct du catalogue public. |
-| Définitions MCP partagées | 56 | Le fallback `mcp/toolDefinitions.json` en contient 51 ; l'exposition réelle reste `catalogue ∩ lease − outils désactivés`. |
+| Définitions MCP partagées et fallback | 57 dans chaque catalogue | L'exposition réelle reste `catalogue ∩ lease − outils désactivés` ; égalité de catalogue distincte de parité d'exécution. |
+| Variantes topologiques | 99 | Profils répartis sur les huit topologies ; pas 99 campagnes de qualification. |
 
 Sources exécutables principales :
 [`canonicalConceptInventory.js`](../../backend/src/services/ontogenesis/canonicalConceptInventory.js),
@@ -65,9 +70,9 @@ Sources exécutables principales :
 | 9 | Physique computationnelle | **Partiel** : métriques de coût, ressources hôte, seuils et blast radius sont calculables ; ce sont des modèles de contrôle, pas des lois physiques. Voir [physique computationnelle](physique-computationnelle.md). |
 | 10 | Orchestration et exécution | **Implémenté / Partiel** : missions, runs, workflows, jobs, stratégies, retries, WAL, capsules, Git agentique et recovery existent sur plusieurs runtimes ; l'orchestration distribuée universelle n'est pas acquise. Voir [orchestration](../02-orchestration/orchestration.md), [workflows et jobs](../02-orchestration/workflows-et-jobs.md) et [contrats](../02-orchestration/contrats-strategie-et-execution.md). |
 | 11 | Huit topologies | **Hétérogène** : les huit modes possèdent un contrat et un raccord ; leur niveau d'autonomie et de qualification diffère. Garage Fabric gère l'admission et la circulation, pas la composition. Voir [topologies et capacités](../02-orchestration/topologies-et-capacites.md) et [index des topologies](../02-orchestration/topologies/README.md). |
-| 12 | Organisations dynamiques | **20 côté Node, 19 côté Rust**. `cross_functional_pod` est le vingtième profil Node ; il n'est pas encore dans le tableau Rust `ORGANIZATIONS`. Les pas sont locaux et bornés, pas une boucle collective autonome. |
+| 12 | Organisations dynamiques | **20 côté Node et Rust**. `cross_functional_pod` figure dans les deux registres. Les pas restent locaux et bornés ; un même catalogue ne prouve pas une boucle collective autonome ni toute la parité des runtimes. |
 | 13 | Capacités topologiques | **Contrat déclaratif de 51 capacités**. Les 37 entrées historiques sont complétées par 14 capacités procédurales, causales et mémorielles : `PROCEDURAL_MEMORY`, `PROCEDURAL_GUIDANCE`, `PROCEDURAL_EVOLUTION`, `PROCEDURAL_CAUSAL_VALIDATION`, `CAUSAL_STATE`, `SEMANTIC_CONFLICTS`, `INVARIANT_GATES`, `SELECTIVE_SYNC`, `TRANSACTIONAL_SHARED_STATE`, `WORKING_MEMORY`, `ANCESTRAL_MEMORY`, `RISK_INHERITANCE`, `COLLECTIVE_PLASTICITY`, `TEACHING_WORKER`. Voir [topologies et capacités](../02-orchestration/topologies-et-capacites.md). |
-| 14 | Types de workers | **19 contrats de kind**. Famille, autorité, budget et artefact sont opposables ; l'incarnation et l'exécution native dépendent du dispatcher et des leases. Voir [types de workers](../03-reference/types-de-workers.md). |
+| 14 | Types de workers | **20 contrats de kind**. Famille, autorité, budget et artefact sont opposables ; l'incarnation et l'exécution native dépendent du dispatcher Node et des leases. Les modèles Rust ne constituent pas ce dispatcher. Voir [types de workers](../03-reference/types-de-workers.md) et [qualification](../06-qualite-preuves/qualification-workers.md). |
 | 15 | Cycle universel d'un worker | **Contrat / Partiel** : les étapes sont représentées dans les cycles Rust et Node, mais aucun worker n'exécute obligatoirement chaque étape comme une machine universelle unique. Voir [protocole d'exécution](../02-orchestration/protocole-execution-agents.md). |
 | 16 | Biomimétisme spécialisé | **Partiel** : foraging, fovéation et primitives sensorielles ont des calculs ou handlers ; l'acquisition réelle et la boucle capture → décision → action → vérification ne sont pas universellement raccordées. Voir [biomimétisme](biomimetisme/README.md). |
 | 17 | AEIS | **Implémenté sur un périmètre borné / Partiel globalement** : antigènes, sélection, mémoire, reçus et ré-arbitrage existent ; l'oracle scellé et la revue multi-fournisseur restent dépendants de preuves et fournisseurs effectifs. Voir [AEIS](adaptive-epistemic-immune-system.md). |
@@ -90,9 +95,10 @@ Chaque terme de l'inventaire initial est évalué dans les matrices suivantes :
 Ces rapports conservent les résultats et limites du checkout où leurs contrôles
 ont été exécutés. Ils ne sont pas réécrits rétroactivement quand le registre
 évolue. Cette page et les registres exécutables donnent les comptes courants ;
-les rapports donnent les preuves datées. Les deltas postérieurs à leur baseline
-sont les 20 organisations, les 51 capacités et les 420 concepts philosophiques
-décrits ci-dessus.
+les rapports donnent les preuves datées. Les comptes courants incluent les
+20 organisations dans les deux registres, 20 workers, 51 capacités, 99 variantes
+et 420 concepts philosophiques décrits ci-dessus. Leur inventaire individuel
+reste distinct d'une qualification par mission.
 
 ## 5. Processus de mise à jour
 
@@ -108,7 +114,7 @@ décrits ci-dessus.
 
 ## 6. Limites et non-objectifs
 
-- Les 711 entrées sont des références demandables, pas 711 outils ni 711 services.
+- Les 712 entrées sont des références demandables, pas 712 outils ni 712 services.
 - Les comptes de registres ne prouvent pas la parité Node/Rust ou la couverture
   de toutes les interfaces.
 - `ready`, `implemented` et `runtime-capability` ont une portée locale à leur

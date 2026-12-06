@@ -17,7 +17,10 @@ couple topologie/variant, mais n'unifie pas les exécutions locales.
 
 ## Guide de choix par cas d'usage
 
-Les fiches ci-dessous couvrent les **95 variants canoniques** des huit topologies.
+Les fiches ci-dessous décrivent le périmètre historique des **95 variantes**.
+Le catalogue exécutable comporte désormais **99 variantes**, énumérées dans le
+[relevé du 6 décembre 2026](../../06-qualite-preuves/inventaire-maturite-2026-12-06.md).
+Leurs déclarations ne constituent pas une qualification par mission.
 Chaque fiche distingue les missions auxquelles un variant répond, les signaux qui
 le départagent de ses voisins et les préconditions ou limites à vérifier. Les cas
 d'usage sont des critères de conception déduits des mécanismes documentés : ils ne

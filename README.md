@@ -8,6 +8,8 @@ La règle centrale reste simple : **un transport réussi n’est pas une décisi
 
 > **État du projet : alpha.** L’architecture est intégrée et de nombreux composants sont testés localement. La boucle longitudinale complète n’est pas encore qualifiée sur plusieurs projets réels.
 
+Le [bilan de maturité du 6 décembre 2026](docs/06-qualite-preuves/bilan-maturite-genos-2026-12-06.md) détaille les acquis, les preuves et les limites de chaque domaine ; son [inventaire individuel reproductible](docs/06-qualite-preuves/inventaire-maturite-2026-12-06.md) distingue les déclarations des qualifications.
+
 - Site : [genos.work](https://genos.work)
 - Documentation : [docs/README.md](docs/README.md)
 - Code source : [github.com/PISSARAW/GenOS](https://github.com/PISSARAW/GenOS)

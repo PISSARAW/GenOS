@@ -1,5 +1,7 @@
 # Documentation GenOS
 
+- [Bilan de maturité du 6 décembre 2026](06-qualite-preuves/bilan-maturite-genos-2026-12-06.md) et [inventaire individuel reproductible](06-qualite-preuves/inventaire-maturite-2026-12-06.md) — acquis, limites et prochaines preuves pour l'ensemble du système.
+
 - [Profils de dépendances](03-reference/profils-dependances.md) — installation `core` allégée, profil `full` compatible et capacités chargées à la demande.
 
 - [Relations causales entre workers](adr/0800-projection-transactionnelle-relations-workers.md) — projection atomique de la lignée vers la famille et l'organisation, mutations ciblées, amitié prouvée et autorité inchangée.

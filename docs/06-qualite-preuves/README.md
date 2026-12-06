@@ -1,5 +1,12 @@
 # 06 — Qualité et preuves
 
+- [Bilan complet de maturité au 6 décembre 2026](bilan-maturite-genos-2026-12-06.md) — état des 24 domaines, huit topologies, vingt workers, daemons, relations, preuves, limites et validation du dépôt.
+- [Inventaire individuel des registres au 6 décembre 2026](inventaire-maturite-2026-12-06.md) — 712 entrées canoniques et relevé exhaustif des capacités, concepts runtime/philosophiques, stratégies, organisations, workers, relations et variantes ; déclarations distinctes de leur qualification.
+
+- [Audit des 29 relations inter-agents](audit-relations-inter-agents-2026-11-25.md) — parcours réellement couverts, simulations, défauts reproduits et priorités de correction.
+
+- [Recherche externe et endurance des daemons](qualification-recherche-et-endurance-daemons-2026-11-25.md) — sources HTTPS réelles, baux, reprise, refus et campagne bornée sur deux projets.
+
 - [Qualification minimale des daemons](qualification-minimale-daemons-2026-11-25.md) — parcours des dix phénotypes, récupération documentaire, provenance, passation et contrôles locaux.
 
 - [Le Dernier Sas — reprise du 5 novembre](dernier-sas-reprise-sept-protocoles-2026-11-05.md) — correctifs des relectures, refus conservés et qualification de la nouvelle mission.
@@ -166,3 +173,5 @@ Validation du dépôt, évaluation de la qualité et résultats de benchmarks.
 ## Génération bornée du Dernier Sas
 
 - [Répétitions, troncature et relance native du 4 novembre](dernier-sas-generation-bornee-2026-11-04.md).
+
+- [Requalification des principes fondateurs — 6 décembre 2026](requalification-principes-fondateurs-2026-12-06.md) — onze programmes exécutés, 44 références stables, reçu borné renouvelé et anciens reçus conservés.

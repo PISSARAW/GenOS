@@ -44,7 +44,7 @@ gates propres aux runtimes canoniques ci-dessous.
 - [cloture-missions.md](../../04-exploitation/cloture-missions.md) — triage des verdicts, inspection des reçus et reprise fail-closed.
 - [rhizome.md](rhizome.md) — missions par capacités, croissance vérifiée et routage borné ; [contrat runtime](../../03-reference/runtime-rhizome.md).
 - [metapopulation.md](metapopulation.md) — populations semi-indépendantes, recolonisation et cycles régionaux persistants ; [contrat runtime](../../03-reference/runtime-metapopulation.md), [registre des variants](../../03-reference/variants-metapopulation.md) et [runbook](../../04-exploitation/runbook-metapopulation.md).
-- [variants-morphologiques.md](variants-morphologiques.md) — catalogue central, provenance, maturité et guide vers les cas d'usage des 95 variants canoniques.
+- [variants-morphologiques.md](variants-morphologiques.md) — catalogue central, provenance, maturité et guide des variantes ; le [relevé du 6 décembre](../../06-qualite-preuves/inventaire-maturite-2026-12-06.md) énumère les 99 variantes actuelles sans leur attribuer une qualification implicite.
 - [garage-fabric.md](garage-fabric.md) — douze politiques exécutables, file SQLite, baux clôturés et cycle snapshot/freeze/thaw vérifié.
 
 ## Voir aussi
