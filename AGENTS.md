@@ -60,8 +60,10 @@ There is no ESLint/Prettier config in this repo. Do not add a new linter/formatt
 
 ## Code style — enforced by a gate
 
-These rules come from `.genos.md` and are enforced by `scripts/ci/check_code_quality.py`
-and the `.githooks/pre-commit` hook (staged code is checked):
+These rules come from `.genos.md` and are enforced by `scripts/ci/check_code_quality.py`.
+Run the full gate explicitly before finishing: Git hooks are local to each clone,
+and this repository does not ship a `.githooks/` directory. A local size-only
+pre-commit hook does not replace the full gate.
 
 - Files: max **400 lines**.
 - Functions: max **3 parameters**.
@@ -94,7 +96,10 @@ Documentation files are outside its scope.
 ## Conventions
 
 - **Commits:** first line must start with an uppercase bracketed tag, e.g. `[FIX] ...`,
-  `[FEAT] ...`, `[REFACTOR] ...`, `[DOC] ...`. Enforced by `.githooks/commit-msg`.
+  `[FEAT] ...`, `[REFACTOR] ...`, `[DOC] ...`. Local commit hooks may enforce this;
+  they are not installed by cloning the repository. When a local hook requires a
+  commit receipt, list the exact staged paths and validate with
+  `python scripts/ci/commit_receipt.py <message-file> --require-receipt`.
 - **Docs:** French, under `docs/`, organized in numbered families (`01-concepts/`,
   `02-orchestration/`, …; `kebab-case` filenames) per `docs/CONVENTIONS.md`. Do not
   rename/move `docs/*.md` without running the provenance migration (see ADR 0005):
