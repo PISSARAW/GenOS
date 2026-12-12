@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const { digest } = require('../../evidenceProtocol/canonical');
 const ledger = require('../../gvxLedgerIntegrity');
 const qualityStore = require('../../qualityElevation/qualityReceiptStore');
+const { budgetSignal } = require('./liveMorphogenesisBudgetSignal');
 const { fail } = require('./liveMorphogenesisPolicy');
 
 function sign(body) {
@@ -46,18 +47,6 @@ function observedQuality(run, found) {
     sessionDigest: receipt.sessionDigest, artifactDigest: receipt.artifactDigest,
     ...(automatic ? { signals: budgetSignal(run, found.session) } : {}),
     defects: failures.map(defect => ({ code: defect.code, message: defect.message || '' })) };
-}
-
-function budgetSignal(run, session) {
-  const threshold = run.adaptiveMorphogenesis.budgetPressureRatio;
-  if (threshold === undefined) return [];
-  const measuredTokens = session.budget.tokens, limit = session.contract.budgetMaxTokens;
-  if (session.budget.usageComplete !== true || !Number.isSafeInteger(measuredTokens) || measuredTokens <= 0
-    || !Number.isSafeInteger(limit) || limit <= 0 || measuredTokens > limit) {
-    throw fail('ATEAM_AUTO_MORPH_USAGE_UNVERIFIED', 'Resource signals need complete authenticated quality usage within budget.');
-  }
-  const ratio = measuredTokens / limit;
-  return ratio >= threshold ? [{ code: 'GQEL_BUDGET_PRESSURE', measuredTokens, limit, ratio, threshold }] : [];
 }
 
 function triggered(source) { return Boolean(source?.defects.length || source?.signals?.length); }
