@@ -114,7 +114,12 @@ function boundedQualityAllocations() {
     forged.resources.maxTokens = 90001;
     assert.throws(() => enforcement.assertRuntimeContract(forged, kind), { code: 'INVALID_WORKER_CONTRACT' });
     delete input.qualityElevation;
-    assert.ok(buildWorkerMission(input).workerContract.resources.maxTokens <= 20000);
+    const ordinary = require('../src/services/agents/workerPolicyService').workerPolicy(kind).maxTokens ?? 8000;
+    const reused = buildWorkerMission(input).workerContract;
+    const fresh = buildWorkerMission({ ...input }).workerContract;
+    assert.equal(reused.resources.maxTokens, ordinary);
+    assert.equal(fresh.resources.maxTokens, ordinary);
+    assert.equal(reused.qualityElevation, undefined, 'Removing GQEL must restore the ordinary contract.');
   }
 }
 
