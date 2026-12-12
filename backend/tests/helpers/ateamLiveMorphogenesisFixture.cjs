@@ -41,9 +41,9 @@ async function setup(ctx, options) {
   const formed = await teams.createRun({ db, missionId: ctx.agentId, idempotencyKey: 'live-morph-test',
     goal: 'Integrate a checked creative draft.', qualityElevation: quality,
     qualityRuntime: { finalArtifactMemberId: 'final' }, status: 'RUNNING', phase: 'EXECUTION',
-    adaptiveMorphogenesis: options.automatic ? { version: 2, mode: 'automatic', requireTransition: true,
+    adaptiveMorphogenesis: options.automatic ? { version: 2, mode: 'automatic', requireTransition: options.requireTransition !== false,
       ...(options.pressureRatio ? { budgetPressureRatio: options.pressureRatio } : {}) } : {
-      version: 1, afterMember: 'author', targetMember: 'final', requireTransition: true,
+      version: 1, afterMember: 'author', targetMember: 'final', requireTransition: options.requireTransition !== false,
       replacement: { role: 'literary_author', missionAppend: 'Integrate the observed quality repair.' } },
     execution: { organizationPolicy: { variant: 'pipeline' }, runtimeMissionId: ctx.missionId },
     members: [member(source, 'author', []), member(target, 'final', ['author'])] });
