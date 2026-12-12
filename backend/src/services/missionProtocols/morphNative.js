@@ -24,8 +24,7 @@ async function admitted(input) {
     stored.row.snapshot_hash, JSON.parse(stored.row.authority_json || 'null')];
   const expected = [tenant.organizationId, tenant.projectId, ctx.missionId, snapshot.planHash, snapshot.hash, authority];
   if (!same(actual, expected) || snapshots.digest(ctx.plan) !== snapshot.planHash) throw new Error('MISSION_MORPH_NATIVE_AUTHORITY_MISMATCH');
-  if (authority.decision !== 'APPLY' || !Number.isSafeInteger(authority.expiresAtUnixMs)
-    || authority.expiresAtUnixMs <= Date.now()) throw new Error('MISSION_MORPH_NATIVE_AUTHORITY_EXPIRED');
+  require('./morphAuthorityFreshness').assertFresh(authority);
   if (!['applying', 'committed', 'restored', 'recovery_required'].includes(stored.row.status)) throw new Error('MISSION_MORPH_NATIVE_ADMISSION_REQUIRED');
   return stored;
 }
