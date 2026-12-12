@@ -1,5 +1,7 @@
 # 06 — Qualité et preuves
 
+- [Morphogenèse avec Codex — générique de Boku](morphogenese-codex-boku-2026-12-12.md) — remplacement natif d'un dramaturge en attente, clôture publique, dix-sept plans et annexes figées ; portée et limites du résultat.
+
 - [Bilan complet de maturité au 6 décembre 2026](bilan-maturite-genos-2026-12-06.md) — état des 24 domaines, huit topologies, vingt workers, daemons, relations, preuves, limites et validation du dépôt.
 - [Inventaire individuel des registres au 6 décembre 2026](inventaire-maturite-2026-12-06.md) — 712 entrées canoniques et relevé exhaustif des capacités, concepts runtime/philosophiques, stratégies, organisations, workers, relations et variantes ; déclarations distinctes de leur qualification.
 

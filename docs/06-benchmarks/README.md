@@ -43,6 +43,14 @@ Une exception supplémentaire est limitée au reçu
 annexe figée de la [requalification des principes du 6 décembre](../06-qualite-preuves/requalification-principes-fondateurs-2026-12-06.md).
 Elle ne couvre ni ses journaux locaux ni un run ultérieur ; les reçus historiques restent intacts.
 
+Une exception supplémentaire couvre exactement les six fichiers du dossier
+`docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/` :
+`morphogenesis-proof.json`, `qualification.json`, `source-manifest.json`,
+`targeted-tests.json`, `authority-public.json` et `manifest.json`.
+Ils sont les annexes figées du [rapport de morphogenèse avec Codex](../06-qualite-preuves/morphogenese-codex-boku-2026-12-12.md).
+Cette exception n'inclut ni base, ni clé privée, ni paroles, ni journal exhaustif,
+ni run ultérieur. Les modifications runtime ne font pas partie du commit documentaire.
+
 - [FP-AMB sur les services mémoire GenOS — campagne du 26 octobre 2026](fp-amb-genos-2026-10-26.md) — exécution complète du benchmark officiel, configuration, scores, catégories, preuves, limites et reproduction.
 
 - [Comparaison locale entre un agent Codex et un worker GenOS](comparaison-agent-codex-worker-genos-2026-10-15.md) — même mission MCP, preuves, coûts observés, verdict `unresolved` et gate de promotion.

@@ -209,6 +209,14 @@ backend/logs/
 # les comptes rendus de campagne. Les nouveaux runs restent ignores ailleurs.
 # Requalification figee du 6 decembre, citee par son rapport ; aucun run ulterieur.
 !docs/06-qualite-preuves/receipts/principes-fondateurs-2026-12-06.json
+# Annexe figee du seul essai Codex/Boku du 12 decembre 2026.
+/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/*
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/morphogenesis-proof.json
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/qualification.json
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/source-manifest.json
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/targeted-tests.json
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/authority-public.json
+!/docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/manifest.json
 !benchmarks/biological-reproduction/campaigns/2026-10-22/logs/
 !benchmarks/biological-reproduction/campaigns/2026-10-22/logs/**
 !benchmarks/cognitive-key-ablation/results/

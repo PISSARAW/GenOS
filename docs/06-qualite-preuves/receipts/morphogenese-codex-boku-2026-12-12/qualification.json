@@ -1,0 +1,54 @@
+{
+  "teamRunId": "ateam_7a377674c2919d7d1d0e997768bce6ab",
+  "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+  "status": "COMPLETED",
+  "publicLifecycle": "completed",
+  "cliExitCode": 0,
+  "morphogenesis": {
+    "required": true,
+    "passed": true,
+    "transitionId": "tx-ec789ba4",
+    "priorWorkerId": "worker_49f22e35007351df8e0775d5e1c156d5",
+    "workerId": "worker_f761fd1546a846f76e45175f83b43303"
+  },
+  "members": [
+    {
+      "workerId": "worker_706b3247f5234873b6213a33b7be584a",
+      "role": "literary_author",
+      "proofVerified": true,
+      "semanticDomain": "text_constraints"
+    },
+    {
+      "workerId": "worker_f761fd1546a846f76e45175f83b43303",
+      "role": "dramaturg",
+      "proofVerified": true,
+      "semanticDomain": "text_constraints"
+    }
+  ],
+  "qualityPassed": true,
+  "delivery": {
+    "required": true,
+    "path": "D:\\GenOS-runs\\boku-codex-morph-20261212-1797058156918\\workspace\\GENERIQUE.md",
+    "sha256": "5e6de64c2b1e68f22d8c6a936c167a35d94cb66509e09117b4531e1c8ea7f35c",
+    "bytes": 13385,
+    "teamRunId": "ateam_7a377674c2919d7d1d0e997768bce6ab",
+    "qualityReceiptId": "gqel-4f737c0d6b70a9baf9a6b67b742132c366f5dbd556bfc56a49c2b5a3f5145c05"
+  },
+  "phraseRows": 17,
+  "sourceStable": true,
+  "budget": {
+    "observedTokens": 184674,
+    "uncertainSessions": 0,
+    "costUsd": null,
+    "costStatus": "unknown"
+  },
+  "validation": {
+    "targetedTests": 32,
+    "targetedFailures": 0,
+    "codeQualityExitCode": 0,
+    "rustWorkspaceExitCode": 0,
+    "npmExitCode": 1,
+    "npmFailure": "test_gqwf_trinity_mission_qualification.js:210 partial != complete",
+    "qualitySuiteFailure": "test_ateam_automatic_morphogenesis.cjs:117 ordinary worker token ceiling"
+  }
+}

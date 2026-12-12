@@ -1,0 +1,457 @@
+{
+  "verification": {
+    "required": true,
+    "passed": true,
+    "transitionId": "tx-ec789ba4",
+    "priorWorkerId": "worker_49f22e35007351df8e0775d5e1c156d5",
+    "workerId": "worker_f761fd1546a846f76e45175f83b43303"
+  },
+  "teamRunId": "ateam_7a377674c2919d7d1d0e997768bce6ab",
+  "liveStatus": "COMMITTED",
+  "snapshotStatus": "committed",
+  "committedAt": "2026-12-12T06:52:09.982Z",
+  "workers": [
+    {
+      "workerId": "worker_49f22e35007351df8e0775d5e1c156d5",
+      "runs": []
+    },
+    {
+      "workerId": "worker_f761fd1546a846f76e45175f83b43303",
+      "runs": [
+        {
+          "id": "strategy_run_1797058334976_7cadb10c",
+          "status": "completed",
+          "started_at": "2026-12-12T06:52:16.025Z",
+          "completed_at": "2026-12-12T06:54:40.911Z"
+        }
+      ]
+    }
+  ],
+  "coordinatorFile": "D:\\GenOS-runs\\boku-codex-morph-20261212-1797058156918\\mission.db.protocols\\morph-4c4ea9eaafe9d224a2058964bb9db9d81f3da2a5b6dfcf89a01e5382f338200b\\coordinator.sqlite",
+  "decisions": [
+    {
+      "decision": "COMMIT",
+      "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928",
+      "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+      "checkpointDigest": "sha256:06cd8bb8ae0bb6107cabc8966f6d834209a24a5e485b81a014cfa30f05307bfa",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "sourceVersion": 0,
+      "targetVersion": 1,
+      "decisionDigest": "sha256:79608713b5e76541955702e770ab51ee01f9b02c47829638ad57fd56be752c85"
+    }
+  ],
+  "events": [
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:992b287fd6e4f937420eacddca5818d29b9adfe495bebfcbf776f5610b3ea873"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 0,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:fd1b195392bdecf63ad512e540a32d5224069419b6ff203f4f5179a770d4ff6d",
+      "messageId": "sha256:fd1b195392bdecf63ad512e540a32d5224069419b6ff203f4f5179a770d4ff6d",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:04f7236476300f74e2696bf311f33d15dbbc44571631088feb5b434b868dd1e6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "QUIESCE"
+    },
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:fd1b195392bdecf63ad512e540a32d5224069419b6ff203f4f5179a770d4ff6d"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 0,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:acac469684926bdc7df8afe7b4db15ea897e4c590531ccb8120bfe2ff42f0099",
+      "messageId": "sha256:acac469684926bdc7df8afe7b4db15ea897e4c590531ccb8120bfe2ff42f0099",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:04f7236476300f74e2696bf311f33d15dbbc44571631088feb5b434b868dd1e6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "CHECKPOINT"
+    },
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:acac469684926bdc7df8afe7b4db15ea897e4c590531ccb8120bfe2ff42f0099"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 0,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:139f3a36271a4aad793b58757dc2590a9ad3250bcb70ff066e736e91ad660067",
+      "messageId": "sha256:139f3a36271a4aad793b58757dc2590a9ad3250bcb70ff066e736e91ad660067",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:04f7236476300f74e2696bf311f33d15dbbc44571631088feb5b434b868dd1e6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "PREPARE"
+    },
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:139f3a36271a4aad793b58757dc2590a9ad3250bcb70ff066e736e91ad660067"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 0,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:4171384ca2581bd507c9ed697b271579c0f1420794b4cdf831f210ad98190f0f",
+      "messageId": "sha256:4171384ca2581bd507c9ed697b271579c0f1420794b4cdf831f210ad98190f0f",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "receiptDigest": "sha256:3e2f92440d1eb954cdabbdd6ea16e0c9ce971666c446d8d97c3d9a526e401bc5",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:23305249a61d041bdade23f9a0a44613446a6555b1f7af0daf7121ed9e1c2ad6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "READY"
+    },
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:4171384ca2581bd507c9ed697b271579c0f1420794b4cdf831f210ad98190f0f"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 0,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:100816b324ece6ee01bba947299ee13950da57997b57a0bcd3372f797cf29e15",
+      "messageId": "sha256:100816b324ece6ee01bba947299ee13950da57997b57a0bcd3372f797cf29e15",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:04f7236476300f74e2696bf311f33d15dbbc44571631088feb5b434b868dd1e6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "COMMIT"
+    },
+    {
+      "audience": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "authority": {
+        "authorityId": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+        "generation": 0
+      },
+      "causalRefs": [
+        "sha256:100816b324ece6ee01bba947299ee13950da57997b57a0bcd3372f797cf29e15"
+      ],
+      "conversationId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "createdAt": "2026-12-12T06:52:08.849Z",
+      "expiresAt": "2026-12-12T06:52:38.849Z",
+      "generations": {
+        "incarnation": 1,
+        "organization": 1,
+        "workspace": 1
+      },
+      "idempotencyKey": "sha256:7300169e4341bd58ef0b6ee50e4b0eb9132ac5504826b9959056c50f41439d43",
+      "messageId": "sha256:7300169e4341bd58ef0b6ee50e4b0eb9132ac5504826b9959056c50f41439d43",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "operationId": "tx-ec789ba4",
+      "payload": {
+        "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+        "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928"
+      },
+      "payloadDigest": "sha256:04f7236476300f74e2696bf311f33d15dbbc44571631088feb5b434b868dd1e6",
+      "protocol": "genos.morph/v1",
+      "scope": {
+        "organizationId": "org-local",
+        "projectId": "project-local"
+      },
+      "sender": {
+        "agentId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+        "incarnationId": "native:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "trustDomain": "org-local"
+      },
+      "type": "FINALIZE"
+    }
+  ],
+  "receipt": {
+    "schema": "genos.a-team-live-morphogenesis/v1",
+    "teamRunId": "ateam_7a377674c2919d7d1d0e997768bce6ab",
+    "runtimeMissionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+    "plan": {
+      "id": "ateam-live-709de603eeaa87d3c27798b829106ef1",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "targetTopology": "a_team",
+      "targetOrganization": "specialist_expert_committee",
+      "reason": "observed_source_signal_pending_replacement",
+      "expectedGain": 0.5,
+      "expectedRisk": 0.05,
+      "collectiveStorageKey": "mission:mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "aTeamPendingReplacement": {
+        "schema": "genos.a-team-pending-replacement/v1",
+        "teamRunId": "ateam_7a377674c2919d7d1d0e997768bce6ab",
+        "runtimeMissionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+        "runnerLeaseDigest": "sha256:f13d3b8230bc17bca8317c15e77163ef78968cb117016eb15ab6f079619a2521",
+        "policyDigest": "sha256:9566f6b734e872dcf0aef83ab7aae832c355594e1beaea661b8341f8a5ab99e3",
+        "selectionDigest": "sha256:88f13cef27809a0cda4d890c3fa845a666dd9958fda53c10ac18a5bf34541610",
+        "memberId": "member_42788a27efa186ef0f1da3b586296a81",
+        "selection": {
+          "afterMember": "member_3610af0f8723e79378daa0647c58cd76",
+          "targetMember": "member_42788a27efa186ef0f1da3b586296a81",
+          "replacement": {
+            "role": "dramaturg",
+            "missionAppend": "Integrate the authenticated upstream observations. Re-examine observed defects in your deliverable, and use measured resource pressure to avoid redundant work. Preserve task scope, rights, sources and quality requirements."
+          }
+        },
+        "source": {
+          "runId": "strategy_run_1797058168351_5bd0b2ef",
+          "receiptId": "gqel-e22a111ca581dfc1fc3312eea77235510daabdf01c9d38dffe3952b89897b60c",
+          "receiptDigest": "sha256:c49c8bcd9d7ce12a05a2b6d6fa29d4524a644559d2b7214f1c8e46008c8a2202",
+          "sessionDigest": "f94eae319172691c9e62dbf8aaf6a96615b4e4fa13aabaf6e860687a14316eb1",
+          "artifactDigest": "4a7dfd91f081a628ca59fc61e137c2e0ac2fccd680d5d699ab161490cafffb34",
+          "signals": [
+            {
+              "code": "GQEL_BUDGET_PRESSURE",
+              "measuredTokens": 89231,
+              "limit": 160000,
+              "ratio": 0.55769375,
+              "threshold": 0.1
+            }
+          ],
+          "defects": []
+        },
+        "beforeMembersHash": "sha256:f50ade20168bf530f1358c2ecb9fc43c02172ef864c1577bb60ec65712c7b635",
+        "afterMembersHash": "sha256:4bc416e848b62794cff1bcf874f6e461182940916338284306c6daccad37da44",
+        "priorWorkerId": "worker_49f22e35007351df8e0775d5e1c156d5",
+        "candidateWorkerId": "worker_f761fd1546a846f76e45175f83b43303",
+        "priorRole": "dramaturg",
+        "reserveRole": "creative_worker",
+        "nextRole": "dramaturg",
+        "runRevision": 6,
+        "graphRevision": 1,
+        "beforeGraphHash": "sha256:b683c953e2791a53302f7e5701417d90ef080079362e1fbca5b634702fa55181",
+        "afterGraphHash": "sha256:145c92ac4d771f907642b89524792b02566c94ac2921c0302b5601a60abc7648",
+        "budgets": [
+          {
+            "memberId": "member_3610af0f8723e79378daa0647c58cd76",
+            "workerId": "worker_706b3247f5234873b6213a33b7be584a",
+            "limit": 224999,
+            "spent": 89231,
+            "reserved": 0
+          },
+          {
+            "memberId": "member_42788a27efa186ef0f1da3b586296a81",
+            "workerId": "worker_49f22e35007351df8e0775d5e1c156d5",
+            "limit": 224999,
+            "spent": 0,
+            "reserved": 224999
+          }
+        ],
+        "taskRecords": [
+          {
+            "taskId": "work:member_3610af0f8723e79378daa0647c58cd76:0",
+            "memberId": "member_3610af0f8723e79378daa0647c58cd76",
+            "ownerAgentId": "worker_706b3247f5234873b6213a33b7be584a",
+            "contentDigest": "sha256:3d9bb9f8408acfbfc315a20cd4d450d7ab1be328ffe74a054321567f5e952e80"
+          },
+          {
+            "taskId": "work:member_42788a27efa186ef0f1da3b586296a81:0",
+            "memberId": "member_42788a27efa186ef0f1da3b586296a81",
+            "ownerAgentId": "worker_49f22e35007351df8e0775d5e1c156d5",
+            "contentDigest": "sha256:698cce7b087ca6228bc266f6a6a8a115328e0384c7f1106ce08e1524020ba654"
+          }
+        ],
+        "affectedNodeIds": [
+          "work:member_42788a27efa186ef0f1da3b586296a81:0"
+        ],
+        "invalidatedHandoffDigests": [
+          "ed343f8bd08d9c315c900a41d91098fa3bc0b39564dc6457350d40174e6d60b9"
+        ]
+      },
+      "actions": [
+        {
+          "type": "rebind",
+          "agentId": "worker_49f22e35007351df8e0775d5e1c156d5",
+          "targetRole": "creative_worker",
+          "targetParent": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a"
+        },
+        {
+          "type": "rebind",
+          "agentId": "worker_f761fd1546a846f76e45175f83b43303",
+          "targetRole": "dramaturg",
+          "targetParent": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a"
+        }
+      ]
+    },
+    "snapshot": {
+      "id": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "hash": "eeaa9fab49db5b6f08a81d39f731c2db9c5631906c8dbdac7d46f4184bf8db87",
+      "planHash": "28fbe9adbaa62be17c1cc9187e6d73d1c9df3e6bc0585e9266ba7d75dc9be4d9",
+      "transitionId": "tx-ec789ba4",
+      "status": "prepared"
+    },
+    "rustAuthority": {
+      "keyId": "29df42e58a3ff381d01e772f52170962",
+      "principalId": "mcp_orchestrator_48a0f482-5bab-4a64-b383-d3745a4a2b4a",
+      "organizationId": "org-local",
+      "projectId": "project-local",
+      "missionId": "mission_5591ef3a-772f-47f8-97e6-bdbb31caba3e",
+      "snapshotId": "mts-462fbf63-da7e-4b6f-a4bd-3092b03e7b5c",
+      "snapshotSha256": "eeaa9fab49db5b6f08a81d39f731c2db9c5631906c8dbdac7d46f4184bf8db87",
+      "planSha256": "28fbe9adbaa62be17c1cc9187e6d73d1c9df3e6bc0585e9266ba7d75dc9be4d9",
+      "expiresAtUnixMs": 1797058358849,
+      "requestSha256": "316d18fabd88795a7df5f8d93cabf22956fc83f5b9d95a2eeb8e3e364cfce164",
+      "decision": "APPLY",
+      "governance": {
+        "allowed": true,
+        "reason": "plan autorise sous autorite principale",
+        "required_approvals": []
+      },
+      "hysteresisTransition": {
+        "schema": "genos.morphogenesis-hysteresis-transition/v1",
+        "baseVersion": 0,
+        "nextVersion": 1,
+        "budgetLeft": 0.95
+      }
+    },
+    "agentGitCommitId": "agent-git-commit-1797058329904-18f50453",
+    "transitionId": "tx-ec789ba4",
+    "protocol": {
+      "transitionId": "sha256:98cc4cd5c919f503db5b9fd0229c6d75fcb2785214159ed1a21d42f8f4fed928",
+      "status": "finalized",
+      "planDigest": "sha256:578cbbc62e2dac0133142ed747b5afac4c5696cc12879919181ad0b0421b27be",
+      "revision": 7,
+      "messageId": "sha256:7300169e4341bd58ef0b6ee50e4b0eb9132ac5504826b9959056c50f41439d43"
+    },
+    "committedAt": "2026-12-12T06:52:09.982Z",
+    "authorizesMissionPromotion": false,
+    "recordDigest": "sha256:9e4b3c5e0e36b634e272109bbfff10f27ab0b8558322a979f4530314d14cd585",
+    "controlPlaneMac": "1530c2c768f127c48c33e882967eb581ed0e1efc5ed74445d126d6e1cd5aa622"
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "file": "backend/src/services/qualityElevation/qualityCodexRoute.js",
+    "sha256": "e6b3d6fb818bb1beded0a8b6c058037c27934b4c731a945f2afc0a65e5935ae6"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityCodexInvocation.js",
+    "sha256": "3b6d2ebb5ed65a702218dfe59550a09a5daa48abcb23d7211c7340e482cfb299"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityCodexProcess.js",
+    "sha256": "48a0dba45889b9db4deda4feba2bd34510a853337c7ded8800eda81d3ad5a367"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityCodexSession.js",
+    "sha256": "a565de1386fe1dd69767f5b2126a612307fb34655fac724a7af3ee528fa95b7a"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityUsage.js",
+    "sha256": "1e5b322f9db2b245f436618d440da0d86eda6ce48356f2ef8b9e2a4b7fc4ea9a"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityFinalExecution.js",
+    "sha256": "391b58a73ee8c29605897f9b545d2f730e151fc571cf014da7297dac2b9323fa"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityRuntimeModelAdapter.js",
+    "sha256": "52098618a3933da2fcb5b892db796d3a8b4eaa172262807fbb5c89b52201962a"
+  },
+  {
+    "file": "backend/src/services/qualityElevation/qualityNativeWorker.js",
+    "sha256": "2c3897725602fd60b21ef4e0de4ea41af0e3ece6dc4a7306a76d0117eb228f2c"
+  },
+  {
+    "file": "backend/src/services/aTeamHandoffEvidenceService.js",
+    "sha256": "34dec189b23be3287900c11c78ea777156836ae935b7b72f3452842b51814204"
+  },
+  {
+    "file": "backend/src/services/workerEvidenceBarrierLocal.js",
+    "sha256": "7d57648867a1d74885df4f02f2b27dbd4b5d59eb7b0f54bcc8b5f609dbd5e4ff"
+  },
+  {
+    "file": "backend/bin/codex-worker-tool-policy.cjs",
+    "sha256": "7c683d4f88082243c09f6a56aaa4a508d29f09b537b1cbb5c05c0d92ce43a07d"
+  }
+]

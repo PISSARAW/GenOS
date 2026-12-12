@@ -2,3 +2,4 @@
 .githooks/* text eol=lf
 scripts/ci/* text eol=lf
 benchmarks/agentgit-competitors/results/** -text
+docs/06-qualite-preuves/receipts/morphogenese-codex-boku-2026-12-12/*.json -text

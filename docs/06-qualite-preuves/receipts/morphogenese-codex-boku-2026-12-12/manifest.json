@@ -1,0 +1,39 @@
+{
+  "schema": "genos.frozen-evidence-annex/v1",
+  "report": "../../morphogenese-codex-boku-2026-12-12.md",
+  "frozenAt": "2026-12-12T07:11:32.913296+00:00",
+  "sourceRun": "D:\\GenOS-runs\\boku-codex-morph-20261212-1797058156918",
+  "executionTree": "local-modified",
+  "launchRevision": null,
+  "runtimeChangesIncluded": false,
+  "privateDatabaseIncluded": false,
+  "privateKeysIncluded": false,
+  "files": [
+    {
+      "path": "morphogenesis-proof.json",
+      "sha256": "17e4ff0f6e0c68a1a7cca652eab646df6b54cedc906146c226e01f9cbf846843",
+      "bytes": 19657
+    },
+    {
+      "path": "qualification.json",
+      "sha256": "0f14a54d7cc7e16d971383582200f7c3167dd1fdd437355e23d5faccb0e95b6b",
+      "bytes": 1737
+    },
+    {
+      "path": "source-manifest.json",
+      "sha256": "7c8574c6a6e0df9f8a3f02b651a54b7014f348ebd7a7d5aaace064c424570efc",
+      "bytes": 1792
+    },
+    {
+      "path": "targeted-tests.json",
+      "sha256": "236258ec16a3e3935d984e5a1f9bee632475c5dc4dca5c5446749b9ce69a9d3b",
+      "bytes": 2191
+    },
+    {
+      "path": "authority-public.json",
+      "sha256": "39f6f7cedcd01292fec6e29579e8f3dcd41c64b56a48c10f2b45620fcb092a04",
+      "bytes": 172
+    }
+  ],
+  "headAtFreeze": "32ed027c11607cd1150a53dd69d394a1f9c1e69f"
+}

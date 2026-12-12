@@ -1,0 +1,130 @@
+[
+  {
+    "test": "test_gqel_code_calibration.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_code_receipts.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_codex_runtime.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_creative_metadata_bounds.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_criterion_evidence.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_final_artifact.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_final_delivery.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_final_execution.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_final_synthesis.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_grounded_quotes.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_isolated_oracle.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_code_scope.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_context_order.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_contracts.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_narrative.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_provider.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_receipts.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_runtime.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_native_schema_repair.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_orchestrator_barrier.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_plan_repetition.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_progress.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_quality_receipts.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_review_presentation.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_scene_generation.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_scene_repetition.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_screenplay_package.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_team_receipts.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_v2.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_gqel_worker_budget.cjs",
+    "code": 0
+  },
+  {
+    "test": "test_ateam_handoff_evidence.js",
+    "code": 0
+  },
+  {
+    "test": "test_ateam_handoff_contract.js",
+    "code": 0
+  }
+]
