@@ -159,11 +159,7 @@ async function load(input) {
 }
 
 async function markApplying(input) {
-  const authority = JSON.stringify(input.authority);
-  const result = await input.db.run(`UPDATE morphogenesis_transition_snapshots
-    SET status='applying', authority_json=?, updated_at=CURRENT_TIMESTAMP
-    WHERE snapshot_id=? AND status='prepared'`, authority, input.id);
-  if (result.changes !== 1) throw coded('MORPHOGENESIS_SNAPSHOT_STATE_CONFLICT', 'Snapshot is not prepared.');
+  return require('./snapshotRestoreFence').markApplying(input);
 }
 
 async function appendAction(input) {
@@ -229,10 +225,7 @@ async function restoreDatabase(input, payload) {
 
 async function restore(input) {
   const loaded = await load(input);
-  const changed = await input.db.run(`UPDATE morphogenesis_transition_snapshots
-    SET status='restoring', error=?, updated_at=CURRENT_TIMESTAMP
-    WHERE snapshot_id=? AND status IN ('applying','prepared')`, input.error || null, input.id);
-  if (changed.changes !== 1) throw coded('MORPHOGENESIS_SNAPSHOT_STATE_CONFLICT', 'Snapshot cannot be restored.');
+  await require('./snapshotRestoreFence').beginRestore(input);
   try {
     const store = input.snapshotStore || workspaceSnapshots;
     for (const item of loaded.payload.workspaces) {

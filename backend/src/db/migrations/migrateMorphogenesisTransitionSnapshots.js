@@ -21,6 +21,21 @@ async function migrateMorphogenesisTransitionSnapshots(db) {
     );
     CREATE INDEX IF NOT EXISTS idx_morphogenesis_transition_scope
       ON morphogenesis_transition_snapshots(organization_id, project_id, mission_id, status);
+    CREATE TABLE IF NOT EXISTS morphogenesis_snapshot_order (
+      sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+      snapshot_id TEXT NOT NULL UNIQUE REFERENCES morphogenesis_transition_snapshots(snapshot_id)
+    );
+    INSERT OR IGNORE INTO morphogenesis_snapshot_order(snapshot_id)
+      SELECT snapshot_id FROM morphogenesis_transition_snapshots ORDER BY created_at, rowid;
+    CREATE TRIGGER IF NOT EXISTS morphogenesis_snapshot_order_capture
+      AFTER INSERT ON morphogenesis_transition_snapshots
+      BEGIN INSERT INTO morphogenesis_snapshot_order(snapshot_id) VALUES(NEW.snapshot_id); END;
+    CREATE TRIGGER IF NOT EXISTS morphogenesis_snapshot_order_no_update
+      BEFORE UPDATE ON morphogenesis_snapshot_order
+      BEGIN SELECT RAISE(ABORT, 'Morphogenesis snapshot order is immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS morphogenesis_snapshot_order_no_delete
+      BEFORE DELETE ON morphogenesis_snapshot_order
+      BEGIN SELECT RAISE(ABORT, 'Morphogenesis snapshot order is durable evidence'); END;
     CREATE TABLE IF NOT EXISTS morphogenesis_transition_actions (
       transition_id TEXT NOT NULL,
       sequence INTEGER NOT NULL,
