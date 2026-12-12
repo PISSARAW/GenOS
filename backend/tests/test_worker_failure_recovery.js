@@ -57,7 +57,7 @@ assert.equal(recovery.classifyFinalReport({ outcome: 'success', claims: [{ state
 assert.equal(recovery.classifyFinalReport({ outcome: 'failed', claims: [] }).outcome, 'failed');
 assert.match(recovery.classifyFinalReport({ outcome: 'unresolved', claims: [
   { statement: 'partial result', evidence: ['receipt'] }
-] }).failure.reason, /Unsupported final report outcome 'unresolved'/);
+] }).failure.reason, /Worker reported unresolved evidence: No verified answer was established/);
 assert.equal(recovery.classifyFinalReport({ claims: [], uncertainties: ['not solved'] }).outcome, 'failed');
 assert.equal(recovery.classifyFinalReport({ outcome: 'no_answer', noAnswerProof: { evidence: [] } }).outcome, 'failed');
 assert.equal(recovery.classifyFinalReport({ outcome: 'no_answer', noAnswerProof: { method: 'enumeration', evidence: ['all states checked'] } }).outcome, 'no_answer');
