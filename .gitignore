@@ -218,6 +218,14 @@ benchmarks/cognitive-key-ablation/results/*
 !benchmarks/cognitive-key-ablation/results/evidence-runtime-llm-20261022/**
 
 # Frozen worker evidence explicitly authorized and referenced by the campaign report.
+# Annexe figee de la campagne chanson du 12 decembre 2026, trois fichiers seulement.
+/benchmarks/orchestration-chanson/evidence/*
+!/benchmarks/orchestration-chanson/evidence/2026-12-12/
+/benchmarks/orchestration-chanson/evidence/2026-12-12/*
+!/benchmarks/orchestration-chanson/evidence/2026-12-12/evidence.json.gz
+!/benchmarks/orchestration-chanson/evidence/2026-12-12/evidence.json.gz.manifest.json
+!/benchmarks/orchestration-chanson/evidence/2026-12-12/README.md
+
 benchmarks/workers/evidence/*
 !benchmarks/workers/evidence/2026-11-25-v3/
 benchmarks/workers/evidence/2026-11-25-v3/*

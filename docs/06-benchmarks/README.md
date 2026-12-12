@@ -8,6 +8,11 @@ Les sorties de benchmark sont générées et restent ignorées par défaut. Les 
 figées suivantes sont néanmoins versionnées car leurs comptes rendus les citent
 directement :
 
+- `benchmarks/orchestration-chanson/evidence/2026-12-12/` : uniquement le paquet
+  `evidence.json.gz`, son manifeste et le README, cités par le
+  [rapport chanson GenOS/Codex](orchestration-chanson-codex-2026-12-12.md).
+  Cette annexe figée exclut les bases SQLite et les secrets, et ne couvre aucun run ultérieur ;
+
 - `benchmarks/biological-reproduction/campaigns/2026-10-22/logs/`, référencé par
   le `README.md` et le `results.json` de cette campagne ;
 - les journaux `*preflight*.log` et le dossier
@@ -46,6 +51,7 @@ Elle ne couvre ni ses journaux locaux ni un run ultérieur ; les reçus historiq
 - [Protocole d'exécution Holobionte](protocole-execution-holobionte.md) — budgets, topologies, workers, nosologie, échanges, graphe d'agents et télémétrie.
 - [Campagne causale bornée Holobionte](campagne-causale-holobionte.md) — bras isolés, oracle séparé, provenance SHA-256, verdict conjonctif et limites d'inférence.
 - [Benchmark A-Team](benchmark-ateam.md) — protocole comparatif A-Team.
+- [Chanson avec et sans GenOS — essai Codex du 12 décembre 2026](orchestration-chanson-codex-2026-12-12.md) — trois workers, transmissions vérifiées, huit relances refusées, clôture acceptée et limites de comparaison.
 - [Missions de réflexion comparatives](missions-reflexion-comparatives.md) — pilote exécutable avec/sans GenOS sur branches, budget et porte de preuve, sans résultat préfabriqué.
 - [Workers natifs contre modèle direct](workers-natifs-modele-direct-2026-11-25.md) — 25 cas, 20 types, juge commun, labels, coûts et limites de comparabilité.
 - [Contrôle et persistance des labels workers](controle-et-persistance-labels-workers-2026-11-25.md) — relance du code, 360 essais des trois bras, preuves portables et limites du gain de persistance.

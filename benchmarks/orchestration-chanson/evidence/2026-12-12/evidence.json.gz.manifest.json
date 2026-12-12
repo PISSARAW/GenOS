@@ -1,0 +1,57 @@
+{
+  "schema": "genos.frozen-evidence-manifest/v1",
+  "campaign": "orchestration-chanson-2026-12-12",
+  "artifact": "evidence.json.gz",
+  "sha256": "5471ee5fb0484a0461b522ccec83f60db2a8390f3c33c6459478d8b816d0c5b3",
+  "uncompressedSha256": "a7143db91902a01e1a8904418bad04c0a6b13ff8f5376bd9731fbaebc60f9fdd",
+  "compressedBytes": 39541,
+  "uncompressedBytes": 228748,
+  "missionId": "chanson-genos-corrige-20261212-09",
+  "teamRunId": "ateam_38d80a890203fd0482a40f3542ee2dcb",
+  "documentationBaseCommit": "32ed027c11607cd1150a53dd69d394a1f9c1e69f",
+  "executedTree": "Dirty working tree; source fingerprints in archive; runtime corrections are not included in the documentation commit.",
+  "omissions": [
+    "SQLite databases and sidecars",
+    "Authentication and signing secrets",
+    "Codex home and credentials",
+    "Telemetry payload fields outside the explicit projection",
+    "Exhaustive logs of attempts 01 to 06"
+  ],
+  "sourceHashes": [
+    {
+      "localRelativePath": "relance-09/control.sqlite",
+      "sha256": "fb0981a0539e3f73057e94d416599d2851a8caf0d3b035496fd0a06483650d6b",
+      "bytes": 16310272
+    },
+    {
+      "localRelativePath": "relance-09/stdout.log",
+      "sha256": "6533a51ce23da8ed7efd4bb0f34182f0a791bfcf3206acb1783575ef5e0d2045",
+      "bytes": 55420
+    },
+    {
+      "localRelativePath": "relance-09/exit.json",
+      "sha256": "1fc9deb88b4ebede3204384e219bd036cf9ac5f59c42903eae526fe1f771d247",
+      "bytes": 142
+    },
+    {
+      "localRelativePath": "bras-sans-genos.md",
+      "sha256": "75ea4d8e98dfcf72569a19c72ca38982c1cdfafbc1997279eecc82644a54ee53",
+      "bytes": 3322
+    },
+    {
+      "localRelativePath": "bras-genos-final.md",
+      "sha256": "92421e5a1f6a1ca376dbfa4261dd51cb069e544ae80233fc0a989219dd8248ca",
+      "bytes": 3270
+    },
+    {
+      "localRelativePath": "fix-npm-test-final.log",
+      "sha256": "caeb7635538d80a89f21c8203edc500ff565e107c802de7afe518b60c6faeffc",
+      "bytes": 53402
+    },
+    {
+      "localRelativePath": "fix-cargo-test.log",
+      "sha256": "7def37ded1a0b6fc61c6a72bff07538e0ba4ccddb98206b7d9f4ace23b19da6e",
+      "bytes": 155738
+    }
+  ]
+}
