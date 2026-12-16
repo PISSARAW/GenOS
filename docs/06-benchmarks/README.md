@@ -59,6 +59,7 @@ ni run ultérieur. Les modifications runtime ne font pas partie du commit docume
 - [Protocole d'exécution Holobionte](protocole-execution-holobionte.md) — budgets, topologies, workers, nosologie, échanges, graphe d'agents et télémétrie.
 - [Campagne causale bornée Holobionte](campagne-causale-holobionte.md) — bras isolés, oracle séparé, provenance SHA-256, verdict conjonctif et limites d'inférence.
 - [Benchmark A-Team](benchmark-ateam.md) — protocole comparatif A-Team.
+- [Remplacement adaptatif sur Qwen et Llama](morphogenese-ateam-ollama-2026-12-16.md) — 96 missions, exactitude, jetons et durées avec ou sans morphogenèse.
 - [Chanson avec et sans GenOS — essai Codex du 12 décembre 2026](orchestration-chanson-codex-2026-12-12.md) — trois workers, transmissions vérifiées, huit relances refusées, clôture acceptée et limites de comparaison.
 - [Missions de réflexion comparatives](missions-reflexion-comparatives.md) — pilote exécutable avec/sans GenOS sur branches, budget et porte de preuve, sans résultat préfabriqué.
 - [Workers natifs contre modèle direct](workers-natifs-modele-direct-2026-11-25.md) — 25 cas, 20 types, juge commun, labels, coûts et limites de comparabilité.
