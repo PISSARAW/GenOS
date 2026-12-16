@@ -85,13 +85,20 @@ function configuredShare(budget = {}) {
   return Number.isFinite(share) ? Math.max(0, Math.min(1, share)) : null;
 }
 
+function sharedTokens(total, share) {
+  const product = total * share;
+  const nearest = Math.round(product);
+  // Recover an integer pool serialized as pool / total without rounding fractional grants up.
+  return total && nearest / total === share ? nearest : Math.floor(product);
+}
+
 function budgetEnvelope(totalTokens, profiles, budget = {}) {
   const total = whole(totalTokens);
   const minimumReserve = minimumOrchestratorReserve(total, profiles.length);
   const share = configuredShare(budget);
   const reserve = share === null
     ? targetOrchestratorReserve(total, profiles.length)
-    : total - Math.floor(total * share);
+    : total - sharedTokens(total, share);
   const valid = reserve >= minimumReserve;
   const workerPool = valid ? total - reserve : 0;
   return { total, workerPool, workerShare: total ? workerPool / total : 0,
@@ -121,6 +128,6 @@ function minimumAcceptableTotal(profiles, budget = {}) {
 
 module.exports = {
   DEFAULT_PROFILE, PROFILES, profileWorker, profileWorkers, sumField,
-  minimumOrchestratorReserve, targetOrchestratorReserve, budgetEnvelope,
+  minimumOrchestratorReserve, targetOrchestratorReserve, budgetEnvelope, sharedTokens,
   minimumAcceptableTotal
 };

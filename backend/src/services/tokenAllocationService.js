@@ -95,14 +95,15 @@ function adaptiveAllWorldsAllocation({ workerPool, workers, minimum, mode }) {
 
 // This is intentionally deterministic.  The runtime can persist and replay the
 // allocation decision instead of asking a model to invent a budget split.
-function buildAllocation({ totalTokens, workerShare, workerCount, minimumWorkerTokens, workerBudgets, mode }) {
+function buildAllocation({ totalTokens, workerShare, workerCount, minimumWorkerTokens, workerBudgets, mode, epochPolicy }) {
   const total = whole(totalTokens);
   const workers = whole(workerCount);
   const minimum = Math.max(1, whole(minimumWorkerTokens));
   const share = Number(workerShare);
-  const workerPool = whole(total * (Number.isFinite(share) ? Math.max(0, Math.min(1, share)) : 0));
+  const workerPool = require('./workerTokenBudgetPolicy').sharedTokens(total,
+    Number.isFinite(share) ? Math.max(0, Math.min(1, share)) : 0);
   if (Array.isArray(workerBudgets) && workerBudgets.length === workers) {
-    return profiledAllocation(workerPool, workerBudgets, mode);
+    return allocateProfiles({ workerPool, profiles: workerBudgets, minimum, mode, epochPolicy });
   }
   if (!workers || workerPool < minimum * workers) {
     return { mode, workerPool, initial: { workerCount: 0, pool: 0, perWorkerTokens: 0, remainderTokens: 0 }, continuation: { survivorCount: 0, pool: workerPool, perWorkerTokens: 0, remainderTokens: workerPool } };
@@ -162,4 +163,22 @@ function selectSurvivors(candidates = [], survivorCount = 1, preferredAgentIds =
     .map(({ candidate }) => candidate);
 }
 
-module.exports = { buildAllocation, selectSurvivors };
+function allocateProfiles(input) {
+  const { workerPool, profiles, mode } = input;
+  if (!input.epochPolicy?.adaptive || mode !== 'successive_halving_with_reallocation') {
+    return profiledAllocation(workerPool, profiles, mode);
+  }
+  const initial = profiledRound(profileValues(profiles, 'minimumStartTokens'));
+  const admitted = initial.pool <= workerPool && !profiles.some(profile => profile.runtimeCeilingExceeded);
+  const start = admitted ? initial : profiledRound([]);
+  const available = workerPool - start.pool;
+  const { epochPreflight, limits } = require('./morphogenesis/epochCapacity').preview({
+    ...input, admitted, available, initial: start
+  });
+  const grants = fillToward(limits.map(() => input.minimum), limits, epochPreflight.continuationTokens);
+  const { workerCount, ...round } = profiledRound(grants.funded);
+  return { mode, workerPool, initial: start, recoveryPool: available - round.pool, epochPreflight,
+    continuation: { survivorCount: workerCount, ...round } };
+}
+
+module.exports = { buildAllocation, selectSurvivors, fillToward };

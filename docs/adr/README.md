@@ -954,6 +954,7 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [0809](0809-revue-relationnelle-attestee-et-contre-exemples.md) | Revue relationnelle attestée et contre-exemples | accepté. | 2026-12-03. | relations critiques, sources, vérification native, contrôle HTTP backend. |
 | [0810](0810-perimetre-probant-des-sous-missions-trinity.md) | Périmètre probant des sous-missions Trinity | accepté | 2026-12-06 | identité, provenance et clôture des sous-missions comparatives |
 | [0811](0811-amorcer-la-calibration-morphogenetique.md) | Amorcer la calibration morphogénétique par essais isolés | accepté | 2026-12-16 | orchestration, calibration, budget et preuves |
+| [0812](0812-financer-les-epoques-par-profil.md) | Financer les époques adaptatives par profil | accepté | 2026-12-16 | orchestration, budgets et reprise |
 | [2026a](2026-11-02-campagne-native-agow-appariee.md) | ADR — Campagne native AGOW appariée | Accepté pour une qualification locale bornée | 2026-11-02 | AGOW, protocole expérimental, état initial et couverture |
 | [2026b](2026-11-02-contrat-actions-modele-ett.md) | Contrat explicite des actions modèle ETT | Accepté | 2026-11-02 | -- |
 | [2026c](2026-11-02-gns-arbitrage-agow.md) | Raccorder GNS à l'arbitrage AGOW | Voir le fichier | -- | -- |

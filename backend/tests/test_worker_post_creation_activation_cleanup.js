@@ -55,6 +55,11 @@ const mocks = {
     return { assignments: entries, binding: null };
   } },
   '../autonomousWorkerCellBridge': cellBridge,
+  '../trinityWorkerCellBridge': { async bindWorkers(db, input) {
+    assert.equal(input.orchestratorId, 'orchestrator');
+    assert.ok(input.missionId);
+    await cellBridge.bind(db, input.workers);
+  } },
   '../missionIdentityService': { async attachAgent() {}, async create() {} },
   '../trinitySealedSnapshot': { async seal() { return { hash: 'a'.repeat(64), root: 'sealed-root' }; } },
   '../trinityDispatchPreparation': { async bindWorker() { return 'trinity-workspace'; }, restrictLease(_scope, lease) { return lease; } },
@@ -116,6 +121,7 @@ try {
     (error) => {
       assert.equal(error.code, failure.code, error.stack);
       assert.equal(error.message, failure.message);
+      assert.ok(workers.every(worker => worker.cellThreadRuntime?.available));
       assert.deepEqual(state.failedCells.sort(), workers.map((worker) => worker.agentId).sort());
       assert.deepEqual(state.cleanedWorkspaces.sort(), workers.map((worker) => worker.agentId).sort());
       assert.deepEqual(state.failedAgents.sort(), workers.map((worker) => worker.agentId).sort());

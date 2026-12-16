@@ -16,6 +16,7 @@ function buildTokenPolicyView(contract, plan) {
     minimumWorkerTokens: plan.minimumWorkerTokens,
     minimumWorkerTokensExplicit: plan.minimumWorkerTokensExplicit,
     workerBudgets: plan.workerBudgets,
+    ...(plan.epochPolicy ? { epochPolicy: plan.epochPolicy } : {}),
     admission: plan.admission,
     stopConditions: contract.stop_conditions || [],
     rounds: plan.rounds

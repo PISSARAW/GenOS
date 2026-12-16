@@ -8,12 +8,14 @@ async function registerAutonomousRound(ctx, workers) {
   if (ctx.autonomyPlan.trinity?.activated || !hasContinuation(ctx, workers)) return;
   const { agentId, autonomyPlan } = ctx;
   const normalized = await require('../morphogenesis/shadowTrialHost').bindRound(ctx);
+  const budget = epochBudget.createEpochBudget(continuationPool(autonomyPlan),
+    normalized.morphogenesisPolicy || autonomyPlan.tokenPolicy.epochPolicy || {},
+    autonomyPlan.tokenPolicy.minimumWorkerTokens || 1);
   const state = { orchestratorId: agentId, plan: autonomyPlan, db: ctx.db, checkpointScope: scopeOf(normalized, agentId),
     organizationId: normalized.organizationId || null, projectId: normalized.projectId || null,
     normalizedMission: normalized, workerIds: new Set(workers.map(worker => worker.agentId)),
     workers: new Map(workers.map(worker => [worker.agentId, worker])), results: new Map(), epoch: 0,
-    epochBudget: epochBudget.createEpochBudget(continuationPool(autonomyPlan),
-      normalized.morphogenesisPolicy || {}, autonomyPlan.tokenPolicy.minimumWorkerTokens || 1), advanced: false };
+    epochBudget: require('../morphogenesis/epochCapacity').bindCapacity(budget, autonomyPlan, workers), advanced: false };
   autonomousRounds.set(agentId, state);
   await recovery.registerInitialRound(state);
 }
@@ -32,4 +34,18 @@ function scopeOf(mission, fallback) {
     organizationId: mission.organizationId || null, projectId: mission.projectId || null };
 }
 
-module.exports = { registerAutonomousRound };
+function emitEpochPreflight(ctx, bound) {
+  const { tokenPolicy, trinity } = ctx.autonomyPlan;
+  const preview = tokenPolicy?.rounds?.epochPreflight;
+  if (!preview || trinity?.activated) return;
+  const report = bound.admissionBlocked ? { ...preview, canFundEpoch: false,
+    reason: bound.binding.reason, firstEpochWorkers: 0, continuationTokens: 0 } : preview;
+  const detail = report.canFundEpoch
+    ? 'An adaptive epoch is fundable, subject to completed evidence and admission.'
+    : 'Adaptive epoch unavailable: ' + report.reason + '.';
+  require('../agentOrchestrationState').emit(ctx.agentId, 'MORPHOGENESIS_EPOCH_PREFLIGHT',
+    'BUDGET_GUARD', detail, { ...report, orchestratorReserveTokens: tokenPolicy.orchestratorReserveTokens },
+    report.canFundEpoch ? 'info' : 'warning');
+}
+
+module.exports = { registerAutonomousRound, emitEpochPreflight };

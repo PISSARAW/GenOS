@@ -31,8 +31,14 @@ function bindGraphMission(graph, input) {
 function bindDispatchAssignments(autonomyPlan, assignments) {
   const originalCount = autonomyPlan.dispatchWorkers?.length || 0;
   const failures = runtimeCeilingFailures(autonomyPlan, assignments);
-  if (failures.length) return blockRuntimeCeilingAssignments(autonomyPlan, assignments, failures);
-  reconcileDispatchBudget(autonomyPlan, originalCount, assignments.length);
+  if (failures.length) return blockAssignments(autonomyPlan, assignments, {
+    reason: 'worker_minimum_exceeds_runtime_ceiling', runtimeCeilingFailures: failures
+  });
+  reconcileDispatchBudget(autonomyPlan, originalCount, assignments);
+  const policy = autonomyPlan.tokenPolicy;
+  if (policy?.rounds?.epochPreflight && assignments.length && policy.rounds.initial.workerCount !== assignments.length) {
+    return blockAssignments(autonomyPlan, assignments, policy.admission);
+  }
   const graph = autonomyPlan.morphogenesisPlan?.morphologyPatch?.graph;
   if (!graph) return fallbackAssignments(autonomyPlan, assignments);
   const root = graph.nodes?.find((node) => node.nodeId === graph.rootNodeId);
@@ -50,11 +56,12 @@ function runtimeCeilingFailures(plan, assignments) {
       runtimeMaximumTokens: profile.runtimeMaximumTokens }));
 }
 
-function blockRuntimeCeilingAssignments(plan, assignments, failures) {
+function blockAssignments(plan, assignments, rejection) {
   plan.tokenPolicy = plan.tokenPolicy || {};
+  if (plan.tokenPolicy.rounds?.epochPreflight) reconcileCount(plan.tokenPolicy, assignments.length, 0);
   const admission = { ...(plan.tokenPolicy.admission || {}), atomic: true, valid: false,
     requestedWorkers: assignments.length, fundedWorkers: 0,
-    reason: 'worker_minimum_exceeds_runtime_ceiling', runtimeCeilingFailures: failures };
+    reason: rejection.reason, runtimeCeilingFailures: rejection.runtimeCeilingFailures };
   plan.tokenPolicy.admission = admission;
   plan.dispatchWorkers = [];
   plan.morphogenesisDispatchAssignments = [];
@@ -63,7 +70,7 @@ function blockRuntimeCeilingAssignments(plan, assignments, failures) {
   plan.exploration = require('../autonomousOrchestrationService/dispatchDecision')
     .buildExploration(plan.workers || assignments, []);
   return { assignments: [], binding: { blocked: true, reason: admission.reason,
-    runtimeCeilingFailures: failures }, admissionBlocked: true };
+    runtimeCeilingFailures: admission.runtimeCeilingFailures }, admissionBlocked: true };
 }
 
 function bindDispatchResults(autonomyPlan, workers, results) {
@@ -131,20 +138,31 @@ function bindToRoot(input) {
   return { assignments: plan.dispatchWorkers, binding };
 }
 
-function reconcileDispatchBudget(plan, originalCount, selectedCount) {
+function reconcileDispatchBudget(plan, originalCount, assignments) {
   const policy = plan.tokenPolicy;
   if (!policy) return;
+  if (policy.rounds?.epochPreflight && !plan.trinity?.activated && assignments.length) {
+    require('../aTeamDispatchBudgetService').applyWorkerBudget(policy, assignments);
+    return;
+  }
+  reconcileCount(policy, originalCount, assignments.length);
+}
+
+function reconcileCount(policy, originalCount, selectedCount) {
   const allocatedCount = policy.rounds?.initial?.workerCount
     ?? policy.rounds?.initial?.workerTokens?.length;
   if (selectedCount >= originalCount
       && (allocatedCount == null || allocatedCount === selectedCount)) return;
   policy.workerShare = selectedCount ? policy.workerShare : 0;
   policy.orchestratorReserve = selectedCount ? policy.orchestratorReserve : 1;
+  if (!selectedCount) policy.orchestratorReserveTokens = policy.total;
   policy.rounds = require('../tokenAllocationService').buildAllocation({
     totalTokens: policy.total,
     workerShare: policy.workerShare,
     workerCount: selectedCount,
     minimumWorkerTokens: policy.minimumWorkerTokens,
+    workerBudgets: selectedCount ? undefined : [],
+    epochPolicy: policy.epochPolicy,
     mode: policy.allocation
   });
 }

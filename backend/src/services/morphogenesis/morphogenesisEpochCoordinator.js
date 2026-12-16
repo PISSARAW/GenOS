@@ -3,6 +3,7 @@
 const budgetController = require('./morphogenesisEpochBudget');
 const cohortComposer = require('./replacementCohortComposer');
 const recruitment = require('./morphogenesisEpochRecruitment');
+const capacity = require('./epochCapacity');
 const { inspectEpochEvidence } = require('./morphogenesisEpochEvidence');
 const RUNNING_STATUSES = new Set(['running', 'queued', 'claimed', 'freezing', 'thawing', 'cancelling']);
 const QUIESCENT_STATUSES = new Set(['idle', 'blocked', 'completed', 'failed', 'unverified', 'error', 'terminated', 'apoptosis', 'quarantined']);
@@ -22,9 +23,9 @@ function createMorphogenesisEpochCoordinator(dependencies) {
 }
 
 function selectAndReserveEpoch(input) {
-  const { state, orchestratorId, completed, selectRoundSurvivors, emitRoundEvaluated } = input;
+  const { state, orchestratorId, emitRoundEvaluated } = input;
   const continuation = state.plan.tokenPolicy.rounds?.continuation || {};
-  const { survivors, paretoResult } = selectRoundSurvivors(completed, continuation, orchestratorId);
+  const { survivors, paretoResult } = capacity.selectFundable(input, continuation);
   const settled = state.epoch ? budgetController.settleEpoch(state.epochBudget, state.epoch, 'evaluated') : state.epochBudget;
   if (settled.status === 'stopped') return { reason: settled.reason };
   const preferredSize = recruitment.preferredCohortSize(state, survivors.length);
@@ -32,6 +33,10 @@ function selectAndReserveEpoch(input) {
   if (reservation.status !== 'reserved') {
     state.epochBudget = settled;
     return { reason: reservation.reason };
+  }
+  if (settled.remainingByWorker && !survivors.length) {
+    state.epochBudget = settled;
+    return { reason: 'no_fundable_survivors' };
   }
   const epochPlan = { ...continuation, pool: reservation.reservedTokens,
     targetWorkerCount: reservation.targetWorkerCount };
@@ -104,13 +109,11 @@ async function prepareFundedEpochContinuation(input, adaptation) {
   const { state, survivors, continuation, reservation } = input;
   const candidates = recruitment.candidateWorkers(adaptation, survivors, reservation.targetWorkerCount);
   const funded = allocateNegotiatedWorkers({ state, survivors: candidates, adaptation, reservation });
-  if (!funded.survivors.length) {
-    state.epochBudget = budgetController.cancelEpochReservation(reservation.budget, reservation);
-    stopMorphogenesisEpochs({ ...input, reason: 'no_fundable_groups',
-      payload: { resourceNegotiation: adaptation.decision?.resources || null } });
-    return [];
-  }
+  if (!funded.survivors.length) return stopFunding(input, adaptation, 'no_fundable_groups');
   disableUnfundedChallenge(adaptation, funded);
+  if (!capacity.enforceLimits(input, adaptation, funded)) {
+    return stopFunding(input, adaptation, 'worker_capacity_exceeded');
+  }
   const admission = await require('./morphogenesisEpochAdmissionCoordinator').validateFundedStrategy({
     input, adaptation, funded, reservation, assertQuiescence: assertDatabaseQuiescence
   });
@@ -129,6 +132,14 @@ async function prepareFundedEpochContinuation(input, adaptation) {
   return prepareEpochContinuation({ ...input, state, survivors: nextSurvivors,
     continuation: { ...continuation, workerTokens: cohort ? cohort.workers.map((worker) => worker.tokenBudget) : funded.workerTokens },
     adaptation, reservation, cohort });
+}
+
+function stopFunding(input, adaptation, reason) {
+  const { state, reservation } = input;
+  state.epochBudget = budgetController.cancelEpochReservation(reservation.budget, reservation);
+  stopMorphogenesisEpochs({ ...input, reason,
+    payload: { resourceNegotiation: adaptation.decision?.resources || null } });
+  return [];
 }
 
 function disableUnfundedChallenge(adaptation, funded) {
@@ -304,8 +315,9 @@ async function prepareEpochContinuation(input) {
   const transition = adaptation.receipt
     ? require('./morphogenesisTransitionReceipt').sealTransitionReceipt({ state, survivors,
       continuation, adaptation }) : null;
-  const epochBudget = refundUnspentEpochBudget(reservation.budget, reservation,
-    continuation.workerTokens || reservation.workerTokens);
+  const tokens = continuation.workerTokens || reservation.workerTokens;
+  const epochBudget = capacity.debitWorkers(refundUnspentEpochBudget(reservation.budget, reservation, tokens),
+    input, tokens);
   const nextContinuation = { ...continuation, pool: reservation.reservedTokens,
     survivorCount: survivors.length, perWorkerTokens: reservation.perWorkerTokens,
     workerTokens: continuation.workerTokens || reservation.workerTokens, epochBudgetSnapshot: epochBudget };

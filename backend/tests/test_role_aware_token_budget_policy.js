@@ -67,10 +67,10 @@ assert.deepEqual(morphogenesisProfiles.map(profile => profile.minimumStartTokens
 const overContract = policy.profileWorkers([
   { workerKind: 'scout_cell', role: 'environment_mapper', methodContract: { methodId: 'prompt_defined' } },
   { workerKind: 'specialist', role: 'resource_steward', methodContract: { methodId: 'prompt_defined' } }
-], 30000);
-assert.deepEqual(overContract.map(profile => profile.runtimeMaximumTokens), [8000, 20000]);
+], 33000);
+assert.deepEqual(overContract.map(profile => profile.runtimeMaximumTokens), [8000, 32768]);
 assert.deepEqual(overContract.map(profile => profile.runtimeCeilingExceeded), [true, true]);
-const rejectedPlan = buildTokenPlan({ tokens: 200000, workerShare: 0.8, minimumWorkerTokens: 30000 },
+const rejectedPlan = buildTokenPlan({ tokens: 200000, workerShare: 0.8, minimumWorkerTokens: 33000 },
   { security: true }, [
     { workerKind: 'scout_cell', role: 'environment_mapper', methodContract: { methodId: 'prompt_defined' } },
     { workerKind: 'specialist', role: 'resource_steward', methodContract: { methodId: 'prompt_defined' } }
@@ -79,7 +79,7 @@ assert.equal(rejectedPlan.dispatchWorkers.length, 0,
   'workers must not be dispatched when their requested floor exceeds the canonical runtime contract');
 assert.equal(rejectedPlan.admission.valid, false);
 assert.equal(rejectedPlan.admission.reason, 'worker_minimum_exceeds_runtime_ceiling');
-assert.deepEqual(rejectedPlan.admission.runtimeCeilingFailures.map(failure => failure.runtimeMaximumTokens), [8000, 20000]);
+assert.deepEqual(rejectedPlan.admission.runtimeCeilingFailures.map(failure => failure.runtimeMaximumTokens), [8000, 32768]);
 const rejectedTeamPolicy = { total: 200000, workerShare: 0.8, minimumWorkerTokens: 30000,
   minimumWorkerTokensExplicit: true, explicitWorkerShare: true };
 assert.equal(teamBudget.affordableWorkerCount(rejectedTeamPolicy, 0.8, [

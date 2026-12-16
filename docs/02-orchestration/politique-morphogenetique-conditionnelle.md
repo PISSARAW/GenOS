@@ -25,6 +25,34 @@ doit faire respecter l'autorité, les leases, la disponibilité, la persistance 
 époques et l'exécution des preuves. Voir [ADR 0544](../adr/0544-politique-morphogenetique-conditionnelle.md)
 et [la stratégie adaptative](morphogenese-strategie-adaptative.md).
 
+## Financement avant lancement
+
+Avec `morphogenesisPolicy.adaptive: true` et la réduction successive par profils,
+consulter `tokenPolicy.rounds.epochPreflight`. L'événement
+`MORPHOGENESIS_EPOCH_PREFLIGHT` reprend ce bilan avant la création des workers,
+après ajustement de l'effectif. L'admission du premier tour reste dans
+`tokenPolicy.admission`. Voir [ADR 0812](../adr/0812-financer-les-epoques-par-profil.md).
+
+| Champ | Lecture |
+|---|---|
+| `initialTokens`, `continuationTokens`, `recoveryTokens` | Les trois enveloppes se partagent les jetons des workers. La réserve de l'orchestrateur reste séparée dans `tokenPolicy.orchestratorReserveTokens`. |
+| `canFundEpoch`, `reason` | Possibilité budgétaire de financer au moins une époque ou motif de refus. |
+| `minimumTokens`, `eligibleWorkers`, `firstEpochWorkers` | Minimum par membre, profils admissibles et nombre de survivants finançables au premier passage. |
+| `profiles` | Pour chaque position initiale, marge cumulée `capacity`, plafond estimé de première tranche `firstTrancheLimit` et éligibilité. |
+
+Avec 500 000 jetons, un `bounded_worker` et un `formal_worker`, le plan réserve
+31 000 jetons à l'orchestrateur, 8 000 au départ, 12 000 à la continuation et
+449 000 à la récupération. Si le premier agent survit et que son contrat limite
+chaque appel à 8 000, une continuation ordinaire lui accorde 8 000 jetons. Les
+4 000 restants ne suffisent plus pour une nouvelle tranche de 8 000.
+
+Les motifs possibles incluent `no_dispatched_workers`, `initial_budget_not_admitted`,
+`epoch_limit_reached`, `no_profile_meets_minimum_tranche` et
+`budget_below_minimum_tranche`. À la barrière, `no_fundable_survivors` indique
+qu'aucun résultat terminé ne permet de financer une continuation.
+`worker_capacity_exceeded` signale une affectation incompatible avec les plafonds.
+Le classement et les contrôles d'admission peuvent encore refuser le changement.
+
 ## Essai isolé à corpus insuffisant
 
 L'[ADR 0811](../adr/0811-amorcer-la-calibration-morphogenetique.md) introduit

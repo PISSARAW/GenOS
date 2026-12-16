@@ -12,7 +12,7 @@ function resolveTotalTokens(budget, workerCount) {
 
 function resolveMinimumWorkerTokens(budget, workerCount) {
   const fallback = workerCount > 10 ? 1000 : 8000;
-  return Number(budget.minimumWorkerTokens ?? fallback);
+  return Number(budget.minimumWorkerTokens ?? tokenPolicyValue(budget, 'minimumWorkerTokens') ?? fallback);
 }
 
 function inheritCommunicationPolicy(workers, budget) {
@@ -69,9 +69,10 @@ function buildTokenPlan(budget, flags, workers) {
   const selectedBudgets = workerBudgets.slice(0, fundedCount);
   const allocation = budget.morphogenesisPolicy?.adaptive === true || flags.complex || flags.uncertain
     ? 'successive_halving_with_reallocation' : 'equal_minimum_then_score_weighted';
+  const epochPolicy = adaptiveLimits(budget.morphogenesisPolicy);
   const rounds = buildAllocation({
     totalTokens, workerShare: envelope.workerShare, workerCount: dispatchWorkers.length,
-    minimumWorkerTokens, workerBudgets: selectedBudgets, mode: allocation
+    minimumWorkerTokens, workerBudgets: selectedBudgets, mode: allocation, epochPolicy
   });
   const admission = admissionFor({ atomic, fundedCount, workers, envelope, workerBudgets, budget });
   return { totalTokens, minimumWorkerTokens, minimumWorkerTokensExplicit: override != null,
@@ -80,7 +81,12 @@ function buildTokenPlan(budget, flags, workers) {
     orchestratorReserveTokens: envelope.orchestratorReserveTokens,
     minimumOrchestratorReserveTokens: envelope.minimumOrchestratorReserveTokens,
     explicitWorkerShare: envelope.explicitWorkerShare,
-    dispatchWorkers, allocation, rounds, admission };
+    dispatchWorkers, allocation, rounds, admission, epochPolicy };
+}
+
+function adaptiveLimits(policy) {
+  if (policy?.adaptive !== true) return undefined;
+  return { adaptive: true, maxEpochs: policy.maxEpochs, targetWorkers: policy.targetWorkers };
 }
 
 module.exports = { buildTokenPlan, resolveTotalTokens, resolveMinimumWorkerTokens };

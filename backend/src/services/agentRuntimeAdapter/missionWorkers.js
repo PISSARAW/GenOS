@@ -162,9 +162,12 @@ async function orchestrateAutonomousWorkers(ctx) {
   }
   const bound = bindDispatchAssignments(ctx.autonomyPlan, assignments);
   assignments = bound.assignments;
+  if (ctx.autonomyPlan.tokenPolicy?.rounds?.epochPreflight) {
+    require('./missionWorkersEpochRegistration').emitEpochPreflight(ctx, bound);
+  }
   if (bound.admissionBlocked) {
     emit(ctx.agentId, 'WORKER_RUNTIME_BUDGET_BLOCKED', 'BUDGET_GUARD',
-      'Worker assignments exceed their canonical runtime token ceilings; no worker was dispatched.',
+      'Worker assignments exceed the available budget or runtime ceilings. No worker was dispatched.',
       bound.binding, 'warning');
     return [];
   } else if (bound.binding) {

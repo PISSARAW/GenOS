@@ -42,6 +42,7 @@ function buildRoundAllocation(tokenPolicy, workerShare, workers) {
     workerShare: envelope?.workerShare ?? workerShare,
     workerCount,
     minimumWorkerTokens: tokenPolicy.minimumWorkerTokens,
+    epochPolicy: tokenPolicy.epochPolicy,
     workerBudgets: profiles,
     mode: tokenPolicy.allocation
   });

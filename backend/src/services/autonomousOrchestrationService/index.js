@@ -35,11 +35,12 @@ function applySurvivalConstraints(plan) {
   } else {
     plan.tokenPolicy.workerShare = 0;
     plan.tokenPolicy.orchestratorReserve = 1;
+    if (limit === 0) plan.tokenPolicy.orchestratorReserveTokens = plan.tokenPolicy.total;
     plan.tokenPolicy.workerBudgets = [];
     plan.tokenPolicy.rounds = require('../tokenAllocationService').buildAllocation({
       totalTokens: plan.tokenPolicy.total, workerShare: 0, workerCount: 0,
       minimumWorkerTokens: plan.tokenPolicy.minimumWorkerTokens,
-      workerBudgets: [], mode: plan.tokenPolicy.allocation
+      workerBudgets: [], mode: plan.tokenPolicy.allocation, epochPolicy: plan.tokenPolicy.epochPolicy
     });
   }
   plan.exploration = buildExploration(plan.workers, plan.dispatchWorkers);
