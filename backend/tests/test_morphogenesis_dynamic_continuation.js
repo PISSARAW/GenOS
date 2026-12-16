@@ -159,9 +159,11 @@ function verifyPublicMissionOptions() {
   const successCriteria = ['Return a complete verified artifact.'];
   assert.deepEqual(missionHelpers.missionRuntimeContext({
     morphology_expression: expression, morphogenesis_policy: policy,
+    shadowTrial: { runtime: 'untrusted' }, shadowManifest: 'untrusted',
     success_criteria: successCriteria, worker_barrier_timeout_ms: 540000
   }), { morphologyExpression: expression, morphogenesisPolicy: policy,
-    successCriteria, workerBarrierTimeoutMs: 540000 });
+    userTopologyRequested: false, successCriteria, workerBarrierTimeoutMs: 540000 });
+  assert.equal(missionHelpers.missionRuntimeContext({ topologyId: 'trinity' }).userTopologyRequested, true);
 }
 
 async function verifyCompositeRuntimeReceivesEvidence() {

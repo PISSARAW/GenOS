@@ -76,6 +76,10 @@ function compileOrganizationHypothesisExperiment(input = {}) {
     return noChange(input, 'no_ranked_candidate_authorizes_an_experiment', budget);
   }
   if (!budget.valid) return noChange(input, 'insufficient_budget_for_paired_independent_trial', budget);
+  return measurement(input, candidate, budget);
+}
+
+function measurement(input, candidate, budget) {
   const baseline = baselineIdentity(input);
   const metric = typeof input.primaryMetric === 'string' && input.primaryMetric.trim()
     ? input.primaryMetric.trim() : DEFAULT_METRIC;
@@ -89,4 +93,39 @@ function compileOrganizationHypothesisExperiment(input = {}) {
     promotionAuthority: 'separate_admission_gate', executionAuthorized: false };
 }
 
-module.exports = { compileOrganizationHypothesisExperiment, experimentBudget };
+function admissibleAlternative(item, { pin, baseline }) {
+  if (!item.eligible || !item.proposalEligible || item.isNoChange) return false;
+  if (!['VARIANT', 'TOPOLOGY'].includes(item.kind) || (pin && pin !== item.id)) return false;
+  return item.topology !== baseline.topology || (item.variant || 'default') !== (baseline.variant || 'default');
+}
+
+function coldCandidate(item, context) {
+  const { policy } = context;
+  if (!admissibleAlternative(item, context)) return false;
+  const estimate = policy.portfolio.calibration.scales.COHORT_REPLACEMENT.candidates[item.id];
+  if (estimate && estimate.reason !== 'insufficient_independent_holdout') return false;
+  return validSource(policy.portfolio.candidates.find(source => source.id === item.id));
+}
+
+function validSource(source) {
+  return source?.executionEligible === true && source.validation?.valid === true
+    && source.interventionScale === 'COHORT_REPLACEMENT' && !source.missingCapabilities?.length;
+}
+
+function proposeShadowTrial(policy, limits) {
+  const original = policy.decision.organizationExperiment;
+  const baseline = original.baseline;
+  if (policy.status !== 'proposed' || policy.decision.interventionScale !== 'NO_CHANGE'
+    || !baseline.topology || original.decision !== 'NO_CHANGE') return null;
+  const selected = policy.portfolio.ranking.candidates.find(item =>
+    coldCandidate(item, { policy, pin: limits.candidateId, baseline }));
+  if (!selected) return null;
+  const budget = experimentBudget({ totalTokens: Math.min(limits.maxTokens, original.budget.totalTokens),
+    verifierTokens: limits.verifierTokens, minimumArmTokens: limits.minimumArmTokens });
+  if (!budget.valid) return null;
+  const input = { missionId: original.missionId, currentTopology: baseline.topology, currentVariant: baseline.variant };
+  return { ...measurement(input, candidateIdentity(selected), budget),
+    mode: 'shadow', reason: 'insufficient_independent_holdout' };
+}
+
+module.exports = { compileOrganizationHypothesisExperiment, experimentBudget, proposeShadowTrial };

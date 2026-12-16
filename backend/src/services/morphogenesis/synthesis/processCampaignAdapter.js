@@ -90,6 +90,10 @@ function executeProcess(input) {
     child.stdout.on('data', chunk => collectOutput(state, 'stdout', chunk));
     child.stderr.on('data', chunk => collectOutput(state, 'stderr', chunk));
     child.once('error', reject);
+    child.stdin.once('error', error => {
+      child.kill();
+      reject(error);
+    });
     const timer = setTimeout(() => child.kill(), input.timeoutMs);
     child.once('close', code => {
       clearTimeout(timer);

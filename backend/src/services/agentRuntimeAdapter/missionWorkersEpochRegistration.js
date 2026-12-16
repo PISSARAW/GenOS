@@ -7,7 +7,7 @@ const recovery = require('../morphogenesis/morphogenesisEpochRecovery');
 async function registerAutonomousRound(ctx, workers) {
   if (ctx.autonomyPlan.trinity?.activated || !hasContinuation(ctx, workers)) return;
   const { agentId, autonomyPlan } = ctx;
-  const normalized = ctx.normalizedMission;
+  const normalized = await require('../morphogenesis/shadowTrialHost').bindRound(ctx);
   const state = { orchestratorId: agentId, plan: autonomyPlan, db: ctx.db, checkpointScope: scopeOf(normalized, agentId),
     organizationId: normalized.organizationId || null, projectId: normalized.projectId || null,
     normalizedMission: normalized, workerIds: new Set(workers.map(worker => worker.agentId)),

@@ -47,8 +47,7 @@ async function reconfigureAndDispatchEpoch(input) {
   try {
     adaptation = await adaptEpochContinuation(input);
     if (!adaptation.adapted && !mayContinueWithoutTransition(adaptation)) {
-      state.epochBudget = budgetController.cancelEpochReservation(reservation.budget, reservation);
-      return stopMorphogenesisEpochs({ ...input, reason: adaptation.reason || 'no_admissible_reconfiguration' });
+      return finishAbstention(input, adaptation);
     }
     stage = 'continuation_persistence_failed';
     queued = await prepareFundedEpochContinuation(input, adaptation);
@@ -69,6 +68,17 @@ async function reconfigureAndDispatchEpoch(input) {
       payload: { error: error.message } });
   }
   await releaseEpochReservation(input, adaptation);
+}
+
+async function finishAbstention(input, adaptation) {
+  const { state, reservation } = input;
+  const shadowTrial = await require('./morphogenesisShadowTrial').runShadowTrial(input, adaptation)
+    .catch(() => ({ status: 'unverified', reason: 'shadow_preflight_failed', promoted: false }));
+  if (!shadowTrial?.chargedTokens) {
+    state.epochBudget = budgetController.cancelEpochReservation(reservation.budget, reservation);
+  }
+  return stopMorphogenesisEpochs({ ...input, reason: adaptation.reason || 'no_admissible_reconfiguration',
+    payload: shadowTrial ? { shadowTrial } : {} });
 }
 
 async function releaseEpochReservation(input, adaptation) {
@@ -340,8 +350,7 @@ function refundUnspentEpochBudget(budget, reservation, workerTokens) {
 function stopMorphogenesisEpochs(input) {
   const { state, orchestratorId, reason, payload = {}, emit, autonomousRounds } = input;
   const resolutionProof = terminalResolutionProof(state, reason, payload);
-  const finalReason = reason === 'verified_resolution' && !resolutionProof
-    ? 'resolution_proof_invalid' : reason;
+  const finalReason = checkedStopReason(reason, resolutionProof);
   const eventPayload = { ...payload };
   if (!resolutionProof) delete eventPayload.verifiedResolutionProof;
   emit(orchestratorId, 'MORPHOGENESIS_EPOCHS_STOPPED', 'MORPHOGENESIS_EPOCH',
@@ -352,8 +361,13 @@ function stopMorphogenesisEpochs(input) {
     resolutionProof ? 'info' : 'warning');
   state.plan.morphogenesisEpochStatus = { status: resolutionProof ? 'resolved' : 'stopped',
     reason: finalReason, completedEpochs: state.epoch, budget: state.epochBudget,
+    ...(payload.shadowTrial ? { shadowTrial: payload.shadowTrial } : {}),
     ...(resolutionProof ? { verifiedResolutionProof: resolutionProof } : {}) };
   autonomousRounds.delete(orchestratorId);
+}
+
+function checkedStopReason(reason, proof) {
+  return reason === 'verified_resolution' && !proof ? 'resolution_proof_invalid' : reason;
 }
 
 module.exports = { createMorphogenesisEpochCoordinator, stopMorphogenesisEpochs };
