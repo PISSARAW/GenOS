@@ -5,6 +5,7 @@ const { digest } = require('../../evidenceProtocol/canonical');
 const KINDS = new Set(['creative_worker', 'bounded_worker', 'specialist', 'synthesis_worker']);
 const schema = { type: 'object', additionalProperties: false, required: ['version', 'mode'], properties: {
   version: { const: 2 }, mode: { const: 'automatic' }, requireTransition: { type: 'boolean' },
+  barrierMs: { type: 'integer', minimum: 0, maximum: 30000 },
   budgetPressureRatio: { type: 'number', minimum: 0.1, maximum: 0.95 },
   defectCodes: { type: 'array', minItems: 1, uniqueItems: true,
     items: { type: 'string', pattern: '^[A-Za-z0-9_]+$' } }

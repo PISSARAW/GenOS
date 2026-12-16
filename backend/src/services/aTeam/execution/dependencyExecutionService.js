@@ -32,6 +32,7 @@ async function processMember(member, context) {
   const state = dependencyState(member, context);
   if (!state.ready && !state.blocked && !context.expired) return false;
   if (!state.ready) return blockMember(member, context, state);
+  if (context.deferred?.workerId === member.workerId && !context.expired) return false;
   try {
     if (await context.launch(member) === false) return blockMember(member, context, { ...state, reason: 'dependency_evidence_unavailable' });
     context.results.push({ stage: member.pipelineStage, launched: member.workerId, subSystem: member.subSystem });
@@ -66,7 +67,8 @@ async function runDependencyGraph(input) {
   };
   while (pending.size) {
     context.expired = now() - startedAt >= timeoutMs;
-    const observed = options.onTick ? await options.onTick() : null;
+    const observed = options.onTick ? await options.onTick(new Set(pending.keys())) : null;
+    context.deferred = observed?.deferred;
     reconcilePending(input.plan, pending, context);
     context.statuses = observed?.statuses || await workerStatuses(input.db, input.plan.members);
     let progressed = false;
@@ -76,9 +78,14 @@ async function runDependencyGraph(input) {
       context.launched.add(member.workerId);
       progressed = true;
     }
-    if (pending.size && !progressed) await sleep(options.pollMs ?? 500);
+    if (pending.size && !progressed) await sleep(pollDelay(context));
   }
   return context.results;
+}
+
+function pollDelay({ options, deferred }) {
+  const poll = options.pollMs ?? 500;
+  return deferred ? Math.min(poll, Math.max(0, deferred.deadline - options.now())) : poll;
 }
 
 function reconcilePending(plan, pending, context) {

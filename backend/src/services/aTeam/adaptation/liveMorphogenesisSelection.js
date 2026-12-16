@@ -4,19 +4,27 @@ const automatic = require('./liveMorphogenesisAutomaticPolicy');
 const evidence = require('./liveMorphogenesisEvidence');
 const store = require('../teamRunStore');
 const preparation = require('./liveMorphogenesisPreparation');
+const barrier = require('./liveMorphogenesisBarrier');
 
 async function select(input) {
   if (input.run.execution.liveMorphogenesis.status === 'SELECTED') return reserve(input.db, input.run);
-  if ([...input.observed.statuses.values()].some(status => status === 'running')) return null;
+  const candidate = await barrier.decide(input, findEligible);
+  if (!candidate) return null;
+  const { pair, quality } = candidate;
+  const run = await store.update({ db: input.db, teamRunId: input.run.teamRunId, revision: input.run.revision,
+    patch: { execution: { ...input.run.execution, ...barrier.selected(input), liveMorphogenesis: {
+      status: 'SELECTED', selection: automatic.selection(pair), triggerReceiptId: quality.receiptId
+    } } } });
+  return reserve(input.db, run);
+}
+
+async function findEligible(input, matches) {
   for (const pair of automatic.pairs(input.run.members)) {
+    if (!matches(pair)) continue;
     if (!input.observed.verdicts.get(pair.source.workerId)?.promoted) continue;
     const quality = await evidence.sourceQuality(input.db, input.run, pair.source);
     if (!evidence.triggered(quality) || !await pending(input, pair.target)) continue;
-    const run = await store.update({ db: input.db, teamRunId: input.run.teamRunId, revision: input.run.revision,
-      patch: { execution: { ...input.run.execution, liveMorphogenesis: {
-        status: 'SELECTED', selection: automatic.selection(pair), triggerReceiptId: quality.receiptId
-      } } } });
-    return reserve(input.db, run);
+    return { pair, quality };
   }
   return null;
 }

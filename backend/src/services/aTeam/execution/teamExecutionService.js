@@ -21,7 +21,7 @@ async function executeTeamRun(input) {
   const plan = { ...input.plan, members: input.plan.members };
   const { now, sleep, deadline } = await timingFor(input, run);
   const state = { plan, now, deadline };
-  const refresh = () => observeAdaptive(input, state);
+  const refresh = pending => observeAdaptive(input, state, pending);
   const launch = async (member) => {
     const snapshot = await observeWithLease(input, state);
     const ownedNodes = snapshot.graph.nodes.filter((node) => node.memberId === member.memberId);
@@ -41,13 +41,14 @@ async function executeTeamRun(input) {
   return finalizeExecution({ ...input, run: await requireLease(input), plan, observed, results });
 }
 
-async function observeAdaptive(input, state) {
+async function observeAdaptive(input, state, pending) {
   const observed = await observeWithLease(input, state);
   const current = await requireLease(input);
   if (!current.adaptiveMorphogenesis) return observed;
+  const scheduling = { pending, now: state.now, deadline: state.deadline };
   const changed = await require('../adaptation/liveMorphogenesisService').maybeReplace({
-    ...input, run: current, observed });
-  if (!changed) return observed;
+    ...input, run: current, observed, scheduling });
+  if (!changed) return { ...observed, deferred: scheduling.deferred };
   state.plan.members = changed.members.map((member, index) => ({ ...member, index }));
   return observeWithLease(input, state);
 }

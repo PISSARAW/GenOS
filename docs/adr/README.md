@@ -955,6 +955,10 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [0810](0810-perimetre-probant-des-sous-missions-trinity.md) | Périmètre probant des sous-missions Trinity | accepté | 2026-12-06 | identité, provenance et clôture des sous-missions comparatives |
 | [0811](0811-amorcer-la-calibration-morphogenetique.md) | Amorcer la calibration morphogénétique par essais isolés | accepté | 2026-12-16 | orchestration, calibration, budget et preuves |
 | [0812](0812-financer-les-epoques-par-profil.md) | Financer les époques adaptatives par profil | accepté | 2026-12-16 | orchestration, budgets et reprise |
+| [0813](0813-lier-agentdna-aux-roles-composes.md) | Lier AgentDNA aux rôles composés | accepté | 2026-12-16 | génomes et composition |
+| [0814](0814-preserver-la-topologie-demandee.md) | Préserver la topologie demandée entre les deux planifications | accepté | 2026-12-16 | orchestration de mission, morphogenèse et plans dédiés |
+| [0815](0815-conserver-le-profil-de-variante.md) | Conserver le profil de variante au fil de la mission | accepté | 2026-12-16 | topologies et variantes |
+| [0816](0816-borner-attente-morphogenetique-a-team.md) | Borner l’attente morphogénétique dans une A-Team parallèle | accepté | 2026-12-16 | A-Team, ordonnancement et morphogenèse automatique |
 | [2026a](2026-11-02-campagne-native-agow-appariee.md) | ADR — Campagne native AGOW appariée | Accepté pour une qualification locale bornée | 2026-11-02 | AGOW, protocole expérimental, état initial et couverture |
 | [2026b](2026-11-02-contrat-actions-modele-ett.md) | Contrat explicite des actions modèle ETT | Accepté | 2026-11-02 | -- |
 | [2026c](2026-11-02-gns-arbitrage-agow.md) | Raccorder GNS à l'arbitrage AGOW | Voir le fichier | -- | -- |

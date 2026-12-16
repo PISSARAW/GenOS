@@ -25,6 +25,35 @@ doit faire respecter l'autorité, les leases, la disponibilité, la persistance 
 époques et l'exécution des preuves. Voir [ADR 0544](../adr/0544-politique-morphogenetique-conditionnelle.md)
 et [la stratégie adaptative](morphogenese-strategie-adaptative.md).
 
+## Attente bornée dans une A-Team parallèle
+
+Dans une A-Team déjà configurée pour la morphogenèse automatique, le champ
+`adaptiveMorphogenesis.barrierMs` limite le temps accordé à une branche
+indépendante pour terminer avant le lancement d’un consommateur remplaçable.
+La valeur par défaut est 2 000 ms. Le maximum est 30 000 ms. La valeur 0
+permet de comparer le comportement sans attente.
+
+```json
+{
+  "adaptiveMorphogenesis": {
+    "version": 2,
+    "mode": "automatic",
+    "barrierMs": 2000,
+    "requireTransition": false
+  }
+}
+```
+
+Cette option conserve les prérequis de formation, dont `morphogenesis: true`,
+le contrat qualité et l’autorité de transition. Consulter
+`execution.morphogenesisBarrier` pour la décision, son motif et l’échéance
+absolue en millisecondes. Vérifier séparément le reçu de
+`execution.liveMorphogenesis`. Si `requireTransition` vaut `true`, une attente
+expirée sans transition vérifiée empêche toujours la qualification stricte.
+
+Voir [ADR 0816](../adr/0816-borner-attente-morphogenetique-a-team.md).
+Le test local se lance avec `node backend/tests/test_ateam_parallel_morphogenesis.cjs`.
+
 ## Financement avant lancement
 
 Avec `morphogenesisPolicy.adaptive: true` et la réduction successive par profils,
