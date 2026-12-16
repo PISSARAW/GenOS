@@ -24,7 +24,7 @@ const DOCUMENTED_VARIANTS = Object.freeze([
 ]);
 const CLASSIFICATIONS = Object.freeze(['PUBLIC', 'REGIONAL', 'SENSITIVE', 'LOCAL_ONLY']);
 const VARIANT_SIGNALS = Object.freeze({
-  resilient: /collapse|collapsed|recolon|effondr|recovery|recover|résilien|resilien|rescue|panne|outage|failure/i,
+  resilient: /collapse|collapsed|recolon|effondr|recovery|recover|résilien|resilien|rescue|panne|\boutages?\b|failure|d[ée]faillance|quorum (?:renforc[ée]|accru)|stronger quorum/i,
   exploratory: /explor|unknown|inconnu|novel|nouveau|recherche|search|hypoth|discovery|découverte/i,
   conservative: /security|sécurité|compliance|conformité|audit|strict|risk|risque|counterexample|contre-exemple|verify|vérifi/i,
   rescue_network: /critical|critique|no.function.lost|rescue.network|recolon|secours/i,

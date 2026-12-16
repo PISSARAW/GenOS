@@ -121,6 +121,20 @@ function verifyExistingMissionRouting() {
   }
 }
 
+function verifyRoutingSignals() {
+  const checks = [
+    ['rhizome', 'Routage des flux au moindre coût.', 'routing'],
+    ['rhizome', 'Restore routing after an outage.', 'resilient'],
+    ['metapopulation', 'Migration de secours avec quorum renforcé en cas de défaillance.', 'resilient'],
+    ['metapopulation', 'Réseau de secours pour une fonction critique en cas de panne.', 'rescue_network']
+  ];
+  for (const [family, mission, expected] of checks) {
+    const profile = resolveRequestedProfile({ mission }, family, registry.variants);
+    assert.equal(profile.selectedVariant.variantId, expected, mission);
+  }
+}
+
+verifyRoutingSignals();
 verifyCoverage();
 verifyDocumentedChoices();
 verifyParaphraseAndImplicitNeeds();

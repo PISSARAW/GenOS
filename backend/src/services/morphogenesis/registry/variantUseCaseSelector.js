@@ -101,7 +101,8 @@ function implicitNeeds(input = {}) {
   const text = normalized(missionParts(input).join(' '));
   const profile = input.problemProfile || {};
   return IMPLICIT_NEEDS.filter(([flag]) => profile[flag] !== true)
-    .filter(([, patterns]) => patterns.some((pattern) => text.includes(pattern)))
+    .filter(([, patterns]) => patterns.some((pattern) => pattern === 'outage'
+      ? /\boutages?\b/.test(text) : text.includes(pattern)))
     .map(([flag]) => STRUCTURED_FLAGS[flag]);
 }
 
