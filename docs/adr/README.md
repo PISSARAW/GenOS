@@ -1,5 +1,7 @@
 # Décisions d'architecture (ADR)
 
+- [Attente d'approbation et événements de cycle du worker](2026-12-12-attente-approbation-worker.md).
+
 - [Citations indexées dans les relectures GQEL](2026-11-05-citations-indexees-relectures-gqel.md) — index bornés, citations exactes et compatibilité des formats.
 
 - [0758 — Vérification Lean commune et reçus liés](0758-verification-lean-et-recus-lies.md).
@@ -1000,6 +1002,7 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [2026ay](2026-11-05-oracle-arithmetique-et-perimetre-trinity.md) | Oracle arithmétique borné et périmètre des missions Trinity | Voir le fichier | -- | -- |
 | [2026az](2026-11-05-rejeu-preuves-creatives.md) | Rejeu des preuves pour les livrables créatifs | Voir le fichier | -- | -- |
 | [2026ba](2026-11-14-isolation-processus-runner-frontieres.md) | Isolation du processus des frontières comportementales | Accepté | 2026-11-14 | sécurité, exécution locale, preuves de code |
+| [2026bb](2026-12-12-attente-approbation-worker.md) | Attente d'approbation et événements de cycle du worker | Voir le fichier | -- | -- |
 
 Le dossier [GNS](../01-concepts/gns.md) s'appuie sur les décisions existantes :
 [socle opérationnel](2026-11-02-systeme-nerveux-operationnel.md),

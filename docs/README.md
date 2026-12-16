@@ -1,5 +1,7 @@
 # Documentation GenOS
 
+- [Attente d'approbation des workers](adr/2026-12-12-attente-approbation-worker.md) — événements de cycle autorisés, garde d'autorité et absence de promotion avant approbation.
+
 - [Chanson avec et sans GenOS — essai Codex du 12 décembre 2026](06-benchmarks/orchestration-chanson-codex-2026-12-12.md) — preuve d'orchestration séquentielle, annexe portable, relances et limites de comparaison.
 
 - [Morphogenèse avec Codex — générique de Boku](06-qualite-preuves/morphogenese-codex-boku-2026-12-12.md) — mission A-Team terminée, remplacement réellement exécuté et preuves MORPH figées du 12 décembre.
