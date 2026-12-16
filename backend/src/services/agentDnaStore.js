@@ -264,8 +264,29 @@ async function genomeAllowed(db, id, scope) {
   return true;
 }
 
+function rejectedParent() {
+  return Object.assign(new Error('The active parent genome no longer matches the role binding.'),
+    { code: 'MORPHOGENESIS_GENOME_PARENT_CHANGED' });
+}
+
+async function selectBoundParent(db, assignment, scope) {
+  const binding = assignment.genomeBinding;
+  if (!binding.genomeRef || binding.genomeRef !== assignment.genomeRef) throw rejectedParent();
+  const tenant = genomeScope(scope);
+  const row = await db.get(`SELECT id, name, content_hash, genome_blob FROM agent_genomes
+    WHERE id = ? AND status = 'active' AND ${tenant.clause}`, binding.genomeRef, ...tenant.params);
+  if (!row || row.content_hash !== binding.contentHash) throw rejectedParent();
+  const model = decodeBuffer(Buffer.from(row.genome_blob));
+  if (model.contentHash !== binding.contentHash || phenotypeHash(model.phenotype) !== binding.phenotypeHash) {
+    throw rejectedParent();
+  }
+  if (!await acceptGenome(db, model, scope)) throw rejectedParent();
+  return { id: row.id, model };
+}
+
 async function selectGenome(db, assignment, scope) {
   if (!assignment) return null;
+  if (assignment.genomeBinding) return selectBoundParent(db, assignment, scope);
   const explicit = await selectExplicit(db, assignment, scope);
   if (explicit) return explicit;
   if (assignment.genomeRef || assignment.preferredName) return null;

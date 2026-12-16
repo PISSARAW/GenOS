@@ -64,7 +64,8 @@ async function select(db, input) {
   const assignment = input.mission.workerAssignment || {};
   const selection = await require('./agents/agentGenomeBindingService').selectForIncarnation({ db, parent,
     request: { agentId: input.row.id, role: input.row.role, workerKind: input.mission.workerKind,
-      phenotype: { genomeRef: assignment.genomeRef, preferredName: assignment.preferredName },
+      phenotype: { genomeRef: assignment.genomeRef, preferredName: assignment.preferredName,
+        genomeBinding: assignment.genomeBinding },
       capabilityManifest: { owned: input.mission.capabilities || [] },
       mission: { prompt: input.mission.prompt || input.row.current_task } } });
   if (!selection) throw failure('WORKER_DNA_REQUIRED');
@@ -98,16 +99,26 @@ async function persist(db, input) {
   input.row.metadata_json = encoded;
 }
 
+function assertRoleBinding(record, assignment) {
+  const binding = assignment?.genomeBinding;
+  if (!binding) return;
+  if (record.genomeRef !== assignment.genomeRef || record.genomeRef !== binding.genomeRef
+    || record.contentHash !== binding.contentHash || record.phenotypeHash !== binding.phenotypeHash) {
+    throw failure('WORKER_DNA_SOURCE_CHANGED');
+  }
+}
+
 async function prepare(db, input) {
   await require('./workerClinicalAdmission').admit(db, input);
   if (input.agent.execution_mode !== 'worker' || !expression.usesCognitiveGenome(input.mission)) return;
   const state = await owner(db, input);
   let record = verifiedBinding(state.row, state.scope);
-  if (!record && !store.dnaEnabled()) return;
+  if (!record && !store.dnaEnabled() && !input.mission.workerAssignment?.genomeBinding) return;
   if (!record) {
     record = await select(db, { ...state, mission: input.mission });
     await persist(db, { row: state.row, record });
   }
+  assertRoleBinding(record, input.mission.workerAssignment);
   await assertSelection(db, record);
   const genes = await validateSource(db, { record, scope: state.scope });
   input.agent.metadata_json = state.row.metadata_json;

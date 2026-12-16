@@ -6,6 +6,7 @@ const { validateBudgetCoherence } = require('../budgetCoherenceService');
 const orchestratorBody = require('../orchestratorBodyService');
 const missionMorphogenesis = require('./missionMorphogenesis');
 const topologyActivation = require('./missionTopologyActivation');
+const topologyRules = require('./missionMorphogenesisRules');
 const missionStrategyActivation = require('./missionStrategyActivation');
 const missionNosology = require('../morphogenesis/missionNosologyContext');
 const missionGenomes = require('../morphogenesis/morphogenesisGenomeContext');
@@ -20,7 +21,15 @@ async function planMission(ctx) {
     ctx.autonomyPlan = await require('../nativeMissionController').plan(ctx);
     return;
   }
-  topologyActivation.seedMorphogenesisSelection(ctx);
+  if (dispatchedAgent.execution_mode === 'orchestrator') {
+    normalizedMission.userTopologyRequested = topologyActivation.topologyExplicitlyRequested(normalizedMission);
+    topologyRules.bindRequest(normalizedMission);
+  }
+  const selection = topologyActivation.seedMorphogenesisSelection(ctx);
+  if (selection) {
+    topologyRules.assertSelection(normalizedMission, selection);
+    require('./missionVariantSelection').bindSelection(ctx);
+  }
   ctx.autonomyPlan = await buildAutonomyPlanForMission({ db, agentId, normalizedMission, dispatchedAgent, contractRecord });
   if (topologyActivation.nativeMissionPlanOwnsDispatch(normalizedMission, ctx.autonomyPlan)) return;
   await attachMorphogenesisPlan(ctx);
@@ -29,10 +38,12 @@ async function planMission(ctx) {
 async function attachMorphogenesisPlan(ctx) {
   if (!ctx.autonomyPlan || ctx.dispatchedAgent.execution_mode !== 'orchestrator') return;
   try {
+    topologyRules.assertDedicatedReady(ctx.normalizedMission, ctx.autonomyPlan);
     const { planMorphogenesis } = require('../morphogenesis/morphogenesisPlannerService');
     const input = missionMorphogenesis.buildMissionMorphogenesisInput(ctx);
     input.reason = 'mission_execution_plan';
     const plan = planMorphogenesis(input);
+    topologyRules.assertSelection(ctx.normalizedMission, plan);
     missionNosology.bindNosology(plan, ctx.morphogenesisNosology);
     missionGenomes.bindGenomeContext(plan, ctx.morphogenesisGenomeContext);
     ctx.morphogenesisPlan = plan;
@@ -50,7 +61,7 @@ async function attachMorphogenesisPlan(ctx) {
       code: error.code || 'MORPHOGENESIS_PLAN_FAILED'
     }, 'warning');
     const code = String(error.code || '');
-    if (code.startsWith('MORPHOGENESIS_TOPOLOGY_')
+    if (ctx.normalizedMission.userTopologyRequested || code.startsWith('MORPHOGENESIS_TOPOLOGY_')
       || code.startsWith('MORPHOGENESIS_GENOME_')) throw error;
   }
 }

@@ -38,7 +38,8 @@ function bindGenomeActions(plan) {
   return plan;
 }
 
-function bindDispatchGenomeBindings(plan, assignments) {
+function bindDispatchGenomeBindings(plan, assignments, mission) {
+  if (plan.genomeRoleContract) return require('./morphogenesisGenomeRoles').bindRoles(plan, assignments, mission);
   for (const [index, assignment] of (assignments || []).entries()) {
     const spawn = plan.spawnAgents?.[index];
     if (!spawn) continue;

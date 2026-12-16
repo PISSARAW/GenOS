@@ -226,14 +226,6 @@ function generateRollbackPlan(plan) {
     rollbackLatency: rev.reduce((sum, x) => sum + (x.estimatedDurationMs || 0), 0)
   };
 }
-
-
-
-
-
-
-
-
 function planMorphogenesis(ctx) {
   const judgment = ctx.communityJudgment;
   const transition = biocenoseMorphogenesisAdapter.recommend({
@@ -366,13 +358,21 @@ function fallback(value, defaultValue) { return value ?? defaultValue; }
 module.exports = { planMorphogenesis, validatePlan, estimateCost, generateRollbackPlan, phenotypeFitnessForTopology, diffTopology, classifyAgents, planSpawns, computeBudgetReallocation, buildTransitionSequence, planGenotypeActions, planEpigeneticChanges, planPlasmidActions, annotatePlanWithSubstrates, computeMorphologyUtility, selectTopology, candidateFor, contractForTopology };
 
 function applyGeneticActions({ plan, ctx, contracts, targetAgents }) {
+  plan.epigeneticChanges = planEpigeneticChanges({ agentStates: ctx.currentState?.agents ? Array.from(ctx.currentState.agents.values()) : [], pressure: fallback(ctx.pressure, 0), evidence: fallback(ctx.evidence, []) });
+  plan.plasmidActions = planPlasmidActions({ requiredCapabilities: fallback(contracts.pc.required, []), availablePlasmids: fallback(ctx.availablePlasmids, []), targetAgents });
+  if (ctx.genomeContext?.schema === require('./morphogenesisGenomeContext').SCHEMA
+      && ctx.genomeContext.status === 'ready') {
+    return require('./morphogenesisGenomeRoles').prepareRolePlan(plan, ctx, contracts.pc.required);
+  }
+  planGenomeAdmission({ plan, ctx, contracts, targetAgents });
+}
+
+function planGenomeAdmission({ plan, ctx, contracts, targetAgents }) {
   const genomePlanning = ctx.genomeContext?.status === 'ready'
     || (Array.isArray(ctx.availableGenomes) && ctx.availableGenomes.length > 0);
   plan.genotypeActions = genomePlanning
     ? planGenotypeActions({ requiredCapabilities: fallback(contracts.pc.required, []), availableGenomes: fallback(ctx.availableGenomes, []), targetAgents, db: ctx.db })
     : [];
-  plan.epigeneticChanges = planEpigeneticChanges({ agentStates: ctx.currentState?.agents ? Array.from(ctx.currentState.agents.values()) : [], pressure: fallback(ctx.pressure, 0), evidence: fallback(ctx.evidence, []) });
-  plan.plasmidActions = planPlasmidActions({ requiredCapabilities: fallback(contracts.pc.required, []), availablePlasmids: fallback(ctx.availablePlasmids, []), targetAgents });
   bindGenomeActions(plan);
   if (!genomePlanning) plan.genomeAdmission.status = fallback(ctx.genomeContext?.status, 'not_configured');
 }

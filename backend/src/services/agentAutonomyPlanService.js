@@ -22,6 +22,7 @@ const cognitivePhenotype = require('./cognitivePhenotypeService');
 const { prepareTeamLifecycle } = require('./aTeam/lifecycle/teamLifecycleService');
 const { organizationForMission } = require('./missionOrganizationResolver');
 const { deferNativePlanDispatch } = require('./agentAutonomyNativePlanDispatch');
+const { permitsDedicatedPlan } = require('./agentRuntimeAdapter/missionMorphogenesisRules');
 function resolveEffectiveWorkerShare(autonomyPlan, configuredWorkerShare) {
   const policy = autonomyPlan.tokenPolicy;
   if (policy && Number.isFinite(Number(policy.workerShare)) && policy.workerShare > 0) {
@@ -75,6 +76,8 @@ function attachAteamCoordination({ aTeam, agentId, normalizedMission, emitEvent 
       emitEvent(agentId, 'A_TEAM_SKIPPED', 'CAPABILITY_GUARD', aTeam.reason, aTeam, 'warning');
     }
   } catch (error) {
+    aTeam.activated = false;
+    aTeam.reason = error.message;
     emitEvent(agentId, 'A_TEAM_COORDINATION_FAILED', 'CAPABILITY_GUARD', error.message, { error: error.message }, 'warning');
   }
   return aTeam;
@@ -125,8 +128,11 @@ function reportTrinityPlan({ autonomyPlan, agentId, automaticRequest, trinityWor
 }
 async function applyTrinityPlan({ autonomyPlan, normalizedMission, agentId, db, dispatchedAgent, effectiveWorkerShare, effectiveOrchestratorReserve }) {
   autonomyPlan.trinity = trinityService.analyzeMission(missionText(normalizedMission));
-  const requestedVariant = normalizedMission.trinityVariantId || normalizedMission.trinityVariant
-    || normalizedMission.variant_id;
+  if (!permitsDedicatedPlan(normalizedMission, 'trinity')) {
+    autonomyPlan.trinity.activated = false;
+    return;
+  }
+  const requestedVariant = require('./agentRuntimeAdapter/missionVariantSelection').trinityVariant(normalizedMission);
   autonomyPlan.trinity.variantSelection = trinityVariants.selectForMission(missionText(normalizedMission), {
     variantId: requestedVariant,
     experimentalDesign: normalizedMission.trinityExperimentalDesign || normalizedMission.experimentalDesign,
@@ -203,13 +209,21 @@ function reportATeamDecision({ autonomyPlan, agentId, effectiveWorkerShare, effe
   }
 }
 
-function applyATeamPlan({ autonomyPlan, normalizedMission, agentId, effectiveWorkerShare, effectiveOrchestratorReserve }) {
-  autonomyPlan.aTeam = aTeamService.analyzeMission(missionText(normalizedMission), {
+function analyzeATeam(normalizedMission) {
+  return aTeamService.analyzeMission(missionText(normalizedMission), {
     workGraph: normalizedMission.workGraph || normalizedMission.work_graph,
     capabilityRequirements: normalizedMission.capabilityRequirements || normalizedMission.capability_requirements,
     availableSpecialists: normalizedMission.availableSpecialists || normalizedMission.available_specialists
   });
+}
+
+function applyATeamPlan({ autonomyPlan, normalizedMission, agentId, effectiveWorkerShare, effectiveOrchestratorReserve }) {
+  autonomyPlan.aTeam = analyzeATeam(normalizedMission);
   if (deferNativePlanDispatch({ autonomyPlan, normalizedMission, agentId })) return;
+  if (!permitsDedicatedPlan(normalizedMission, 'a_team')) {
+    autonomyPlan.aTeam.activated = false;
+    return;
+  }
   const aTeamWorkerCount = autonomyPlan.aTeam.members.length;
   const affordableAteamMembers = aTeamDispatchBudget.affordableWorkerCount(
     autonomyPlan.tokenPolicy, effectiveWorkerShare, autonomyPlan.aTeam.members);
@@ -218,6 +232,7 @@ function applyATeamPlan({ autonomyPlan, normalizedMission, agentId, effectiveWor
     && affordableAteamMembers >= aTeamWorkerCount;
   if (autonomyPlan.aTeam.activated) {
     attachAteamCoordination({ aTeam: autonomyPlan.aTeam, agentId, normalizedMission });
+    if (!autonomyPlan.aTeam.activated) return;
   }
   reportATeamDecision({ autonomyPlan, agentId, effectiveWorkerShare, effectiveOrchestratorReserve, aTeamWorkerCount, affordableAteamMembers });
 }

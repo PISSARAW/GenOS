@@ -71,7 +71,9 @@ function composeATeam({ mission, options = {} }) {
     available: options.available ?? aTeamService.MAX_MEMBERS
   });
   const dispatch = require('./aTeam/dispatchPolicyService').prepareDispatchPolicy({
-    mission: { goal: mission, variant: options.variantId || options.variant }, members
+    mission: { goal: mission, variant: options.variantId || options.variant,
+      teams: options.teams, stageContracts: options.stageContracts, decisionAuthorities: options.decisionAuthorities,
+      interTeamContracts: options.interTeamContracts, multiteamLimits: options.multiteamLimits }, members
   });
   return {
     members: dispatch.members,

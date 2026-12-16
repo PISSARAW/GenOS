@@ -93,6 +93,7 @@ function resolveRequestedProfile(ctx, topology, registry) {
   if (!selected) return null;
   const result = resolveTopologyProfile(selected, registry);
   if (!result.valid) throw new Error(`Invalid topology profile: ${result.errors.join('; ')}`);
+  assertVariantConsistency(ctx.variantId, selected, result);
   result.variantSelection = selected.variantSelection || profileSelection(profile, result);
   return result;
 }
@@ -115,8 +116,23 @@ function profileSelection(profile, result) {
 }
 
 function requestedProfile(ctx, topology) {
-  if (ctx.topologyProfile) return ctx.topologyProfile;
+  const profile = ctx.topologyProfile;
+  if (profile) {
+    if (profile.structuralVariants?.length || !ctx.variantId || ctx.variantId === 'default') return profile;
+    return { ...profile, structuralVariants: [ctx.variantId] };
+  }
   return ctx.variantId ? legacyVariantProfile(topology, ctx.variantId) : null;
+}
+
+function assertVariantConsistency(variantId, profile, result) {
+  const { comparisonKey } = require('./variantIdentity');
+  const actual = result.selectedVariant?.variantId || 'default';
+  const declared = [variantId, profile.selectedVariant, profile.variantSelection?.variantId];
+  for (const id of declared) {
+    if (!id || comparisonKey(id) === comparisonKey(actual)) continue;
+    throw Object.assign(new Error(`Invalid topology profile: ${id} conflicts with ${actual}.`),
+      { code: 'MORPHOGENESIS_TOPOLOGY_VARIANT_MISMATCH' });
+  }
 }
 
 function automaticProfile(ctx, topology, registry) {
@@ -294,6 +310,7 @@ function profileForGraph(result) {
   if (!result) return null;
   return {
     ...result.profile,
+    variantSelection: result.variantSelection,
     selectedVariant: result.selectedVariant?.variantId || 'default',
     effectiveParameters: result.effectiveParameters
   };

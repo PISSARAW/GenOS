@@ -29,13 +29,14 @@ function assignmentOf(request, genomeRef) {
     capabilities: safeArray(request.capabilityManifest?.owned),
     mission: request.mission?.prompt || '',
     genomeRef: genomeRef || request.phenotype?.genomeRef,
+    genomeBinding: request.phenotype?.genomeBinding,
     preferredName: request.phenotype?.preferredName,
     tools: safeArray(request.phenotype?.tools)
   };
 }
 
 function explicitGenomeRequested(request) {
-  return Boolean(request.phenotype?.genomeRef || request.phenotype?.preferredName);
+  return Boolean(request.phenotype?.genomeRef || request.phenotype?.preferredName || request.phenotype?.genomeBinding);
 }
 
 function rejectedBinding(request, cause) {

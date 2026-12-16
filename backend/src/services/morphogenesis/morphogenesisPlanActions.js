@@ -130,4 +130,4 @@ function planPlasmidActions(ctx) {
   return actions;
 }
 
-module.exports = { GENOME_ACTION_SCHEMA, planGenotypeActions, planEpigeneticChanges, planPlasmidActions };
+module.exports = { GENOME_ACTION_SCHEMA, genomeAction, planGenotypeActions, planEpigeneticChanges, planPlasmidActions };

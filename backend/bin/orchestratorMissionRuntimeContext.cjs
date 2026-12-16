@@ -1,5 +1,7 @@
 'use strict';
 
+const { requestedTopology } = require('../src/services/agentRuntimeAdapter/missionMorphogenesisRules');
+
 function hasUserTopologyRequest(request) {
   const topologyFields = ['topologyId', 'topology_id', 'proposedTopology', 'proposed_topology',
     'morphologyTopology', 'morphology_topology', 'trinityMode', 'trinity_mode',
@@ -11,17 +13,19 @@ function hasUserTopologyRequest(request) {
 const pickFirst = (obj, keys) => keys.map((k) => obj[k]).find((v) => v !== undefined);
 
 function missionRuntimeContext(request = {}) {
-  const normalized = { ...request,
+  const topologyId = requestedTopology(request);
+  const normalized = { ...request, topologyId: topologyId || undefined,
+    missionCapabilityPlan: pickFirst(request, ['missionCapabilityPlan', 'mission_capability_plan']),
     worker_assignments: pickFirst(request, ['worker_assignments', 'workerAssignments']),
     successCriteria: pickFirst(request, ['successCriteria', 'success_criteria', 'acceptanceCriteria', 'acceptance_criteria']),
     workerBarrierTimeoutMs: pickFirst(request, ['workerBarrierTimeoutMs', 'worker_barrier_timeout_ms']),
     communicationRequired: pickFirst(request, ['communicationRequired', 'communication_required']),
     coordinationPolicy: pickFirst(request, ['coordinationPolicy', 'coordination_policy']),
     workerTokenLimit: pickFirst(request, ['workerTokenLimit', 'worker_token_limit']),
-    morphologyExpression: pickFirst(request, ['morphologyExpression', 'morphology_expression']),
+    morphologyExpression: pickFirst(request, ['morphologyExpression', 'morphology_expression']) || request.morphology?.expression,
     morphogenesisPolicy: pickFirst(request, ['morphogenesisPolicy', 'morphogenesis_policy']),
-    userTopologyRequested: hasUserTopologyRequest(request) };
-  const fields = ['organization', 'capabilities', 'capabilityRequirements', 'capabilityContract',
+    userTopologyRequested: Boolean(topologyId) || hasUserTopologyRequest(request) };
+  const fields = ['topologyId', 'organization', 'capabilities', 'capabilityRequirements', 'capabilityContract',
     'topologyContract', 'capabilityCatalog', 'conceptResolution', 'conceptLeaseCandidates',
     'strategyConcept', 'compatibleConcepts', 'developmentalContext', 'worker_assignments', 'native_objectives',
     'morphologyPlan', 'morphologyExpression', 'morphogenesisPolicy', 'missionCapabilityPlan',

@@ -11,7 +11,7 @@ const { buildOperationalPolicy } = require('./variants/operationalVariantPolicy'
 
 function prepareDispatchPolicy(input = {}) {
   const source = input.mission || {};
-  const mission = { ...source, variant: source.variant || source.team_variant || source.teamVariant };
+  const mission = { ...source, variant: require('../agentRuntimeAdapter/missionVariantSelection').teamVariant(source) };
   const plan = compatibleVariantPlan({ ...mission, interfaceCount: countInterfaces(input.members),
     parallelWorkstreams: countIndependent(input.members) }, input.members || []);
   if (plan.variant === 'multiteam' && !Array.isArray(mission.teams)) throw coded('Multiteam dispatch requires explicit subteam definitions.', 'ATEAM_MULTITEAM_INPUT_REQUIRED');
@@ -24,10 +24,17 @@ function prepareDispatchPolicy(input = {}) {
   const details = variantRuntime({ mission, plan, members, boundaries });
   const operational = buildOperationalPolicy({ mission, plan, members, boundaries });
   const policy = {
-    ...plan, ...details, ...operational, boundaryAssessment: boundaries,
+    ...plan, ...details, ...operational, ...selectionEvidence(mission, plan), boundaryAssessment: boundaries,
     boundarySpanners: assignBoundarySpanners(boundaries.interfaces, members), budgetAllocation: budget
   };
   return { members: attachVariantInstructions(attachBudgets(members, budget), policy), policy };
+}
+
+function selectionEvidence(mission, plan) {
+  const selection = mission.seedVariant?.variantSelection || mission.variantSelection || mission.morphology?.variantSelection;
+  if (!selection || selection.variantId !== plan.variant) return {};
+  const explicit = ['explicit', 'explicit_profile'].includes(selection.method);
+  return { evidence: { ...plan.evidence, explicit }, variantSelection: selection };
 }
 
 function compatibleVariantPlan(mission, members) {

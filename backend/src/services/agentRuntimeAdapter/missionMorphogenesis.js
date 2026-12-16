@@ -15,13 +15,13 @@ function buildMissionMorphogenesisInput(ctx) {
       strategyConcept: ctx.normalizedMission.strategyConcept || null },
     currentState: currentMorphologyState(ctx, capabilityPlan),
     proposedTopology: topology,
-    topologyProfile: topology ? { baseTopology: topology } : undefined,
     variantId: ctx.normalizedMission.morphology?.variantId || undefined,
     budget: missionBudget(ctx, capabilityPlan),
     pressure: missionPressure(ctx),
     expression: ctx.normalizedMission.morphologyExpression,
     missionAssignments: missionAssignments(ctx)
   };
+  require('./missionVariantSelection').bindInput(input, ctx.normalizedMission, ctx.autonomyPlan);
   const withNosology = require('../morphogenesis/missionNosologyContext')
     .enrichPlanningInput(input, ctx.morphogenesisNosology);
   return require('../morphogenesis/morphogenesisGenomeContext')
@@ -37,14 +37,9 @@ function resolvedProblemProfile(ctx) {
 }
 
 function proposedTopology(ctx) {
-  const plan = ctx.autonomyPlan || {};
-  const mission = ctx.normalizedMission;
-  const requested = mission.missionCapabilityPlan?.topology
-    || mission.mission_capability_plan?.topology
-    || mission.topologyId || mission.topology_id
-    || (require('./missionMorphogenesisRules.js').proposedTopology({ mission, plan }));
-  const { isTopology } = require('../morphogenesis/morphogenesisOntology');
-  return isTopology(requested) ? requested : null;
+  return require('./missionMorphogenesisRules').proposedTopology({
+    mission: ctx.normalizedMission, plan: ctx.autonomyPlan || {}
+  });
 }
 
 function currentMorphologyState(ctx, capabilityPlan) {

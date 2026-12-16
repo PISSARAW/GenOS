@@ -1,5 +1,6 @@
 'use strict';
 const missionRuntimeContext = require('./orchestratorMissionRuntimeContext.cjs');
+const variants = require('../src/services/agentRuntimeAdapter/missionVariantSelection');
 const path = require('path');
 const telemetry = require('../src/services/telemetryObserver');
 const { summarizeAgents } = require('../src/services/orchestratorOutcome');
@@ -89,11 +90,11 @@ function contractEvaluationMode(policyRequest, request) {
 }
 
 function requestedTopology(request) {
-  return request.topologyId || request.topology_id || request.topology;
+  return require('../src/services/agentRuntimeAdapter/missionMorphogenesisRules').requestedTopology(request);
 }
 
 function requestedVariant(request) {
-  return request.variant_id || request.variantId || request.variant;
+  return variants.requestedVariant(request, requestedTopology(request));
 }
 function requestedTrinityVariant(request) {
   const explicit = request.trinityVariantId || request.trinity_variant_id || request.trinityVariant || request.trinity_variant;
@@ -101,9 +102,11 @@ function requestedTrinityVariant(request) {
 }
 
 function missionMorphologyOptions(input) {
-  return { profile: input.strategyContract.profile, fork_count: input.request.fork_count,
-    domains: input.request.domains, topologyId: requestedTopology(input.request),
-    variantId: requestedVariant(input.request), mission: input.enhancedPrompt };
+  const topologyId = requestedTopology(input.request);
+  const profile = { ...input.strategyContract.profile };
+  if (topologyId === 'holobionte') Object.assign(profile, variants.fitContext(input.request));
+  return { profile, fork_count: input.request.fork_count, domains: input.request.domains,
+    topologyId, variantId: requestedVariant(input.request), mission: input.enhancedPrompt };
 }
 
 function morphologyMetadata(morphology) {
@@ -144,9 +147,9 @@ async function prepareMission(opts) {
 }
 
 function buildGarageInput(request, morphology, strategyContract) {
-  return { contract: strategyContract.contract, topology: request.action,
+  return { contract: strategyContract.contract, topology: morphology.topology === 'trinity' ? 'dispatch_trinity' : request.action,
     teamMembers: morphology.agents || [],
-    variantId: requestedVariant(request),
+    variantId: morphology.variantId || requestedVariant(request),
     experimentalDesign: request.experimental_design || request.experimentalDesign,
     qdConfig: request.trinity_qd || request.trinityQD };
 }
@@ -188,8 +191,22 @@ function missionWorkspaceOptions(request) {
       || (request.workspaceProvisioned === true ? workspaceRoot : undefined),
     proposedTopology: request.proposedTopology, trinityMode: request.trinityMode,
     trinityVariant: requestedTrinityVariant(request), aTeamMode: request.aTeamMode,
-    topologyConfiguration: request.configuration,
-    topologySessionOptions: request.sessionOptions };
+    topologyConfiguration: request.configuration || request.topologyConfiguration,
+    topologySessionOptions: request.sessionOptions || request.session_options || request.topologySessionOptions,
+    fitContext: variants.fitContext(request),
+    ...specializationOptions(request) };
+}
+
+function specializationOptions(request) {
+  const keys = ['teams', 'stageContracts', 'decisionAuthorities', 'interTeamContracts', 'multiteamLimits',
+    'trinityModels', 'trinitySequential', 'trinityRecursiveBudgetTokens'];
+  return {
+    ...Object.fromEntries(keys.filter(key => request[key] !== undefined).map(key => [key, request[key]])),
+    trinityExperimentalDesign: request.trinityExperimentalDesign || request.experimental_design || request.experimentalDesign,
+    trinityJury: request.trinityJury || request.trinity_jury,
+    trinityQD: request.trinityQD || request.trinity_qd,
+    trinityAdaptiveBudget: request.trinityAdaptiveBudget || request.trinity_adaptive_budget
+  };
 }
 
 function promptWithWorkerAssignments(prompt, request = {}) {

@@ -56,6 +56,10 @@ async function missionContext(db, topologyId, variantId) {
   const id = 'selection-' + topologyId + '-' + (variantId || 'auto');
   const request = { mission: prompt, topologyId, variantId, executionBudget: { tokens: 100000 },
     executor: 'codex', provider: 'codex', successCriteria: ['The React app calls the Express API and tests pass.'] };
+  if (topologyId === 'holobionte') {
+    request.fitContext = { capabilities: ['stable-core', 'diversity'], immunePlaneAvailable: true };
+    request.configuration = request.fitContext;
+  }
   const options = { db, enhancedPrompt: prompt, id, request, policyRequest: request,
     allowFileEdits: false, allowedCommands: [] };
   const prepared = await helpers.prepareMission(options);
@@ -73,9 +77,11 @@ async function traceMission(db, topology, variant) {
   catch (failure) { error = failure.code || failure.message; }
   const plan = ctx.morphogenesisPlan;
   const team = ctx.autonomyPlan?.aTeam;
+  const workers = ctx.autonomyPlan?.dispatchWorkers || [];
   return { topology, variant, prepared: ctx.normalizedMission.morphology.variantId,
     seed: selection(ctx.morphogenesisSelection), team: team?.activated, policy: team?.executionPolicy?.variant,
-    final: selection(plan), workers: ctx.autonomyPlan?.dispatchWorkers?.length || 0, error };
+    final: selection(plan), workers: workers.length,
+    bound: workers.filter(worker => worker.genomeBinding?.contentHash && worker.genomeRef).length, error };
 }
 
 function checkMission(trace) {
@@ -84,9 +90,11 @@ function checkMission(trace) {
   assert.equal(seed.topology, topology);
   assert.equal(final.topology, topology);
   assert.equal(final.variant, variant || prepared);
+  assert.notEqual(final.variant, 'default');
   assert.equal(final.graph, final.variant);
   assert.ok(trace.workers > 0);
-  assert.ok(!['blocked', 'candidate_required', 'disabled', 'unavailable'].includes(final.admission));
+  assert.equal(final.admission, 'planned');
+  assert.equal(trace.bound, trace.workers);
   if (topology !== 'a_team') assert.equal(team, false);
   if (topology === 'a_team' && variant) assert.equal(policy, variant);
 }
@@ -106,6 +114,13 @@ async function run(db) {
       catch (error) { failed.push([topology, choice, error.message]); }
     }
   }
+  const automatic = await traceMission(db, undefined, undefined);
+  console.log('automatic', automatic);
+  assert.equal(automatic.error, undefined);
+  assert.equal(automatic.final.topology, 'a_team');
+  assert.equal(automatic.final.variant, automatic.policy);
+  assert.equal(automatic.final.graph, automatic.policy);
+  assert.ok(automatic.bound > 0 && automatic.bound === automatic.workers);
   assert.deepEqual({ lost, failed }, { lost: 0, failed: [] });
 }
 

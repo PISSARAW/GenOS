@@ -125,8 +125,9 @@ function topologyNodes(morphologyPlan) {
 }
 
 function compositionOptions(ctx, morphologyPlan, node) {
-  const variant = node.variant || morphologyPlan.selectedVariant;
+  const variant = node.variant || (node.topology === morphologyPlan.selectedTopology && morphologyPlan.selectedVariant);
   return {
+    ...require('./missionVariantDispatch').specialization(ctx.normalizedMission, node.topology),
     variantId: variant && variant !== 'default' ? variant : undefined,
     workerAssignments: morphogenesisWorkerAssignments(
       ctx.normalizedMission.workerAssignments || ctx.normalizedMission.worker_assignments,
@@ -144,11 +145,14 @@ async function composeTopologyNode(ctx, descriptor, dependencies) {
   const composeMode = dependencies.composeMode
     || require('../biologicalTopologyService').composeMode;
   try {
-    return await composeMode({
+    const options = compositionOptions(ctx, morphologyPlan, node);
+    const composition = await composeMode({
       db: ctx.db, orchestratorId: ctx.agentId, mode: node.topology,
       mission: ctx.normalizedMission.prompt || ctx.normalizedMission.currentTask || '',
-      options: compositionOptions(ctx, morphologyPlan, node)
+      options
     });
+    require('./missionVariantDispatch').assertComposition(node.topology, options.variantId, composition);
+    return composition;
   } catch (error) {
     if (error?.code === 'A_TEAM_MULTIDISCIPLINARY_REQUIRED') {
       throw activationError('MORPHOGENESIS_TOPOLOGY_INCOMPATIBLE', error.message, {
@@ -207,9 +211,10 @@ async function composeTopologyGraph(ctx, morphologyPlan, dependencies) {
 }
 
 function bindSelectedPlan(ctx, morphologyPlan) {
+  require('./missionVariantDispatch').assertDedicated(ctx.autonomyPlan, morphologyPlan);
   const assignments = ctx.autonomyPlan.dispatchWorkers || [];
   require('../morphogenesis/morphogenesisGenomePlanBinding')
-    .bindDispatchGenomeBindings(morphologyPlan, assignments);
+    .bindDispatchGenomeBindings(morphologyPlan, assignments, ctx.normalizedMission);
   bindGraphMission(morphologyPlan.morphologyPatch.graph, {
     organization: ctx.autonomyPlan.organization,
     assignments
@@ -220,7 +225,16 @@ function bindSelectedPlan(ctx, morphologyPlan) {
 }
 
 async function activateMorphogenesisPlan(ctx, morphologyPlan, dependencies = {}) {
-  if (['blocked', 'candidate_required'].includes(morphologyPlan.genomeAdmission?.status)) {
+  const admission = morphologyPlan.genomeAdmission;
+  if (admission?.status === 'blocked') {
+    throw activationError('MORPHOGENESIS_GENOME_PARENT_REQUIRED',
+      'No admissible parent genome is available for this plan.', { genomeAdmission: admission });
+  }
+  if (admission?.status === 'unavailable' && require('../agentDnaStore').dnaEnabled()) {
+    throw activationError('MORPHOGENESIS_GENOME_PORTFOLIO_UNAVAILABLE',
+      'The configured genome portfolio could not be loaded.', { genomeAdmission: admission });
+  }
+  if (admission?.status === 'candidate_required') {
     throw activationError('MORPHOGENESIS_GENOME_ADMISSION_PENDING',
       'Morphogenesis requires an evaluated and promoted genome before runtime activation.',
       { genomeAdmission: morphologyPlan.genomeAdmission });
