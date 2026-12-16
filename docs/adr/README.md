@@ -2,6 +2,10 @@
 
 - [Clôture des workers Codex et oracle de contraintes textuelles](2026-12-12-oracles-textuels-et-cloture-codex.md) — preuve bornée, refus terminal et limites littéraires.
 
+- [Clôture d'un échec de lancement initial A-Team](2026-12-12-cloture-echec-lancement-ateam.md).
+
+- [Attente d'approbation et événements de cycle du worker](2026-12-12-attente-approbation-worker.md).
+
 - [Citations indexées dans les relectures GQEL](2026-11-05-citations-indexees-relectures-gqel.md) — index bornés, citations exactes et compatibilité des formats.
 
 - [0758 — Vérification Lean commune et reçus liés](0758-verification-lean-et-recus-lies.md).
@@ -1004,6 +1008,15 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [2026ba](2026-11-14-isolation-processus-runner-frontieres.md) | Isolation du processus des frontières comportementales | Accepté | 2026-11-14 | sécurité, exécution locale, preuves de code |
 | [2026bb](2026-12-06-confiner-tests-et-autorite-mcp.md) | Confiner les tests et l'autorité MCP après la revue Daybreak | Accepté | 2026-12-06 | sécurité, tests et autorité MCP |
 | [2026bc](2026-12-11-budget-experimental-tokens-duree.md) | Budget expérimental commun en tokens et durée | Expérimental | 2026-12-11 | orchestration, comptabilité et runtime Codex |
+| [2026bd](2026-12-12-attente-approbation-worker.md) | Attente d'approbation et événements de cycle du worker | Voir le fichier | -- | -- |
+| [2026be](2026-12-12-catalogue-workers-paralleles-parent.md) | Catalogue des types et demandes parallèles appliquées par le parent | Voir le fichier | -- | -- |
+| [2026bf](2026-12-12-cloture-echec-lancement-ateam.md) | Clôture d'un échec de lancement initial A-Team | Voir le fichier | -- | -- |
+| [2026bg](2026-12-12-contrats-workers-codex-observables.md) | Contrats de workers contrôlés dans le bridge Codex | Voir le fichier | -- | -- |
+| [2026bh](2026-12-12-gqel-codex-inference-bornee.md) | ADR — GQEL avec Codex en inférence textuelle bornée | Voir le fichier | -- | -- |
+| [2026bi](2026-12-12-interdire-restauration-snapshot-supersede.md) | ADR — Refuser la restauration d'un snapshot supplanté | Voir le fichier | -- | -- |
+| [2026bj](2026-12-12-oracles-textuels-et-cloture-codex.md) | Clôture des workers Codex et oracle de contraintes textuelles | Implémenté, qualification bornée par les tests et les reçus de chaque mission. | 2026-12-12. | -- |
+| [2026bk](2026-12-12-phases-parent-et-preuve-organisationnelle.md) | Phases pilotées par le parent et preuve organisationnelle | Voir le fichier | -- | -- |
+| [2026bl](2026-12-12-revoquer-autorite-reprise-morph.md) | ADR — Révoquer une autorité de reprise MORPH | Voir le fichier | -- | -- |
 
 Le dossier [GNS](../01-concepts/gns.md) s'appuie sur les décisions existantes :
 [socle opérationnel](2026-11-02-systeme-nerveux-operationnel.md),

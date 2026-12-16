@@ -17,6 +17,7 @@ const {
   BRANCHES,
   TRAIT_COMPATIBILITY,
 } = require('./strategySelectorConstants');
+const productionContext = require('./strategyProductionContext');
 
 function includesAny(text, terms) {
   return terms.some((term) => text.includes(term));
@@ -42,9 +43,7 @@ function classifyTechnicalProblem(problem) {
       'appuie sur la touche', 'press the key', 'move the mouse',
       'bouge la souris', 'contrôle clavier souris',
       'keyboard and mouse'])) return 'desktop_control';
-  if (text.includes('critical_bug_fix') || text.includes('hotfix') ||
-      includesAny(text, ['incident', 'production', 'intermittent', 'rare crash',
-        'outage', 'p0', 'sev1'])) return 'incident';
+  if (productionContext.incident(text)) return 'incident';
   if (includesAny(text, ['unknown cause', 'root cause', 'cause inconnue',
         'diagnose', 'debug', 'investigate', 'why does it', 'bug', 'fix'])) return 'unknown_cause_bug';
   if (includesAny(text, ['security', 'vulnerability', 'threat', 'attack',
@@ -73,7 +72,7 @@ function normalizeProfileType(type, problem) {
 
 function isHighRisk(type, text) {
   if (HIGH_RISK_TYPES.includes(type)) return true;
-  return includesAny(text, HIGH_RISK_TERMS);
+  return productionContext.includesRiskTerm(text, HIGH_RISK_TERMS);
 }
 
 function computeComplexity(problem, highRisk) {
@@ -95,7 +94,7 @@ function resolveEvaluability(text) {
 }
 
 function resolveReversibility(text) {
-  if (includesAny(text, REVERSIBILITY_TERMS)) return 'low';
+  if (productionContext.includesRiskTerm(text, REVERSIBILITY_TERMS)) return 'low';
   return 'high';
 }
 

@@ -17,8 +17,14 @@ recovery.queueWorkerRecovery = (mission, event) => queued.push({ mission, event 
 const { emitLocalCompleted } = require('../src/services/workerEvidenceBarrierLocalCompletion');
 
 async function main() {
+  const db = { get: async (sql, runId) => {
+    assert.match(sql, /SELECT contract_id/);
+    assert.equal(runId, 'run-complete');
+    return null;
+  } };
   const mission = { agentId: 'worker-unresolved', role: 'resource_steward' };
   const failed = await emitLocalCompleted({
+    db,
     mission, unresolved: true, eventType: 'AGENT_FAILED', kind: 'EVIDENCE_GAP',
     detail: 'Local worker reported that the supplied evidence cannot substantiate the requested outcome.',
     statusText: 'Unresolved: insufficient evidence', executionRun: { id: 'run-unresolved' },
@@ -30,7 +36,7 @@ async function main() {
   assert.equal(queued[0].event, failed);
 
   const completed = await emitLocalCompleted({
-    db: { get: async () => null },
+    db,
     mission: { agentId: 'worker-complete' }, unresolved: false, eventType: 'AGENT_COMPLETED',
     kind: 'LOCAL_REVIEW', detail: 'Completed', statusText: 'Local review completed',
     executionRun: { id: 'run-complete' },

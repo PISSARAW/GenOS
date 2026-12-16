@@ -170,9 +170,12 @@ function eventRunId(event) {
   return payload.executionRunId || null;
 }
 
-async function findActiveRun(db, agentId, executionRunId) {
+async function findActiveRun(db, agentId, event) {
+  const executionRunId = eventRunId(event);
   if (executionRunId) {
-    return db.get("SELECT * FROM strategy_execution_runs WHERE id = ? AND agent_id = ? AND status IN ('planned', 'running')", executionRunId, agentId);
+    const row = await db.get("SELECT * FROM strategy_execution_runs WHERE id = ? AND agent_id = ? AND status IN ('planned', 'running', 'awaiting_approval')", executionRunId, agentId);
+    if (row?.status === 'awaiting_approval' && !require('./strategyApprovalEvents').accepts(event)) return null;
+    return row;
   }
   return db.get("SELECT * FROM strategy_execution_runs WHERE agent_id = ? AND status IN ('planned', 'running') ORDER BY created_at DESC LIMIT 1", agentId);
 }
@@ -326,7 +329,7 @@ async function recordExecutionEvent(db, agentId, event) {
 }
 
 async function recordAuthorizedEvent(db, agentId, event) {
-  const row = await findActiveRun(db, agentId, eventRunId(event));
+  const row = await findActiveRun(db, agentId, event);
   if (!row) return null;
   event = await require('./missionEnvelopeAuthority').guardEvent(db, { runId: row.id, agentId, event });
   const outcome = await resolveRunOutcome(db, row, { agentId, event });

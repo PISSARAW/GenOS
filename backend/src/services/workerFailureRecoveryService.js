@@ -5,7 +5,7 @@ const MAX_RECOVERY_ATTEMPTS = 3;
 
 function compact(value, max = 4000) {
   const text = String(value || '').trim();
-  return text.length <= max ? text : text.slice(0, max - 1) + '...';
+  return text.length <= max ? text : text.slice(0, max - 3) + '...';
 }
 
 const FAILURE_PATTERNS = Object.freeze([

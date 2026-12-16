@@ -6,6 +6,8 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 
 const related = [
+  'test_strategy_production_context.js',
+  'test_worker_approval_lifecycle.js',
   'test_topology_orchestrator_dispatch_members.js', 'test_self_model_service.js',
   'test_core_self_boundary.js', 'test_embodied_perception_adapters.js',
   'test_effector_inventory.js', 'test_epistemic_persistence.js',
