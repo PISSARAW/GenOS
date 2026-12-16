@@ -3,6 +3,7 @@ const path = require('node:path');
 
 const tests = [
   'test_telemetry_numeric_budgets.cjs',
+  'test_parent_phase_runtime.cjs',
   'test_gqel_codex_runtime.cjs',
   'test_autonomy_mutation_phases.cjs',
   'test_worker_inference_limits.cjs',

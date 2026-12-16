@@ -21,7 +21,7 @@ async function main() {
     assert.equal(event.payload.credentials, '[REDACTED]');
     for (const value of event.payload.untrusted) assert.equal(Object.values(value)[0], '[REDACTED]');
     assert.equal((await telemetry.flush(10000)).flushed, true);
-    const stored = await world.db.get('SELECT payload_json FROM telemetry_events WHERE id=?', event.id);
+    const stored = await world.db.get('SELECT payload_json FROM telemetry_events WHERE event_id=?', event.id);
     assert(stored, 'the real persistence path must retain the event');
     const payload = JSON.parse(stored.payload_json);
     assert.deepEqual(payload.budget, original.budget);

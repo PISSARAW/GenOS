@@ -32,6 +32,12 @@ récupérations en attente et réservations incompatibles. Les runs et reçus
 restent conservés. Aucun endpoint ni droit de spawn du sous-orchestrateur
 n'est ajouté.
 
+Le garage peut déjà avoir remis en `idle` un worker dont le reçu est accepté.
+La lecture et la libération d'une phase admettent cet état après les mêmes
+contrôles du dernier run et de son reçu ; la libération est alors idempotente.
+L'adaptateur attend la clôture de la réservation durable avant de consommer
+le rapport. Un état `idle` sans reçu valide ne suffit jamais à valider une phase.
+
 `unresolved` devient une absence de preuve reconnue, classée `unresolved_task`
 avec les incertitudes conservées dans le motif. Elle reste un échec au sens du
 contrôle de réussite et entre dans la récupération bornée existante. Elle ne

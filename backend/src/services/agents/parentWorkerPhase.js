@@ -13,9 +13,9 @@ async function assertCompleted(db, request) {
       AND m.orchestrator_agent_id = a.parent_agent_id AND m.status = 'active'
       AND a.execution_mode = 'worker'`, request.workerId, request.parentId, request.missionId);
   if (!worker) fail('PHASE_PARENT_OR_MISSION_MISMATCH');
-  if (worker.status !== 'completed') fail('PHASE_NOT_COMPLETED');
+  if (!['completed', 'idle'].includes(worker.status)) fail('PHASE_NOT_COMPLETED');
   if (worker.runtime_pid || worker.is_apoptotic) fail('PHASE_WORKER_NOT_QUIESCENT');
-  return assertRun(db, request);
+  return { ...await assertRun(db, request), workerStatus: worker.status };
 }
 
 async function assertRun(db, request) {
@@ -62,9 +62,10 @@ async function release(db, request) {
   if (!request?.workerId || !request.parentId || !request.runId || !request.missionId) fail('PHASE_IDENTITY_REQUIRED');
   return withTransaction(db, async () => {
     const run = await assertCompleted(db, request);
-    if (!await garage.enterIdleState(db, request.workerId, request.parentId)) fail('PHASE_IDLE_TRANSITION_REFUSED');
+    const alreadyIdle = run.workerStatus === 'idle';
+    if (!alreadyIdle && !await garage.enterIdleState(db, request.workerId, request.parentId)) fail('PHASE_IDLE_TRANSITION_REFUSED');
     return { workerId: request.workerId, runId: run.id, status: 'idle',
-      phaseCompleted: true, scientificResultVerified: false };
+      phaseCompleted: true, alreadyIdle, scientificResultVerified: false };
   });
 }
 
