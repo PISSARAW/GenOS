@@ -52,7 +52,9 @@ async function wait(group) {
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
     const snapshot = await polling.poll(group.db, { agentId: group.workerId, startedAt: Date.now() }, 0);
-    if (!snapshot.retry && polling.terminalReady(snapshot.agents, snapshot.trinityWorlds, group.workerId)) return;
+    const claim = await group.db.get(`SELECT request_id FROM garage_queue WHERE worker_id=?
+      AND status IN ('queued','claimed','running') LIMIT 1`, group.workerId);
+    if (!snapshot.retry && !claim && polling.terminalReady(snapshot.agents, snapshot.trinityWorlds, group.workerId)) return;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   throw new Error('Native phase did not settle within the fixture deadline.');

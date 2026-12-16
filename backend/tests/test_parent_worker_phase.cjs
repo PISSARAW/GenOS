@@ -84,7 +84,7 @@ async function qualify(ctx) {
   assert.equal(released.scientificResultVerified, false);
   const run = await execution.getRun(ctx.db, request.runId);
   assert.equal(run.status, 'completed', 'rearming preserves the settled run');
-  await assert.rejects(phase.release(ctx.db, request), { code: 'PHASE_NOT_COMPLETED' });
+  assert.equal((await phase.release(ctx.db, request)).alreadyIdle, true);
   const reservation = await require('../src/services/workerGarageService').reserveSlot(ctx.db, {
     orchestratorId: request.parentId, workerId: request.workerId, name: 'Next phase',
     role: 'sub_orchestrator', mission: 'Synthesize parent-returned hypotheses.'
