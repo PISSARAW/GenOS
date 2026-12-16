@@ -18,6 +18,7 @@ function prepareDispatchPolicy(input = {}) {
   const memberCount = declaredMemberCount(mission, plan, input.members);
   if (memberCount < plan.minMembers) throw coded(`Variant '${plan.variant}' requires at least ${plan.minMembers} members.`, 'ATEAM_VARIANT_TEAM_TOO_SMALL');
   const members = applyMemberPolicy(attachStageContracts(input.members || [], mission), plan);
+  bindOperationalOwners(members, mission, plan.variant);
   const graph = compileWorkGraph({ teamRunId: input.teamRunId, members });
   const boundaries = assessBoundaries(graph, members);
   const budget = allocateBudget(input.totalBudget, members, graph);
@@ -28,6 +29,20 @@ function prepareDispatchPolicy(input = {}) {
     boundarySpanners: assignBoundarySpanners(boundaries.interfaces, members), budgetAllocation: budget
   };
   return { members: attachVariantInstructions(attachBudgets(members, budget), policy), policy };
+}
+
+function bindOperationalOwners(members, mission, variant) {
+  if (!['incident_command', 'relay_team'].includes(variant)) return;
+  const aliases = new Map();
+  for (const [index, member] of members.entries()) {
+    const memberId = member.memberId || member.agentId || member.workerId || require('node:crypto').randomUUID();
+    members[index] = { ...member, memberId };
+    const alias = memberDomain(member);
+    aliases.set(alias, aliases.has(alias) ? null : memberId);
+  }
+  if (variant !== 'incident_command') return;
+  const roles = Object.entries(mission.incidentRoles || {});
+  mission.incidentRoles = Object.fromEntries(roles.map(([role, owner]) => [role, aliases.get(owner) || owner]));
 }
 
 function selectionEvidence(mission, plan) {
@@ -66,7 +81,8 @@ function attachStageContracts(members, mission) {
 
 function variantRuntime({ mission, plan, members, boundaries }) {
   const runtime = { phases: [], commanderMemberId: null, authorityMatrix: null, multiteamPlan: null };
-  if (['tiger_team', 'incident_command'].includes(plan.variant)) runtime.commanderMemberId = chooseCommander(members);
+  if (plan.variant === 'tiger_team') runtime.commanderMemberId = chooseCommander(members);
+  if (plan.variant === 'incident_command') runtime.commanderMemberId = mission.incidentRoles?.commander;
   if (plan.variant === 'matrix_team') runtime.authorityMatrix = matrixAuthority(mission);
   if (plan.variant === 'multiteam' && Array.isArray(mission.teams)) {
     runtime.multiteamPlan = composeMultiteam({ teams: mission.teams, contracts: mission.interTeamContracts, limits: mission.multiteamLimits });

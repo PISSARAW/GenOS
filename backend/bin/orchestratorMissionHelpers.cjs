@@ -198,9 +198,10 @@ function missionWorkspaceOptions(request) {
 }
 
 function specializationOptions(request) {
-  const keys = ['teams', 'stageContracts', 'decisionAuthorities', 'interTeamContracts', 'multiteamLimits',
-    'trinityModels', 'trinitySequential', 'trinityRecursiveBudgetTokens'];
+  const { specialization } = require('../src/services/agentRuntimeAdapter/missionVariantDispatch');
+  const keys = ['trinityModels', 'trinitySequential', 'trinityRecursiveBudgetTokens'];
   return {
+    ...specialization(request, 'a_team'), ...specialization(request, 'biocenose'),
     ...Object.fromEntries(keys.filter(key => request[key] !== undefined).map(key => [key, request[key]])),
     trinityExperimentalDesign: request.trinityExperimentalDesign || request.experimental_design || request.experimentalDesign,
     trinityJury: request.trinityJury || request.trinity_jury,

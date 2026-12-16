@@ -30,6 +30,9 @@ const providers = {
     ecosystem_observer: 'biomimetique/biome_ecosystem_observer'
   },
   biocenose: {
+    generator: 'biomimetique/biocenose_independent_solver',
+    reviewer: reviewers,
+    verifier: 'biomimetique/biocenose_consensus_observer',
     community_facilitator: 'biomimetique/biocenose_community_facilitator',
     independent_solver: 'biomimetique/biocenose_independent_solver',
     adversarial_reviewer: reviewers,

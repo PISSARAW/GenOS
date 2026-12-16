@@ -158,6 +158,48 @@
               "type": "object"
             }
           },
+          "worker_roster": {
+            "type": "object",
+            "description": "Exact worker/task cardinality and type-selection policy. all_registered requires at least one slot for every registered worker kind.",
+            "properties": {
+              "agent_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64
+              },
+              "types": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "all_registered",
+                      "explicit",
+                      "allowlist",
+                      "mix"
+                    ]
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "quotas": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
           "worker_assignments": {
             "type": "object",
             "description": "Optional per-role runtime and method contracts. Use a registered methodId such as dynamic_programming or evolutionary_search, or declare requiredCapabilities for a custom method.",
@@ -383,6 +425,24 @@
             "type": "string",
             "description": "Optional variant selection for the mission proposal; does not apply a morphogenesis transition."
           },
+          "executionBudget": {"type":"object","properties":{"tokens":{"type":"integer","minimum":1}}},
+          "configuration": {"type":"object","description":"Topology session inputs such as shared fields, regions, contracts or human nuclei. No permissions are granted."},
+          "fitContext": {"type":"object","properties":{"capabilities":{"type":"array","items":{"type":"string"}},"localEngineAvailable":{"type":"boolean"},"immunePlaneAvailable":{"type":"boolean"},"successionAvailable":{"type":"boolean"}},"additionalProperties":false},
+          "trinityModels": {"type":"array","items":{"type":"string","minLength":1}},
+          "trinityJury": {"type":"object"},
+          "trinityAdaptiveBudget": {"type":"object"},
+          "trinityQD": {"type":"object"},
+          "teams": {"type":"array","items":{"type":"object"}},
+          "interTeamContracts": {"type":"array","items":{"type":"object"}},
+          "decisionAuthorities": {"type":"array","items":{"type":"object"}},
+          "urgentMandate": {"type":"object"},
+          "incidentRoles": {"type":"object"},
+          "sitrepIntervalMinutes": {"type":"number","exclusiveMinimum":0},
+          "operationalObjectives": {"type":"array","items":{"type":"string"}},
+          "handoffSummary": {"type":"string"},
+          "evidenceRefs": {"type":"array","items":{"type":"string"}},
+          "questionType": {"type":"string"},
+          "memberCandidates": {"type":"array","items":{"type":"object"}},
           "scenarios": {
             "type": "array",
             "items": {

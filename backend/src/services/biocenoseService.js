@@ -221,6 +221,7 @@ function composeSelectedCommunity(goal, options, selected) {
     members: formation.members,
     formation: formation.metrics,
     variant: selected.variant.name,
+    variantPolicy: selected.variant,
     variantSelection: selected.variant.selection
   };
 }

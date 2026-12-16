@@ -23,6 +23,11 @@ for (const name of ['genos_orchestrate', 'genos_topology_session', 'genos_diagno
 const diagnosisSchema = tools.find((tool) => tool.name === 'genos_diagnose').inputSchema;
 assert.deepEqual(diagnosisSchema.properties.hypotheses.items.required, ['statement']);
 const orchestrate = tools.find((tool) => tool.name === 'genos_orchestrate');
+const validateMission = ajv.compile(orchestrate.inputSchema);
+assert.ok(validateMission({ mission: 'Release', topologyId: 'a_team', variantId: 'tiger_team',
+  urgentMandate: { scope: 'API', timeboxMinutes: 45, stopCriteria: ['tests pass'] } }));
+assert.ok(!validateMission({ mission: 'Compare', trinityModels: 'one route' }));
+assert.ok(!validateMission({ mission: 'Compare', fitContext: { hostAuthority: 'granted' } }));
 for (const field of ['topologyId', 'variantId']) {
   assert.equal(orchestrate.inputSchema.properties[field].type, 'string');
   assert.match(orchestrate.inputSchema.properties[field].description, /does not apply a morphogenesis transition/);

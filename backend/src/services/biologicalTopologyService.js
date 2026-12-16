@@ -72,8 +72,7 @@ function composeATeam({ mission, options = {} }) {
   });
   const dispatch = require('./aTeam/dispatchPolicyService').prepareDispatchPolicy({
     mission: { goal: mission, variant: options.variantId || options.variant,
-      teams: options.teams, stageContracts: options.stageContracts, decisionAuthorities: options.decisionAuthorities,
-      interTeamContracts: options.interTeamContracts, multiteamLimits: options.multiteamLimits }, members
+      ...require('./agentRuntimeAdapter/missionVariantDispatch').specialization(options, 'a_team') }, members
   });
   return {
     members: dispatch.members,

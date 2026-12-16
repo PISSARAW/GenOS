@@ -5,8 +5,11 @@ function pick(source, keys) {
 }
 
 function specialization(mission, topology) {
+  if (topology === 'biocenose') return pick(mission, ['questionType', 'population', 'memberCandidates']);
   if (topology === 'a_team') {
-    return pick(mission, ['teams', 'stageContracts', 'decisionAuthorities', 'interTeamContracts', 'multiteamLimits']);
+    return pick(mission, ['teams', 'stageContracts', 'decisionAuthorities', 'interTeamContracts', 'multiteamLimits',
+      'urgentMandate', 'incidentRoles', 'sitrepIntervalMinutes', 'operationalObjectives', 'phases',
+      'handoffSummary', 'handoffState', 'artifactRefs', 'evidenceRefs']);
   }
   if (topology === 'holobionte') {
     return { variantCapabilities: pick(mission.fitContext,
