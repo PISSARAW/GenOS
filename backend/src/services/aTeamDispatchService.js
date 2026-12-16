@@ -101,12 +101,9 @@ async function dispatchTeam({ db, context, parent, launchWorker }) {
   const activeRun = await advanceRunToExecution(db, canonical.run);
   const execution = await aTeamRuntime.claimExecution({ db, teamRunId: activeRun.teamRunId, ownerId: context.orchestratorId });
   if (!execution.claimed) return existingRunResponse(context, { run: execution.run }, setup.team);
-  try {
-    return await launchDispatch({ setup, activeRun: execution.run, runnerToken: execution.token, context, parent, launchWorker });
-  } catch (error) {
-    await aTeamRuntime.releaseExecution({ db, teamRunId: activeRun.teamRunId, token: execution.token });
-    throw error;
-  }
+  return require('./aTeam/execution/dispatchAttemptService').run({ db,
+    teamRunId: activeRun.teamRunId, token: execution.token, orchestratorId: context.orchestratorId },
+  () => launchDispatch({ setup, activeRun: execution.run, runnerToken: execution.token, context, parent, launchWorker }));
 }
 
 async function prepareDispatch({ db, context }) {

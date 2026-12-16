@@ -1,5 +1,7 @@
 # Décisions d'architecture (ADR)
 
+- [Clôture d'un échec de lancement initial A-Team](2026-12-12-cloture-echec-lancement-ateam.md).
+
 - [Attente d'approbation et événements de cycle du worker](2026-12-12-attente-approbation-worker.md).
 
 - [Citations indexées dans les relectures GQEL](2026-11-05-citations-indexees-relectures-gqel.md) — index bornés, citations exactes et compatibilité des formats.
@@ -1003,6 +1005,7 @@ de gouvernance de GenOS impose un ADR pour toute modification d'architecture
 | [2026az](2026-11-05-rejeu-preuves-creatives.md) | Rejeu des preuves pour les livrables créatifs | Voir le fichier | -- | -- |
 | [2026ba](2026-11-14-isolation-processus-runner-frontieres.md) | Isolation du processus des frontières comportementales | Accepté | 2026-11-14 | sécurité, exécution locale, preuves de code |
 | [2026bb](2026-12-12-attente-approbation-worker.md) | Attente d'approbation et événements de cycle du worker | Voir le fichier | -- | -- |
+| [2026bc](2026-12-12-cloture-echec-lancement-ateam.md) | Clôture d'un échec de lancement initial A-Team | Voir le fichier | -- | -- |
 
 Le dossier [GNS](../01-concepts/gns.md) s'appuie sur les décisions existantes :
 [socle opérationnel](2026-11-02-systeme-nerveux-operationnel.md),
