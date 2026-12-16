@@ -8,6 +8,33 @@ function sandboxUnavailable(message) {
   return Object.assign(new Error(message), { code: 'TEST_SANDBOX_UNAVAILABLE' });
 }
 
+function pinnedImage() {
+  const image = String(process.env.GENOS_TEST_SANDBOX_IMAGE || '');
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._/:\-]*@sha256:[a-f0-9]{64}$/.test(image)) {
+    throw sandboxUnavailable('Code execution requires GENOS_TEST_SANDBOX_IMAGE pinned by sha256; host execution is disabled.');
+  }
+  return image;
+}
+
+async function assertSandboxReady() {
+  const image = pinnedImage();
+  const run = require('node:util').promisify(require('node:child_process').execFile);
+  const env = { ...require('./sandboxExecutor').buildIsolatedEnv(), ...dockerLauncherEnv() };
+  const options = { timeout: 10000, windowsHide: true, env };
+  try {
+    const info = await run('docker', ['info', '--format', '{{.OSType}}'], options);
+    if (info.stdout.trim() !== 'linux') throw sandboxUnavailable('A Linux engine is required.');
+  } catch {
+    throw Object.assign(new Error('Linux Docker engine unavailable.'), { code: 'TEST_SANDBOX_ENGINE_UNAVAILABLE' });
+  }
+  try {
+    const local = await run('docker', ['image', 'inspect', '--format', '{{.Id}}', image], options);
+    if (!/^sha256:[a-f0-9]{64}$/.test(local.stdout.trim())) throw sandboxUnavailable('Invalid local image.');
+  } catch {
+    throw Object.assign(new Error('Pinned sandbox image unavailable locally.'), { code: 'TEST_SANDBOX_IMAGE_UNAVAILABLE' });
+  }
+}
+
 function dockerLauncherEnv() {
   const keys = ['HOME', 'USERPROFILE', 'DOCKER_CONFIG', 'DOCKER_CONTEXT',
     'DOCKER_HOST', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH'];
@@ -30,10 +57,7 @@ function testCommandInvocation(command, cwd) {
   const [program, ...args] = command.split(/\s+/);
   if (program === 'echo') return { program: process.execPath,
     args: ['-e', 'process.stdout.write(process.argv.slice(1).join(" "))', ...args], cleanup: async () => {} };
-  const image = String(process.env.GENOS_TEST_SANDBOX_IMAGE || '');
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._/:\-]*@sha256:[a-f0-9]{64}$/.test(image)) {
-    throw sandboxUnavailable('Code execution requires GENOS_TEST_SANDBOX_IMAGE pinned by sha256; host execution is disabled.');
-  }
+  const image = pinnedImage();
   const source = path.resolve(cwd);
   if (/[\r\n,]/.test(source)) throw sandboxUnavailable('Snapshot path cannot be safely mounted.');
   const name = `genos-test-${crypto.randomUUID()}`;
@@ -52,4 +76,4 @@ function testCommandInvocation(command, cwd) {
   };
 }
 
-module.exports = { testCommandInvocation };
+module.exports = { testCommandInvocation, assertSandboxReady };

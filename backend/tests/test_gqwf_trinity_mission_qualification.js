@@ -1,6 +1,8 @@
 'use strict';
 
 process.env.GENOS_DISABLE_DOTENV = '1';
+const expectMissingImage = process.argv.includes('--expect-missing-image');
+if (expectMissingImage) delete process.env.GENOS_TEST_SANDBOX_IMAGE;
 process.env.GENOS_GVX_LEDGER_HMAC_SECRET = 'gqwf-trinity-qualification-test-only';
 
 const assert = require('node:assert/strict');
@@ -75,13 +77,14 @@ function claimPlans() {
   ].map((claim) => ({ claim, commandIds: ['npm-test'] }));
 }
 
-async function createWorkspace(db, root, answer) {
+async function createWorkspace(db, root) {
   const source = path.join(root, 'workspace');
   await fs.mkdir(source);
-  await fs.writeFile(path.join(source, 'answer.txt'), answer);
+  const methods = { experimental: experimentMethod(), planned: nicheMethod(), adaptive: adaptiveMethod() };
+  await fs.writeFile(path.join(source, 'methods.json'), JSON.stringify(methods));
   await fs.writeFile(path.join(source, 'package.json'), JSON.stringify({ private: true,
     scripts: { test: 'node test.js' } }));
-  await fs.writeFile(path.join(source, 'test.js'), "const fs=require('node:fs');if(fs.readFileSync('answer.txt','utf8')!=='42\\n')process.exit(1);\n");
+  await fs.copyFile(path.join(__dirname, 'helpers/trinityScheduleCheck.cjs'), path.join(source, 'test.js'));
   await db.run("INSERT INTO organizations (id, name) VALUES ('gqwf-qual-org', 'GQWF qualification')");
   await db.run(`INSERT INTO projects (id, organization_id, name)
     VALUES ('gqwf-qual-project', 'gqwf-qual-org', 'GQWF qualification')`);
@@ -207,14 +210,28 @@ async function assertEscalatedComparison(db, result) {
   assert.equal(comparison.canMerge, false, JSON.stringify(comparison));
   assert.equal(comparison.outcome, 'ESCALATE_EXPERIMENT');
   assert.equal(comparison.reason, 'required_evidence_vector_or_provenance_missing');
-  assert.equal(comparison.crossExamination.status, 'complete');
-  assert.ok(comparison.crossExamination.worlds
-    .every((world) => world.status === 'verified' && world.receipts.length === 1));
+  assertExamination(comparison.crossExamination);
   assert.ok(Number.isFinite(comparison.bestScore));
   assert.equal(comparison.promotion.promoted, false);
   const experiment = await db.get('SELECT status, decision_json FROM trinity_experiments WHERE mission_id = ?', result.experimentId);
   assert.equal(experiment.status, 'escalated');
   assert.equal(JSON.parse(experiment.decision_json).outcome, 'ESCALATE_EXPERIMENT');
+}
+
+function assertExamination(examination) {
+  assert.equal(examination.worlds.length, 3);
+  if (expectMissingImage) {
+    assert.equal(examination.status, 'partial');
+    for (const world of examination.worlds) {
+      assert.equal(world.status, 'unresolved');
+      assert.equal(world.reason, 'TEST_SANDBOX_UNAVAILABLE');
+      assert.deepEqual(world.receipts, []);
+    }
+    return;
+  }
+  const reasons = examination.worlds.map(world => world.reason || world.status);
+  assert.equal(examination.status, 'complete', 'Independent verification: ' + reasons.join(', '));
+  assert.ok(examination.worlds.every(world => world.status === 'verified' && world.receipts.length === 1));
 }
 
 async function assertMissionProofBoundary(db, input) {
@@ -241,7 +258,7 @@ async function qualify(root) {
   let db = await database.getDatabase(dbPath);
   const workers = [];
   try {
-    const source = await createWorkspace(db, root, '42\n');
+    const source = await createWorkspace(db, root);
     const mission = await runMission(db, source, 'mission-three-worker-promotion');
     workers.push(...mission.workers);
     await require('../src/services/garageRuntimeService').stop(db);
@@ -251,7 +268,9 @@ async function qualify(root) {
     db = await database.getDatabase(dbPath);
     const replay = await db.get('SELECT status, decision_json FROM trinity_experiments WHERE mission_id = ?', mission.experimentId);
     assert.equal(replay.status, 'escalated');
-    assert.equal(JSON.parse(replay.decision_json).outcome, 'ESCALATE_EXPERIMENT');
+    const decision = JSON.parse(replay.decision_json);
+    assert.equal(decision.outcome, 'ESCALATE_EXPERIMENT');
+    assertExamination(decision.crossExamination);
     await assertPublishers(db, mission);
   } finally {
     await telemetry.flush(10000);
@@ -276,7 +295,8 @@ async function main() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'gqwf-trinity-qualification-'));
   try { await qualify(root); }
   finally { await fs.rm(root, { recursive: true, force: true }); }
-  console.log('GQWF Trinity three-worker run, native SYNAPSE parent lineage, independent claim checks, fail-closed comparison and restart: PASS');
+  if (expectMissingImage) console.log('Trinity missing sandbox, zero verified claims, escalation and restart: PASS');
+  else console.log('GQWF Trinity three-worker run, native SYNAPSE parent lineage, independent claim checks, fail-closed comparison and restart: PASS');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

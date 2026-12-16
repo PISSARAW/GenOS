@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { runIsolated } = require('../src/services/sandboxExecutor');
 const { runInSnapshot } = require('../src/services/workspaceSnapshotRun');
-const { testCommandInvocation } = require('../src/services/testCommandSandbox');
+const { testCommandInvocation, assertSandboxReady } = require('../src/services/testCommandSandbox');
 
 async function main() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'genos-host-boundary-'));
@@ -28,6 +28,7 @@ async function main() {
     await assert.rejects(runIsolated({ command: 'npm test', cwd: workspace, env: { PATH: workspace } }),
       { code: 'TEST_SANDBOX_ENV_FORBIDDEN' });
     assert.equal(invocation.program, 'docker');
+    assert.ok(invocation.args.includes('--pull=never'));
     assert.ok(invocation.args.includes('--network=none'));
     assert.ok(invocation.args.includes('--read-only'));
     assert.ok(invocation.args.includes('--cap-drop=ALL'));
@@ -36,6 +37,7 @@ async function main() {
     for (const image of ['node:latest', '--privileged', 'node@sha256:invalid']) {
       process.env.GENOS_TEST_SANDBOX_IMAGE = image;
       assert.throws(() => testCommandInvocation('npm test', workspace), { code: 'TEST_SANDBOX_UNAVAILABLE' });
+      await assert.rejects(assertSandboxReady(), { code: 'TEST_SANDBOX_UNAVAILABLE' });
     }
     console.log('Daybreak host-script canary remains untouched; sandbox absence fails closed; safe echo succeeds.');
   } finally {

@@ -79,6 +79,7 @@ function assertIndependentReceipt(input) {
 async function verifyOne(input) {
   const { claim, commandId, candidate, sourceAgentId, report } = input;
   const commandInfo = await diagnostics.resolveWorkspaceTestCommand(candidate.candidateWorkspaceId, commandId);
+  await require('./testCommandSandbox').assertSandboxReady();
   const verifierWorkspaceId = `trinity_verify_${crypto.randomBytes(10).toString('hex')}`;
   let verifierRoot;
   try {
@@ -89,12 +90,16 @@ async function verifyOne(input) {
     const resultId = `trinity-claim-${crypto.randomBytes(10).toString('hex')}`;
     const antigen = buildAntigen({ id: resultId, claim, digest, sourceAgentId, sourceWorkspaceId: candidate.candidateWorkspaceId, report });
     const verifier = buildVerifier({ id: `${resultId}:${commandId}`, command: commandInfo.command, cwd: verifierRoot, workspaceId: verifierWorkspaceId });
+    const executionRoot = require('node:fs').realpathSync(verifier.test.cwd);
+    if (!require('./workspaceRegistry').isPathWithinRoot(verifierRoot, executionRoot)) {
+      throw Object.assign(new Error('Verifier command leaves the cloned workspace.'), { code: 'TRINITY_VERIFIER_PATH_INVALID' });
+    }
     const output = await verifierBridge.executeVerifierWorkers(antigen, [verifier], {
       timeoutMs: 120000, allowedWorkspaceRoot: verifierRoot });
     const trustedDigests = verifierTrust.resolveTrustedVerifierDigests({});
     const receipt = assertIndependentReceipt({
       result: output.results[0], expectedId: resultId, digest, trustedDigests,
-      sourceAgentId, sourceWorkspaceId: candidate.candidateWorkspaceId, verifierWorkspaceId: verifierRoot
+      sourceAgentId, sourceWorkspaceId: candidate.candidateWorkspaceId, verifierWorkspaceId: executionRoot
     });
     return {
       claim: claimKey(claim), commandId, verifierWorkspaceHash: cloneHash,
