@@ -1397,13 +1397,13 @@
       "name": "genos_change_strategy",
       "category": "Orchestration",
       "risk": "Amber",
-      "description": "Switch active strategy portfolio at any runtime decision gate based on empirical evidence.",
+      "description": "For a worker, persist a bounded local strategy selection in its active mission without modifying the parent portfolio or executing the selected algorithm. For an orchestrator, switch its active strategy portfolio based on empirical evidence.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "strategy": {
             "type": "string",
-            "description": "Requested primary strategy identifier; eligibility may cause a different selection."
+            "description": "Worker: an assigned local strategy identifier. Orchestrator: requested primary strategy; eligibility may cause a different selection."
           },
           "reason": {
             "type": "string",
@@ -1411,7 +1411,7 @@
           },
           "orchestrator_id": {
             "type": "string",
-            "description": "Owning orchestrator whose strategy portfolio may change."
+            "description": "Owning orchestrator. Worker calls remain local to the authenticated worker and do not modify this parent's portfolio."
           },
           "need": {
             "type": "string",

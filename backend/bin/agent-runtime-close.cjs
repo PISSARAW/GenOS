@@ -45,7 +45,7 @@ async function handleRuntimeClose(ctx) {
       process.exitCode = 1;
       await new Promise((resolve) => process.stdout.write('', resolve));
       cleanup();
-      process.exit(1);
+      return;
     }
   } else {
     await handleRuntimeFailure(ctx);
@@ -53,7 +53,6 @@ async function handleRuntimeClose(ctx) {
   applyDefaultExitCode(code, signal);
   await settlePendingConscience(pendingConscienceOp);
   cleanup();
-  process.exit(process.exitCode);
 }
 
 async function handleBudgetStop(ctx, budgetStopped) {
@@ -63,7 +62,6 @@ async function handleBudgetStop(ctx, budgetStopped) {
   await new Promise((resolve) => process.stdout.write('', resolve));
   process.exitCode = 1;
   cleanup();
-  process.exit(1);
 }
 
 async function persistConscience(ctx, code) {
@@ -98,7 +96,7 @@ async function handleSuccessfulReport(ctx) {
   }
   report.author = report.author || { name: agentName, meaning: nameMeaning, role: mission.role };
   if (typeof report.artifactText === 'string') report.artifactText = immune.chaperoneAgentOutput(report.artifactText, { prompt: mission.prompt }).purifiedText;
-  if (!(await validateDossierInfluence(ctx, report))) return false;
+  if (!(await require('./codex-worker-contract.cjs').validateFinalReport(ctx, report, validateDossierInfluence))) return false;
   const evidenceBlocker = await emitUnverifiedClaims(ctx, report);
   emit({ eventType: 'EVIDENCE_REPORT', action: 'VERIFY_CLAIMS', detail: 'Validated the agent final evidence report.', payload: report });
   const classified = workerRecovery.classifyFinalReport(report, isWorker);

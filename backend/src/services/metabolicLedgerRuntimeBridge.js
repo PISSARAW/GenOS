@@ -136,6 +136,12 @@ function providerFrom(model) {
 
 function runtimeMeasurements(ctx, finishedAtMs = Date.now()) {
   const measurements = {};
+  if (ctx.experimentalBudgetUsage && !ctx.tokenUsageUnknown) {
+    const usage = ctx.experimentalBudgetUsage;
+    measurements.inputTokens = metric(usage.inputTokens, 'exact');
+    measurements.outputTokens = metric(usage.outputTokens, 'exact');
+    measurements.cacheReadTokens = metric(usage.cachedInputTokens, 'exact');
+  }
   if (ctx.tokenUsageUnknown) {
     measurements.billableTokens = metric(null, 'unavailable', {
       reason: 'runtime emitted malformed or incomplete token usage'

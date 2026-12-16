@@ -12,6 +12,16 @@ assert.equal(bounded.timeoutMs, 540000);
 assert.equal(bounded.executionBudget.tokens, 8000);
 assert.equal(bounded.executionBudget.cpuMs, 540000);
 
+for (const workerKind of ['sub_orchestrator', 'specialist']) {
+  const specialtyNiche = workerKind === 'specialist' ? 'king-and-queen endgames' : undefined;
+  assert.equal(buildWorkerContract(workerKind, { specialtyNiche }).resources.maxTokens, 8000);
+  const workerContract = buildWorkerContract(workerKind, { specialtyNiche, workerTokenLimit: 65536 });
+  assert.equal(workerContract.resources.maxTokens, 32768);
+  const mission = { workerKind, workerContract };
+  assert.equal(applyWorkerRuntimeLimits(mission, { tokens: 20000, latencyMs: 300000 }).tokens, 20000);
+  assert.equal(applyWorkerRuntimeLimits(mission, { tokens: 65536, latencyMs: 300000 }).tokens, 32768);
+}
+
 const forensic = buildWorkerContract('forensic_worker');
 assert.equal(forensic.resources.maxCpuMs, forensic.resources.maxTimeMs,
   'model workers can use their full runtime window as aggregate process-tree CPU');

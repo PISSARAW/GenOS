@@ -9,7 +9,8 @@ function nativeFinalRequired(ctx) {
 function assertNativeFinalExecutor(ctx) {
   if (!nativeFinalRequired(ctx)) return;
   const continuous = ctx.normalizedMission.continuousExecution?.mode;
-  if (!require('../agentRuntimeExecutable').isLocalRuntime(ctx.executable)
+  if ((!require('../agentRuntimeExecutable').isLocalRuntime(ctx.executable)
+      && !require('./qualityCodexRoute').supported(ctx.normalizedMission))
     || ['control', 'observe'].includes(continuous)) {
     throw fail('GQEL_EXECUTOR_UNSUPPORTED', 'Global quality requires the native local final-artifact execution path; this resolved executor has no equivalent GQEL driver.');
   }
@@ -45,6 +46,7 @@ function executionEntrypoint(ctx, resolveOther) {
 
 function earlyWorker(ctx) {
   if (nativeFinalRequired(ctx)) return false;
+  if (ctx.dispatchedAgent.execution_mode === 'worker' && require('./qualityCodexRoute').supported(ctx.normalizedMission)) return true;
   return require('../agentRuntimeAdapter/missionLease').isInProcessWorker(ctx.dispatchedAgent, ctx.normalizedMission, ctx.executable);
 }
 

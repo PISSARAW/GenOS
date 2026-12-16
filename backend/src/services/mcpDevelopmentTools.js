@@ -68,6 +68,7 @@ async function runPrimitiveTool(name, args) {
 async function executeDevelopmentTool(name, args, context = {}) {
   assertAccess(name);
   validateInput(name, args);
+  args = await require('./mcpTrustedScope').bindTrustedInput(args, context);
   if (name === 'genos_record_decision') return recordDecision(args);
   if (STRATEGIES.has(name)) return runStrategyTool(name, args, context);
   return runPrimitiveTool(name, args);

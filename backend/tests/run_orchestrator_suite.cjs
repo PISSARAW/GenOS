@@ -12,7 +12,9 @@ const related = [
   'test_epistemic_claim_producer_migration.js',
   'test_homeostasis_continuation.js', 'test_homeostasis_durable_authority.js',
   'test_homeostasis_authority_receipts.js', 'test_mission_continuity.js',
-  'test_mission_regeneration.js', 'test_mission_identity.js', 'test_worker_runtime_completion.js'
+  'test_mission_regeneration.js', 'test_mission_identity.js', 'test_worker_runtime_completion.js',
+  'test_supervised_worker_oracle.cjs', 'test_development_text_arguments.cjs',
+  'test_ateam_experimental_budget_scope.cjs'
 ];
 
 const discovered = fs.readdirSync(__dirname).filter((name) => /^test_(orchestrator|orchestration|autonomous_orchestration|sub_orchestrator|agent_process).*\.js$/.test(name));

@@ -20,8 +20,10 @@ function isCanonicalSynthesis(mission) {
 }
 
 async function assertSupported(mission) {
+  const experimental = require('./codex-experimental-route.cjs');
+  if (experimental.requested(mission)) return experimental.validate(mission);
   if (isCanonicalSynthesis(mission)) return;
-  if (!String(mission.modelBudgetScopeJson || '').trim()) return;
+  if (!String(mission.modelBudgetScopeJson || '').trim()) return require('./codex-budget-scope-guard.cjs').assertUnscopedAllowed(mission);
   const budgetRoute = require('../src/services/subprocessModelBudgetRoute');
   let route;
   try {

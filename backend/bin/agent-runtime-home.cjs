@@ -32,12 +32,12 @@ function setupCodexHome() {
   const isolatedAuth = path.join(isolatedCodexHome, 'auth.json');
   if (fs.existsSync(hostAuth) && !fs.existsSync(isolatedAuth)) fs.copyFileSync(hostAuth, isolatedAuth);
   const config = '[features]\nhooks = true\n';
-  persistReviewedFile(path.join(isolatedCodexHome, 'config.toml'), config, !!persistentHome);
+  persistRuntimeConfig(path.join(isolatedCodexHome, 'config.toml'), config, !!persistentHome);
   const policyHook = path.resolve(__dirname, 'genos-pre-tool-policy.cjs');
   const hookDigest = crypto.createHash('sha256').update(fs.readFileSync(policyHook)).digest('hex');
   const hooks = JSON.stringify({
     description: `Enforce the GenOS mission policy hook (sha256:${hookDigest}).`,
-    hooks: { PreToolUse: [{ matcher: '^(Bash|apply_patch)$', hooks: [{ type: 'command', command: `${JSON.stringify(process.execPath)} ${JSON.stringify(policyHook)}`, timeout: 10 }] }] }
+    hooks: { PreToolUse: [{ matcher: '.*', hooks: [{ type: 'command', command: require('./codex-hook-command.cjs').command(), timeout: 10 }] }] }
   });
   persistReviewedFile(path.join(isolatedCodexHome, 'hooks.json'), hooks, !!persistentHome);
   return { home: isolatedCodexHome, root: isolatedRuntimeRoot, temp: isolatedTemp,
@@ -53,6 +53,12 @@ function persistReviewedFile(filePath, content, verifyExisting) {
     return;
   }
   fs.writeFileSync(filePath, content, { mode: 0o600 });
+}
+
+function persistRuntimeConfig(filename, content, verifyExisting) {
+  if (verifyExisting && fs.existsSync(filename)
+      && require('./codex-reviewed-hook-config.cjs').isReviewedHookState(filename, fs.readFileSync(filename, 'utf8'))) return;
+  persistReviewedFile(filename, content, verifyExisting);
 }
 
 module.exports = { cleanup, setupCodexHome, persistReviewedFile };

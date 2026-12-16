@@ -24,7 +24,7 @@ router.post('/cherry-pick', memoryController.cherryPick);
 router.post('/counterfactual', memoryController.counterfactual);
 router.post('/vesicle', memoryController.generateVesicle);
 router.post('/ingest', requireTenantScope({ write: true }), memoryController.ingestMemory);
-router.post('/sleep', memoryController.sleepCycle);
+router.post('/sleep', requireTenantScope({ write: true }), memoryController.sleepCycle);
 router.post('/prune', memoryController.pruneSynapses);
 
 module.exports = router;

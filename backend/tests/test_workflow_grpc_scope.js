@@ -40,7 +40,7 @@ const response = () => new Promise((resolve) => service.StartWorkflow({ request:
   await new Promise((resolve) => {
     mcpService.CallTool({ request: { tool_name: 'missing-tool', arguments_json: '{}', timeout_ms: 1000 } }, (err, value) => {
       assert.ok(err, 'missing MCP tool should return a gRPC error');
-      assert.equal(err.code, 5, 'missing MCP tool should map to NOT_FOUND');
+      assert.equal(err.code, 7, 'shared-secret MCP execution must be denied before tool lookup');
       assert.equal(value, undefined);
       resolve();
     });

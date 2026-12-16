@@ -15,6 +15,15 @@ function assertNativeScope(native, context, mission) {
 
 async function validate({ db, context, parent, mission }) {
   const scope = mission.modelBudgetScope;
+  if (require('../src/services/experimentalBudgetContract').enabled(scope)) {
+    await require('../src/services/experimentalBudgetAuthority').authorize(db, {
+      mission: { ...mission, orchestratorAgentId: parent.id, missionId: context.missionId },
+      scope, budget: mission.executionBudget
+    });
+    const row = await require('../src/services/experimentalBudgetStore').rowFor(db, scope.id);
+    if (row.parent_id !== parent.id || row.mission_id !== context.missionId) throw invalid();
+    return scope;
+  }
   await require('../src/services/missionModelBudgetScope').routeBudget({ ...mission,
     orchestratorAgentId: parent.id, missionId: context.missionId }, db);
   const row = await db.get(`SELECT r.id, r.agent_id, r.status FROM strategy_execution_runs r

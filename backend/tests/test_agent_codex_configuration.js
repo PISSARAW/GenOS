@@ -2,6 +2,8 @@ const assert = require('assert');
 const { commandOptions } = require('../src/services/codexRuntimeConfiguration');
 
 assert.deepStrictEqual(commandOptions({}, {}), []);
+assert.deepStrictEqual(commandOptions({ executionMode: 'worker' }, {}),
+  ['-c', 'features.apps=false', '-c', 'features.plugins=false']);
 assert.deepStrictEqual(
   commandOptions({}, { GENOS_CODEX_MODEL: 'gpt-5.6-terra', GENOS_CODEX_REASONING_EFFORT: 'medium' }),
   ['--model', 'gpt-5.6-terra', '-c', 'model_reasoning_effort="medium"']

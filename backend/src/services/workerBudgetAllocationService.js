@@ -15,7 +15,8 @@ function splitBudget(value, index, assignments) {
 
 function buildExecutionBudget(details) {
   const { executionBudget, assignedTokens, index, assignmentCount } = details;
-  const costUsd = executionBudget?.costUsd === undefined ? undefined
+  const costUsd = require('./experimentalBudgetContract').enabled(executionBudget) ? null
+    : executionBudget?.costUsd === undefined ? undefined
     : Math.floor(Number(executionBudget.costUsd) * 1000000 / assignmentCount) / 1000000;
   const events = splitBudget(executionBudget?.events, index, assignmentCount);
   return { ...executionBudget, tokens: assignedTokens,

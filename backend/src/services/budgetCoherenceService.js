@@ -53,8 +53,12 @@ function readRoundsPool(rounds, key) {
 
 function normalizeMissionBudget(raw = {}) {
   const executionBudget = raw.executionBudget || raw;
+  const experimental = require('./experimentalBudgetContract');
+  experimental.validateMode(executionBudget);
+  if (experimental.enabled(executionBudget)) experimental.validateBudget(executionBudget);
   const tokens = parsePositiveNumber(coalesce(executionBudget.tokens, raw.tokens), 100000, 'tokens');
-  const costUsd = parsePositiveNumber(coalesce(executionBudget.costUsd, raw.costUsd), 1.0, 'costUsd');
+  const costUsd = experimental.enabled(executionBudget) ? null
+    : parsePositiveNumber(coalesce(executionBudget.costUsd, raw.costUsd), 1.0, 'costUsd');
   const latencyMs = parsePositiveNumber(coalesce(executionBudget.latencyMs, raw.latencyMs), 60000, 'latencyMs');
   const events = parsePositiveNumber(coalesce(executionBudget.events, raw.events), 100, 'events');
   const shares = resolveShares({
@@ -66,6 +70,7 @@ function normalizeMissionBudget(raw = {}) {
   const shareError = validateShareSum(shares);
   if (shareError) throw Object.assign(new Error(`Budget ${shareError}.`), { code: 'INVALID_BUDGET_SHARE' });
   return {
+    ...(experimental.enabled(executionBudget) ? { accountingMode: experimental.MODE } : {}),
     tokens,
     costUsd,
     latencyMs,

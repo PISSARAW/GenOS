@@ -110,7 +110,8 @@ function haltRuntimeImpl(ctx, ...args) {
 
 function emitTrackedImpl(ctx, ...args) {
   const [eventType, action, detail, payload = {}, severity = 'info', status] = args;
-  const eventPayload = buildTrackedEventPayload(payload, ctx.executionRun, ctx.contractRecord);
+  const eventPayload = buildTrackedEventPayload(
+    require('./agentProcessNativeOracle').evidencePayload(eventType, payload), ctx.executionRun, ctx.contractRecord);
   if (eventPayload.workerId && eventPayload.workerId !== ctx.agentId) {
     eventPayload.workerId = ctx.agentId;
   }

@@ -2,7 +2,7 @@
 
 ## Definition
 
-Le sandbox d'execution de code GenOS est un ensemble de controles qui reduisent le perimetre d'action d'un outil ou d'un agent avant, pendant et apres son execution. Il ne designe pas une unique technologie : GenOS combine une simulation VFS, un worker de correctifs locaux et un sandbox Docker pour les plugins.
+Le sandbox d'execution de code GenOS est un ensemble de controles qui reduisent le perimetre d'action d'un outil ou d'un agent avant, pendant et apres son execution. Il ne designe pas une unique technologie : GenOS combine une simulation VFS, un worker de correctifs locaux et des runners Docker pour les plugins, les tests de snapshots et les verifiers.
 
 La garantie depend donc du chemin emprunte :
 
@@ -12,10 +12,11 @@ La garantie depend donc du chemin emprunte :
 | Capsule VFS essaim (100 agents) | isoler l'espace des ouvriers de revue sans contention git | manifeste virtuel en mémoire sans clone/worktree physique |
 | Worker de code local | appliquer un petit correctif et lancer des tests autorises | politique de chemins, fichiers et commandes dans une capsule/worktree hote |
 | Plugin Docker | executer un plugin declaratif | conteneur Docker sans reseau, en lecture seule et avec quotas |
+| Tests de snapshots et verifiers AEIS | executer du code de test non fiable | conteneur sans reseau, entree en lecture seule, tmpfs de travail et quotas ; refus sans image configuree |
 
 Un worktree, une copie de repository et une allowlist sont des controles importants, mais ne sont pas a eux seuls une frontiere de securite au sens d'une VM ou d'un conteneur. Le worker local execute des binaires de l'hote avec les droits du processus GenOS. Pour traiter du code non fiable, il faut privilegier le chemin Docker, ou une VM/runner dedie administre hors de GenOS.
 
-Le replay `runInSnapshot()` ([workspaceSnapshotRun.js](../../backend/src/services/workspaceSnapshotRun.js)) partage cette limite : il copie le snapshot dans un dossier temporaire puis lance `npm test`, `pytest` ou `cargo test` via un shell système. L'allowlist borne la commande d'entrée, mais les scripts et outils du dépôt restent du code exécutable. Le runner ne fournit ni namespace/conteneur, ni filtrage réseau, ni quotas CPU, mémoire ou processus, ni confinement des lectures/écritures au dossier temporaire. Utiliser ce chemin seulement avec des dépôts de confiance ; l'évaluation d'un dépôt non fiable exige une frontière OS gérée séparément.
+Le replay `runInSnapshot()` ([workspaceSnapshotRun.js](../../backend/src/services/workspaceSnapshotRun.js)) materialise le snapshot verifie puis execute son code dans Docker. L'operateur doit fournir une image locale de confiance dans `GENOS_TEST_SANDBOX_IMAGE`, sous la forme `registre/image@sha256:<digest>`. L'image fournit `/bin/sh`, `cp` et les outils de test requis ; elle n'est jamais telechargee automatiquement. L'entree est montee en lecture seule et copiee dans un tmpfs de travail ; UID/GID 65534, reseau desactive, racine en lecture seule, capacites retirees et quotas bornent l'execution. Sans configuration valide, l'appel echoue avec `TEST_SANDBOX_UNAVAILABLE` sans repli hote. Seul `echo`, implemente par une expression Node fixe, reste local. Voir l'[ADR du 6 decembre 2026](../adr/2026-12-06-confiner-tests-et-autorite-mcp.md).
 
 Les termes biologiques employes ailleurs dans GenOS decrivent des politiques de supervision. Ils ne remplacent ni l'isolation de l'OS, ni la gestion des identites, ni une revue humaine.
 
@@ -42,6 +43,7 @@ flowchart TD
     P -->|proposition JSON de patch| W[Local Code Worker]
     P -->|operation fichier simulee| V[VFS en memoire]
     P -->|manifeste plugin| D[Plugin Sandbox Docker]
+    P -->|replay ou verification de test| T[Runner tests Docker]
 
     W --> PS[Validation chemin et symlink]
     W --> AP[Patch dans capsule/worktree]
@@ -51,6 +53,7 @@ flowchart TD
 
     V --> VL[Limites fichiers et octets]
     D --> DL[Reseau none, rootfs read-only, quotas]
+    T --> DL
     AT --> PT[Terminaison arbre de processus]
     D --> PT
 ```
@@ -81,7 +84,7 @@ Une commande est compacte, limitee a 512 caracteres et 32 segments. Les argument
 
 Le worker ne transmet pas une ligne complete a un shell : il separe programme et arguments, et utilise `shell: false`. Cette combinaison bloque la forme habituelle d'injection par concatenation de texte.
 
-Les verifiers AEIS `test`/`artifact` executent leur commande via [backend/src/services/sandboxExecutor.js](../../backend/src/services/sandboxExecutor.js) (`runIsolated`), sous cette meme allowlist, avec environnement minimal (sans secrets), timeout avec terminaison, et sortie bornee. Une commande hors allowlist est rejetee et le verifier rend `inconclusive` : un succes n'est jamais simule. Voir [adaptive-epistemic-immune-system.md](../01-concepts/adaptive-epistemic-immune-system.md).
+Les verifiers AEIS `test`/`artifact` executent leur commande via [backend/src/services/sandboxExecutor.js](../../backend/src/services/sandboxExecutor.js) (`runIsolated`), sous cette meme allowlist et avec le meme conteneur de test epingle, timeout avec terminaison et sortie bornee. Les variables de connexion Docker proviennent uniquement de l'operateur et ne sont pas injectees dans le conteneur ; les surcharges d'environnement fournies par l'appelant sont refusees. Une commande hors allowlist ou un sandbox indisponible ne constitue jamais une verification reussie. Voir [adaptive-epistemic-immune-system.md](../01-concepts/adaptive-epistemic-immune-system.md).
 
 Le hook PreToolUse est plus strict encore pour l'outil `Bash` : la commande normalisee doit correspondre exactement a un element de `GENOS_ALLOWED_COMMANDS_JSON`. Il refuse aussi `apply_patch` sauf lorsque `GENOS_ALLOW_FILE_EDITS` vaut `1` ou `true`. Cette politique ne protege que les runtimes qui installent effectivement ce hook ; elle ne remplace pas l'autorisation applicative ni une isolation OS.
 

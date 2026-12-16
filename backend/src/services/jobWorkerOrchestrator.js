@@ -118,7 +118,7 @@ async function runMemoryConsolidationOnce() {
   state.memoryCycleRunning = true;
   try {
     const db = await getDatabase();
-    const result = await vectorMemory.sleepCycle(db);
+    const result = await vectorMemory.sleepCycle(db, { globalMaintenance: true });
     telemetry.emitEvent({ eventType: 'MEMORY_SLEEP_CYCLE_COMPLETED', agentId: 'memory_consolidator', action: 'CONSOLIDATE', detail: 'Automatic memory sleep cycle completed.', payload: result });
     await runAutobiographicalConsolidationOnce(db);
     return result;

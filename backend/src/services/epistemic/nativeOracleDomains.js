@@ -17,7 +17,7 @@ function definition(domain = 'subset_sum') {
     claim: require('./oracleProcedureClaim'), checks: require('./oracleSubsetChecks'), verifierType: 'procedure_semantic' };
   if (domain === 'external_credit') return { subject: require('./oracleExternalCreditSubject'),
     claim: require('./oracleExternalCreditClaim'), checks: require('./oracleExternalCreditChecks.cjs'), verifierType: 'external_credit_semantic' };
-  if (domain === 'worker_artifact') return { subject: require('./oracleWorkerArtifactSubject'),
+  if (['worker_artifact', 'text_constraints', 'parent_worker_request'].includes(domain)) return { subject: require('./oracleWorkerArtifactSubject'),
     claim: require('./oracleWorkerArtifactClaim'), checks: require('./oracleWorkerArtifactChecks.cjs'), verifierType: 'worker_artifact_semantic' };
   throw require('../trinityProvenanceValues').failure('ORACLE_DOMAIN_UNAVAILABLE');
 }
@@ -67,7 +67,7 @@ async function loadArtifactDomain(db, input) {
     return require('./oracleFunctionInductionSubject').load(db, input.request);
   }
   const subject = await require('./oracleWorkerArtifactSubject').load(db, input.request);
-  return {...subject, domain: 'worker_artifact', runId: input.request.runId, workerId: input.request.agentId};
+  return {...subject, runId: input.request.runId, workerId: input.request.agentId};
 }
 
 function executionOptions(subject, request) {

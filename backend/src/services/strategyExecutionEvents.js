@@ -134,8 +134,9 @@ function usageCostUsd(source, usage) {
   return Number(source.costUsd || source.cost_usd || usage.cost_usd || 0);
 }
 
-function metricDelta(payload, previous) {
-  const source = payload || {};
+function metricDelta(payload, previous, eventType) {
+  const budgetMetadata = ['EXPERIMENTAL_BUDGET_RESERVED', 'EXPERIMENTAL_BUDGET_RECONCILED'].includes(eventType);
+  const source = budgetMetadata ? {} : payload || {};
   const usage = eventUsage(source);
   const counts = usageTokenCounts(usage);
   const total = {
@@ -191,12 +192,16 @@ function primitiveFailureReason(step, result) {
 
 function exceededGuardrail(metrics, budget) {
   for (const key of ['tokens', 'costUsd', 'latencyMs', 'events']) {
-    const observed = key === 'tokens' && Number(metrics.cachedInputTokens) > 0
-      ? Number(metrics.billableTokens)
-      : metrics[key];
+    const observed = guardrailObservation({ key, metrics, budget });
     if (observed > budget[key]) return `${key} budget exceeded (${observed} > ${budget[key]})`;
   }
   return null;
+}
+
+function guardrailObservation({ key, metrics, budget }) {
+  if (require('./experimentalBudgetContract').enabled(budget)) return metrics[key];
+  return key === 'tokens' && Number(metrics.cachedInputTokens) > 0
+    ? Number(metrics.billableTokens) : metrics[key];
 }
 
 function policyViolation(event) {

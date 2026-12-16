@@ -79,6 +79,14 @@ function selectedBudget(member, request) {
 }
 
 function validateBudgetEntry(key, budget, parent) {
+  if (key === 'costUsd' && require('../src/services/experimentalBudgetContract').enabled(budget)) {
+    if (budget.costUsd !== null) throw new Error('Experimental worker USD cost must be unknown.');
+    return;
+  }
+  return validateMonetaryBudgetEntry(key, budget, parent);
+}
+
+function validateMonetaryBudgetEntry(key, budget, parent) {
   if (budget[key] === undefined) return;
   const value = budget[key];
   const integer = ['tokens', 'latencyMs', 'events', 'cpuMs'].includes(key);
@@ -137,6 +145,10 @@ function selectedWorkerPolicy(request = {}) {
     ...require('../src/services/workerInferenceLimits').policyFields(request) } };
 }
 
+function selectedModelBudgetScope(member, context) {
+  return member.modelBudgetScope || context.trinityModelBudgetScope || undefined;
+}
+
 function workerLaunchPayload(args) {
   const { context, member, workerId, parent, capabilities, capabilityManifest, toolLease } = args;
   const workerKind = require('../src/services/agents/workerKindService').resolveWorkerKind(member.workerKind, member.role);
@@ -149,7 +161,7 @@ function workerLaunchPayload(args) {
     action: 'dispatch_worker',
     background: false,
     orchestratorId: context.orchestratorId,
-    modelBudgetScope: context.trinityModelBudgetScope || undefined,
+    modelBudgetScope: selectedModelBudgetScope(member, context),
     missionId: context.missionId || null,
     workerId,
     mission,

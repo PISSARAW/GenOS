@@ -6,6 +6,9 @@ const missionBudgetScopes = require('../missionModelBudgetScope.js');
 
 function requestedBudget(context) {
   const budget = context.request.execution_budget || context.request.executionBudget || {};
+  if (require('../experimentalBudgetContract').enabled(budget)) {
+    return require('../experimentalBudgetContract').validateBudget(budget);
+  }
   if (!Number.isFinite(budget.costUsd) || budget.costUsd <= 0
     || !Number.isSafeInteger(budget.tokens) || budget.tokens <= 0) {
     throw Object.assign(new Error('Trinity dispatch requires explicit positive costUsd and token ceilings.'), {
@@ -47,6 +50,11 @@ async function bindTrinityBudgetScope({ db, context, parent }) {
 }
 
 function assertWorkerBudgetSupport(context, members) {
+  const budget = context.request.execution_budget || context.request.executionBudget;
+  if (require('../experimentalBudgetContract').enabled(budget)) {
+    require('../experimentalBudgetContract').validateBudget(budget);
+    return;
+  }
   const executor = require('../cognitiveExecutor').resolveExecutor(context.request || {});
   if (executor !== 'codex') return;
   const limits = require('../agents/workerRuntimeLimitsService');

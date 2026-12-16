@@ -8,6 +8,16 @@
 const fs = require('fs');
 const path = require('path');
 
+function assertBisection(result, assert) {
+  if (process.env.GENOS_TEST_SANDBOX_IMAGE) {
+    assert(result.status === 200 && result.body.bisectionComplete && result.body.culpritReport.stepNumber > 0,
+      `POST /api/workspaces/bisect isolated culprit step (${result.status}: ${JSON.stringify(result.body)})`);
+  } else {
+    assert(result.status !== 200 && result.body.error?.code === 'TEST_SANDBOX_UNAVAILABLE',
+      `POST /api/workspaces/bisect refuses host execution without a configured sandbox (${JSON.stringify(result.body)})`);
+  }
+}
+
 async function runWorkspaceTests(options = {}) {
   const { request, assert, token, smokeTenantHeaders, coreWorkspacePath } = options;
   console.log('\n--- 10. Workspace: Multi-Branch Diff, Causal Bisection & Rollback ---');
@@ -34,14 +44,16 @@ async function runWorkspaceTests(options = {}) {
     path: '/api/workspaces/bisect',
     headers: { ...authHeaders, ...smokeTenantHeaders }
   }, { workspaceId: 'ws-genos-core', testCommand: 'npm test', timeoutMs: 30000 });
-  assert(bisectRes.status === 200 && bisectRes.body.bisectionComplete && bisectRes.body.culpritReport.stepNumber > 0, `POST /api/workspaces/bisect isolated culprit step in O(log N) iterations (${bisectRes.status}: ${JSON.stringify(bisectRes.body)})`);
+  assertBisection(bisectRes, assert);
 
   const rollbackRes = await request({
     method: 'POST',
     path: '/api/workspaces/rollback',
     headers: { ...authHeaders, ...smokeTenantHeaders }
-  }, { workspaceId: 'ws-genos-core', stepNumber: bisectRes.body.culpritReport.stepNumber });
+  }, { workspaceId: 'ws-genos-core', snapshotId: baselineSnapshotRes.body.id });
   assert(rollbackRes.status === 200 && rollbackRes.body.rollback === true && rollbackRes.body.restoredSnapshot?.id !== undefined, 'POST /api/workspaces/rollback restored the pre-regression snapshot atomically');
+  assert(!fs.readFileSync(path.join(coreWorkspacePath, 'src', 'parser.js'), 'utf8').includes('deep.property'),
+    'Rollback restores baseline source independently of sandbox availability');
 }
 
 module.exports = { runWorkspaceTests };

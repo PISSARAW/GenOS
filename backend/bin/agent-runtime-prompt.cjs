@@ -87,7 +87,11 @@ function buildAuthorityInstruction(mission, isWorker, autonomyPlan = {}) {
 
 function buildWorkerAuthorityInstruction(mission) {
   const { continuousCoordination } = require('./worker-mcp-inventory-preflight.cjs');
-  const authority = `You are a GenOS worker dispatched by orchestrator ${mission.orchestratorAgentId}. Execute only this assigned mission. Do not select a strategy contract, spawn peer agents, or promote a result. Return final evidence to the orchestrator.`;
+  const contract = require('./codex-worker-contract.cjs').contractFor(mission);
+  const delegation = contract?.authority?.delegate === true
+    ? `Use genos_delegate_worker only within the assigned child limit ${contract.spawnBudget} and depth ${contract.delegationDepth}; never delegate to another sub_orchestrator.`
+    : 'Do not spawn peer agents or delegate work.';
+  const authority = `You are a GenOS worker dispatched by orchestrator ${mission.orchestratorAgentId}. Execute only this assigned mission. ${delegation} Do not promote results or change global topology. Return final evidence to the orchestrator.`;
   return continuousCoordination(mission) ? authority
     : `${authority} This worker world is isolated; do not call peer coordination tools.`;
 }
@@ -285,7 +289,7 @@ function buildWorkerOutputInstruction(params) {
   const { artifactInstruction } = require('../src/services/agents/workerArtifactContract');
   const contract = typeof params.mission.workerContractJson === 'string'
     ? JSON.parse(params.mission.workerContractJson) : params.mission.workerContract;
-  return artifactInstruction(contract);
+  return artifactInstruction(contract) + '\n' + require('./codex-worker-contract.cjs').instruction(params.mission);
 }
 
 function buildCapabilityBlock(isWorker, capabilities, manifest) {

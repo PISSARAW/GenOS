@@ -293,6 +293,10 @@ async function runGrpcSuite() {
     assert(Array.isArray(toolsList.tools), 'Tools must be an array');
     assert.strictEqual(toolsList.contract_version, 'genos.mcp/v1');
     console.log(`  ✅ PASS: McpService ListTools -> ${toolsList.tools.length} tools registered`);
+    await assert.rejects(callRpc(mcpClient, 'CallTool', {
+      tool_name: 'genos_execute_primitive', arguments_json: '{"primitive_name":"compile_memory"}'
+    }), (error) => error.code === grpc.status.PERMISSION_DENIED);
+    console.log('  ✅ PASS: Shared-secret gRPC callers cannot execute MCP tools');
     // --- 11. Testing Ping on All 41 Services ---
     console.log('\n--- 11. Testing Universal Health (Ping) Across All 41 Microservices ---');
     let pingedCount = 0;

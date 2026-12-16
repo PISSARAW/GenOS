@@ -6,7 +6,7 @@ const { handleDecodedEvent } = require('../src/services/agentProcessEventPipelin
 function context() {
   const emitted = [];
   return { emitted, bodyActionId: 'sealed-process-action', normalizedMission: {},
-    state: { missionDomainState: {}, executionQueue: Promise.resolve() },
+    state: { missionDomainState: {}, executionQueue: Promise.resolve(), pendingTerminalStatuses: new Map() },
     emitTracked: (...args) => emitted.push(args) };
 }
 

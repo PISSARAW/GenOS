@@ -1,13 +1,19 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { requireMissionWorkspace } = require('../bin/missionWorkspaceScope.cjs');
 const { initializeMission } = require('../bin/orchestratorMissionInitialization.cjs');
 
 async function main() {
   const originalRoot = process.env.GENOS_WORKSPACE_ROOT;
+  const originalBase = process.env.GENOS_WORKSPACES_ROOT;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'genos-admission-'));
+  process.env.GENOS_WORKSPACES_ROOT = root;
   delete process.env.GENOS_WORKSPACE_ROOT;
-  const workspace = { id: 'ws-scope', path: 'C:\\GenOS',
+  const workspace = { id: 'ws-scope', path: root,
     organization_id: 'org-test', project_id: 'project-test' };
   let lookups = 0;
   const db = {
@@ -29,6 +35,10 @@ async function main() {
   } finally {
     if (originalRoot === undefined) delete process.env.GENOS_WORKSPACE_ROOT;
     else process.env.GENOS_WORKSPACE_ROOT = originalRoot;
+    if (originalBase === undefined) delete process.env.GENOS_WORKSPACES_ROOT;
+    else process.env.GENOS_WORKSPACES_ROOT = originalBase;
+    assert.equal(path.dirname(root), os.tmpdir());
+    fs.rmSync(root, { recursive: true, force: true });
   }
   console.log('Orchestrator workspace admission: tenant scope is required before mission creation.');
 }

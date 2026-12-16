@@ -31,7 +31,7 @@ function kindChecker(input) {
   if (kind === 'liaison_worker') return !handoff(content?.handoff);
   if (kind === 'resident_daemon') return !territory(content?.territoryReport);
   if (kind === 'bounded_worker') return !scope(content?.scopeCompletion);
-  if (kind === 'adaptive_worker') return !strategyTrace(content?.strategyTrace);
+  if (kind === 'adaptive_worker') return !strategyTrace(content?.strategyTrace, contract);
   if (kind === 'specialist') return !specialty(content?.specialtyAssessment, contract?.mission?.specialtyNiche);
   if (kind === 'symbiotic_worker') return !hostContribution(content?.hostContribution, contract);
   if (kind === 'sub_orchestrator') return !childSummaries(content?.childSummaries, contract);
@@ -56,10 +56,18 @@ function scope(value) {
   return text(value?.scopeRef) && hasEvidenceReferences(value?.completedRefs);
 }
 
-function strategyTrace(value) {
+function strategyTrace(value, contract) {
   return Array.isArray(value) && value.length > 0 && value.every((entry) => text(entry?.strategy)
     && ['retained', 'changed'].includes(entry.decision) && text(entry.reason)
-    && hasEvidenceReferences(entry.evidence));
+    && hasEvidenceReferences(entry.evidence)) && withinStrategyEnvelope(value, contract);
+}
+
+function withinStrategyEnvelope(value, contract) {
+  const maximum = contract?.limits?.maxStrategyChanges;
+  const changes = value.filter(entry => entry.decision === 'changed').length;
+  if (Number.isFinite(maximum) && changes > maximum) return false;
+  const allowed = contract?.mission?.allowedStrategies;
+  return !Array.isArray(allowed) || value.every(entry => allowed.includes(entry.strategy));
 }
 
 function specialty(value, expected) {

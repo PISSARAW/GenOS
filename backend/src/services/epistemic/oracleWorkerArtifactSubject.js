@@ -14,7 +14,9 @@ async function load(db, request) {
   assertArtifactInputs(workerContract, methodContract, report);
   const content = { runId: request.runId, workerId: request.agentId,
     workerKind: workerContract.identity?.workerKind || binding.genome.role, workerContract, methodContract, report };
-  return { domain: 'worker_artifact', runId: request.runId, workerId: request.agentId,
+  const selected = methodContract.evaluator?.domain;
+  const domain = ['text_constraints', 'parent_worker_request'].includes(selected) ? selected : 'worker_artifact';
+  return { domain, runId: request.runId, workerId: request.agentId,
     content, contentHash: values.digest(content), bindingHash: values.digest(binding),
     runBindingHash: runBinding.hash, observationHash: values.digest(observed),
     observedAt: observed.event.timestamp,
@@ -49,8 +51,10 @@ function assertArtifactInputs(workerContract, methodContract, report) {
 
 function assertAntigen(antigen, subject) {
   const evidence = antigen?.formalResult?.evidence?.content;
-  if (!evidence || values.digest(evidence) !== subject.contentHash
-    || antigen.claim !== 'The native worker artifact matches its sealed kind, method and evidence contract.') {
+  const statement = require('./parentWorkerRequestContract').statement(subject,
+    require('./textConstraintContract').statement(subject,
+      'The native worker artifact matches its sealed kind, method and evidence contract.'));
+  if (!evidence || values.digest(evidence) !== subject.contentHash || antigen.claim !== statement) {
     throw values.failure('ORACLE_CLAIM_BINDING_MISMATCH');
   }
 }

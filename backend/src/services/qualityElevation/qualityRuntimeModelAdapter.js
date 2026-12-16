@@ -66,7 +66,7 @@ function createAdapter(ctx, model, options = {}) {
     if (result.model !== modelUri(model)) throw fail('GQEL_MODEL_MISMATCH', 'Native routing changed the contracted quality model.');
     ctx.usage.inputTokens += result.inputTokens || 0;
     ctx.usage.outputTokens += result.outputTokens || 0;
-    ctx.usage.costUsd += result.costUsd || 0;
+    require('./qualityUsage').addCost(ctx.usage, result.costUsd);
     return meteredReply(result, result.text);
   };
 }

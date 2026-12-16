@@ -19,7 +19,7 @@ Never fake success; respect the evidence/promotion gates.
 ## Prerequisites
 
 - Rust 1.88+ (stable toolchain)
-- Node.js 20.19+ or 22.12+ (with C/C++ build tools for native `sqlite3`/`sqlite-vec`)
+- Node.js 22.12+ on the 22 LTS line, or 24+ (with C/C++ build tools for native `sqlite3`/`sqlite-vec`)
 - Python 3 (required by the code-quality gate)
 
 ## Setup

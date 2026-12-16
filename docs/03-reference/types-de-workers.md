@@ -1,5 +1,10 @@
 # Types de workers GenOS
 
+Pour le chemin Codex, les contrôles d'exécution observables et leurs limites sont
+décrits dans l'[ADR du 12 décembre 2026](../adr/2026-12-12-contrats-workers-codex-observables.md).
+Les itérations y comptent les tours du CLI, pas la cognition interne. Un artefact
+typé reste distinct d'une preuve métier indépendante.
+
 Mise à jour du 2026-11-15 : les 20 types disposent de méthodes natives structurées. Le [catalogue des méthodes exécutables](execution-native-workers.md) précise leurs entrées et leurs limites ; la [matrice de qualification](../06-qualite-preuves/qualification-workers.md) sépare les tests de méthode des preuves de mission et des oracles indépendants. Les campagnes historiques à 19 types précèdent l'ajout de `math_worker` et doivent être lues comme telles.
 
 **Frontière d'exécution actuelle :** le backend Node.js est le runtime worker exécutable : il planifie les affectations, dispatch les workers, supervise leurs missions et valide leurs résultats. `crates/genos-worker` fournit des contrats, presets, dossiers typés et primitives de cycle Rust, mais ce crate n'est pas raccordé au dispatch actif. Les sections Rust ci-dessous décrivent ces modèles et leurs tests, pas un second runtime de production.
@@ -955,6 +960,7 @@ Chaque fiche suit le même gabarit : responsabilité → preset Rust → contrat
 - **Preset** : `recovery_preset` — bounded + `checkpoint_restore`, 3 itérations.
 - **Node** : projeté sur `BoundedWorker`.
 - **Artefact** : `dossier` (état restauré prouvé par reçus + provenance).
+- **Codex** : 8 000 tokens par défaut ; allocation explicite bornée jusqu'à 32 768 tokens. Un reçu déclaratif ne suffit pas à attester une restauration ; la méthode native et ses contrôles restent requis.
 - **Consigne** : « Use only the leased recovery action, then report the restored state and remaining risks. »
 - **Critère** : seule la restauration louée passe, état restauré prouvé.
 - **Anti-pattern** : diagnostic long au lieu de restaurer ; restauration hors lease.

@@ -29,7 +29,7 @@ async function runPruningSuite() {
   // 1. Test du service dédié sleepCycle
   console.log('\n--- 1. Validation du service sleepCycle ---');
   assert(typeof sleepCycleService.runSleepCycle === 'function', 'runSleepCycle doit être une fonction exportée');
-  const sleepStats = await sleepCycleService.runSleepCycle(db);
+  const sleepStats = await sleepCycleService.runSleepCycle(db, { globalMaintenance: true });
   assert.strictEqual(sleepStats.consolidated, true, 'Le cycle de sommeil doit consolider la mémoire');
   assert.strictEqual(sleepStats.memoriesDecayed, true, 'La décroissance naturelle doit être appliquée');
   console.log('  ✅ PASS: sleepCycle service opérationnel (synapses élaguées, décroissance appliquée)');

@@ -28,6 +28,10 @@ function normalizedBudget(input) {
     return [key, zeroTokenBudget ? 0 : Number.isFinite(value) && value > 0 ? value : fallback];
   }));
   if (Object.hasOwn(source, 'deterministic')) budget.deterministic = source.deterministic === true;
+  if (require('./experimentalBudgetContract').enabled(source)) {
+    require('./experimentalBudgetContract').validateExecutionBudget(source);
+    Object.assign(budget, { accountingMode: source.accountingMode, costUsd: null });
+  }
   return budget;
 }
 
@@ -65,7 +69,7 @@ async function createBoundExecutionRun(db, context) {
     `INSERT INTO strategy_execution_runs (id, agent_id, contract_id, contract_version, status, budget_json, metrics_json)
      VALUES (?, ?, ?, ?, 'planned', ?, ?)`,
     id, context.agentId, contractRecord.id, contractRecord.version, JSON.stringify(plan.budget),
-    JSON.stringify({ tokens: 0, costUsd: 0, latencyMs: 0, events: 0 })
+    JSON.stringify(initialMetrics(plan.budget))
   );
   await require('../db/migrations/migrateExecutionAuthorityV2')
     .registerRun(db, id, Boolean(context.missionId));
@@ -85,6 +89,11 @@ async function createBoundExecutionRun(db, context) {
   }
   await require('./metacognitiveForecastService').captureSafe(db, { runId: id, agentId: context.agentId });
   return events.getRun(db, id);
+}
+
+function initialMetrics(budget) {
+  return { tokens: 0, costUsd: require('./experimentalBudgetContract').enabled(budget) ? null : 0,
+    latencyMs: 0, events: 0 };
 }
 
 async function fallbackAfterProgress(db, progress, agentId) {

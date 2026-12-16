@@ -20,6 +20,9 @@ async function checkedRoot(value) {
   }
   const resolved = path.resolve(value);
   if (resolved === path.parse(resolved).root) throw workspaceError('Mission workspace cannot be a filesystem root.');
+  if (!registry.isPathWithinRoot(registry.resolveWorkspacesRoot(), resolved)) {
+    throw workspaceError('Mission workspace must remain inside GENOS_WORKSPACES_ROOT.', 'ORCHESTRATOR_WORKSPACE_OUTSIDE_ROOT');
+  }
   let current = path.parse(resolved).root;
   for (const segment of resolved.slice(current.length).split(path.sep).filter(Boolean)) {
     current = path.join(current, segment);
@@ -38,6 +41,7 @@ async function workspaceByPath(db, root) {
 async function requestedWorkspace(db, requestedId, root) {
   const workspace = await db.get('SELECT * FROM workspaces WHERE id = ?', requestedId);
   if (!workspace) throw workspaceError(`Mission workspace '${requestedId}' was not found.`);
+  await checkedRoot(workspace.path);
   if (root && !samePath(workspace.path, root)) {
     throw workspaceError(`Mission workspace '${requestedId}' does not match '${root}'.`, 'ORCHESTRATOR_WORKSPACE_MISMATCH');
   }

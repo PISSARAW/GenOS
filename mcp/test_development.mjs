@@ -26,11 +26,6 @@ function output(result) {
   return JSON.parse(result.content[0].text);
 }
 
-function run(db, sql, params = []) {
-  return new Promise((resolve, reject) => db.run(sql, params,
-    (error) => error ? reject(error) : resolve()));
-}
-
 async function waitForChildClose(child) {
   if (!child || child.exitCode !== null) return;
   await Promise.race([new Promise((resolve) => child.once('close', resolve)),
@@ -52,6 +47,8 @@ async function removeTemporary(directory) {
 }
 
 try {
+  await require('../backend/tests/helpers/mcpTrustedScopeFixture.cjs').registerTestCaller({
+    databasePath: database, agentId: 'codex-test' });
   await client.connect(transport);
   childProcess = transport._process;
   const list = await client.listTools();
@@ -87,10 +84,6 @@ try {
   const searched = output(await client.callTool({ name: 'genos_search_failures', arguments: { query: failure } }));
   assert.ok(searched.failures.some((item) => JSON.stringify(item).includes(failure)));
   const db = new sqlite3.Database(database, sqlite3.OPEN_READWRITE);
-  await run(db, "INSERT INTO organizations (id, name) VALUES ('codex-test-org', 'Codex Test Org')");
-  await run(db, "INSERT INTO projects (id, organization_id, name) VALUES ('codex-test-project', 'codex-test-org', 'Codex Test Project')");
-  await run(db, "INSERT INTO workspaces (id, name, path, organization_id, project_id) VALUES ('codex-test-workspace', 'Codex Test Workspace', 'fixture', 'codex-test-org', 'codex-test-project')");
-  await run(db, "INSERT INTO agents (id, name, role, status, execution_mode, workspace_id) VALUES ('codex-test', 'Codex Test', 'tester', 'idle', 'orchestrator', 'codex-test-workspace')");
   const provenance = output(await client.callTool({ name: 'genos_blame', arguments: { target_id: 'codex-test' } }));
   assert.ok(provenance.evidence.length > 0);
   const row = await new Promise((resolve, reject) => db.get('SELECT content FROM genome_decisions WHERE id = ?', decision.decisionId,

@@ -14,6 +14,7 @@ pub mod api_server;
 pub mod biomimicry;
 pub mod biomimicry_cells;
 pub mod biomimicry_features;
+pub mod biomimicry_limits;
 pub mod biomimicry_instinct;
 pub mod biomimicry_neural;
 pub mod biomimicry_ops;

@@ -81,6 +81,9 @@ async function registeredToolCall({ name, args }) {
 function withBiomimicryParams(command, args) {
   if (args.toolName !== 'genos_biomimicry') return command;
   const params = args.params && typeof args.params === 'object' ? args.params : {};
+  if (Object.hasOwn(params, 'action') || Object.hasOwn(params, 'feature')) {
+    throw new Error('Parameters cannot override the authorized feature/action.');
+  }
   return Object.entries(params).reduce(
     (acc, [key, value]) => acc.concat(['--param', `${key}=${value}`]),
     command
@@ -130,7 +133,14 @@ function isStructuredResult(result) {
     && Object.keys(result).length > 0;
 }
 
+function assertCanonicalAction(action, args) {
+  if (Object.hasOwn(args, 'action') && args.action !== action) {
+    throw new Error('Caller arguments cannot override the authorized orchestrator action.');
+  }
+}
+
 function orchestratorRequest(action, args) {
+  assertCanonicalAction(action, args);
   if (args.orchestrator_id && args.orchestratorId && args.orchestrator_id !== args.orchestratorId) {
     throw new Error('Conflicting orchestrator identifiers.');
   }
@@ -138,7 +148,7 @@ function orchestratorRequest(action, args) {
   const scopedOrganizationAction = ['organization_state', 'worker_status', 'organization_inbox', 'organization_publish'].includes(action);
   const orchestratorId = requested || (scopedOrganizationAction
     ? process.env.GENOS_ORCHESTRATOR_AGENT_ID || process.env.GENOS_AGENT_ID : undefined);
-  return { action, ...args, ...(orchestratorId ? { orchestrator_id: orchestratorId, orchestratorId } : {}) };
+  return { ...args, action, ...(orchestratorId ? { orchestrator_id: orchestratorId, orchestratorId } : {}) };
 }
 
 async function orchestratorCall({ name, args, runOrchestrator, onTelemetry }) {
@@ -270,8 +280,7 @@ async function dispatchTool(input) {
   if (name === 'genos_philosophy') return philosophyCall(args);
   if (STRATEGY_TOOL_NAMES.has(name)) return strategyCall({ name, args, executeStrategyTool });
   if (CLI_TOOL_NAMES.has(name)) {
-    const argumentError = validateCliArguments(name, args);
-    if (argumentError) throw new Error(argumentError);
+    assertCliAccess(name, args);
     return cliCall({ args: { ...args, toolName: name }, runGenosCli });
   }
   if (Object.prototype.hasOwnProperty.call(ORCHESTRATOR_ACTIONS, name)) {
@@ -281,4 +290,13 @@ async function dispatchTool(input) {
     return registeredToolCall({ name, args });
   }
   return orchestratorCall({ name, args, runOrchestrator, onTelemetry });
+}
+
+function assertCliAccess(name, args) {
+  if (name === 'genos_biomimicry' && !REPO_REQUIRE?.('./backend/src/services/mcpExecutor/config.js')
+    .directBiologicalFeatureLeaseAllows(args)) {
+    throw new Error('The active MCP lease does not grant this biological feature/action.');
+  }
+  const error = validateCliArguments(name, args);
+  if (error) throw new Error(error);
 }

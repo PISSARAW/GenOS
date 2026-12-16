@@ -214,6 +214,8 @@ function assignmentContractFields(mission) {
 function missionContractFields(mission) {
   return {
     ...missionScopeFields(mission), ...assignmentContractFields(mission),
+    allowedStrategies: mission.allowedStrategies,
+    allowedEvidenceRefs: mission.allowedEvidenceRefs,
     ...require('./workerResourcePolicy').qualityAllocation(mission),
     ...require('./workerResourcePolicy').timeAllocation(mission),
     ...(mission.gvxTrialContext ? require('../gvxTrialRuntimeProfile').missionFields(mission.gvxTrialContext) : {}),
@@ -350,4 +352,4 @@ function evidenceRule(contract) {
   return artifactInstruction(contract);
 }
 
-module.exports = { KINDS, KIND_CAPABILITIES, METHOD_CAPABILITIES, ROLE_ALIASES, PROMPT_RULES, AUTHORITY_OVERRIDES, normalize, resolveWorkerKind, kindDefinition, applyAuthorityOverrides, assertMethodCompatibility, requiredMethodCapabilities, buildWorkerContract, grantBoundedDelegation, promptRule, evidenceRule };
+module.exports = { KINDS, KIND_CAPABILITIES, METHOD_CAPABILITIES, ROLE_ALIASES, PROMPT_RULES, AUTHORITY_OVERRIDES, normalize, resolveWorkerKind, kindDefinition, applyAuthorityOverrides, assertMethodCompatibility, requiredMethodCapabilities, buildWorkerContract, workerAuthorityContract, grantBoundedDelegation, promptRule, evidenceRule };

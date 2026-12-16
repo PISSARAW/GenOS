@@ -58,13 +58,15 @@ async function main() {
   const acknowledgement = calls.find((call) => call.arguments.acknowledge_message_ids);
   assert.deepEqual(acknowledgement.arguments.acknowledge_message_ids, [21]);
   const prompt = appendCoordinationEvidence('mission', receipt);
-  assert.match(prompt, /VERIFIED COORDINATION BOOTSTRAP/);
-  assert.match(prompt, /satisfies the mandatory coordination calls; do not repeat them/);
-  assert.match(prompt, /return outcome success/);
-  assert.match(prompt, /"directMessageId": 11/);
-  assert.match(prompt, /"senderAgentId": "worker-c"/);
-  assert.match(prompt, /"receiptState": "acknowledged"/);
-  assert.match(prompt, /"inReplyTo": 21/);
+  assert.match(prompt, /COORDINATION BOOTSTRAP VERIFIED/);
+  assert.match(prompt, /Do not repeat it/);
+  assert.match(prompt, /verifies transport coordination only/);
+  assert.match(prompt, /task-specific evidence/);
+  assert.doesNotMatch(prompt, /return outcome success/);
+  assert.match(prompt, /"directMessageId":11/);
+  assert.match(prompt, /"receivedMessageCount":1/);
+  assert.match(prompt, /"acknowledgedCount":1/);
+  assert.doesNotMatch(prompt, /"receivedMessages"/);
 }
 
 main().then(() => console.log('Worker coordination bootstrap: PASS'))

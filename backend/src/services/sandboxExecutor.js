@@ -3,7 +3,7 @@
 /**
  * sandboxExecutor.js
  *
- * Exécute des commandes dans un environnement isolé (sandbox processuel).
+ * Exécute les tests dans un conteneur borné ; seul echo reste local.
  *
  * Respecte les règles :
  * - Env minimal (pas d'héritage de secrets)
@@ -20,6 +20,7 @@ const path = require('node:path');
 const { appendBounded } = require('./boundedOutput');
 const { terminateChild } = require('./processTermination');
 const { isAllowedSandboxTestCommand } = require('./sandboxCommandPolicy');
+const { testCommandInvocation } = require('./testCommandSandbox');
 
 const DEFAULT_TIMEOUT_MS = 60000;
 const MAX_OUTPUT_CHARS = 32768;
@@ -54,20 +55,6 @@ function assertAllowed(command) {
   }
 }
 
-function commandInvocation(command) {
-  const [commandName, ...commandArgs] = command.split(/\s+/);
-  if (commandName === 'npm') {
-    if (process.platform !== 'win32') return { program: 'npm', args: commandArgs };
-    const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-    return { program: process.execPath, args: [npmCli, ...commandArgs] };
-  }
-  if (commandName === 'node') return { program: process.execPath, args: commandArgs };
-  if (commandName === 'cargo') return { program: 'cargo', args: commandArgs };
-  if (commandName === 'pytest') return { program: 'pytest', args: commandArgs };
-  if (commandName === 'echo') return { program: process.execPath, args: ['-e', 'process.stdout.write(process.argv.slice(1).join(" "))', ...commandArgs] };
-  throw new Error('Command not in sandbox whitelist.');
-}
-
 /**
  * Exécute une commande dans le répertoire de travail spécifié avec timeout.
  * Retourne un résultat d'exécution complet.
@@ -78,12 +65,16 @@ async function runIsolated({ command, cwd = process.cwd(), timeoutMs = DEFAULT_T
   const cmdHash = `sha256:${crypto.createHash('sha256').update(command).digest('hex')}`;
 
   assertAllowed(command);
+  if (Object.keys(env).length) {
+    throw Object.assign(new Error('Caller environment overrides are forbidden for the sandbox launcher.'),
+      { code: 'TEST_SANDBOX_ENV_FORBIDDEN' });
+  }
 
-  const invocation = commandInvocation(command);
+  const invocation = testCommandInvocation(command.trim().replace(/\s+/g, ' '), cwd);
   return new Promise((resolve) => {
     const child = spawn(invocation.program, invocation.args, {
       cwd,
-      env: buildIsolatedEnv(env),
+      env: { ...buildIsolatedEnv(), ...invocation.launcherEnv },
       shell: false,
       detached: process.platform !== 'win32',
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -134,7 +125,7 @@ async function runIsolated({ command, cwd = process.cwd(), timeoutMs = DEFAULT_T
       try { child.stdin.write(stdin); } catch (_) {}
     }
     child.stdin.end();
-  });
+  }).finally(invocation.cleanup);
 }
 
 module.exports = {

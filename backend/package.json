@@ -180,7 +180,7 @@
     "@opentelemetry/exporter-trace-otlp-http": "^0.222.0",
     "@opentelemetry/sdk-trace-base": "^2.11.0",
     "libsodium-wrappers": "^0.8.4",
-    "undici": "6.29.0"
+    "undici": "6.29.2"
   },
   "optionalDependencies": {
     "@ladybugdb/core": "^0.20.4",
@@ -189,9 +189,13 @@
   },
   "overrides": {
     "sharp": "^0.35.5",
-    "tar": "^7.5.22",
+    "tar": "^8.1.3",
     "onnx-proto": {
       "protobufjs": "^7.6.6"
+    },
+    "cross-spawn": "^7.1.2",
+    "duckdb": {
+      "node-gyp": "^12.3.0"
     }
   },
   "devDependencies": {
@@ -211,5 +215,8 @@
     "duckdb@1.4.4": true,
     "msgpackr-extract@3.0.4": true,
     "sqlite3@6.0.1": true
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
   }
 }

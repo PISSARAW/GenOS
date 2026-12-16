@@ -60,6 +60,9 @@
     "test:checkpoint": "node test_checkpoint.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.31.0"
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   }
 }

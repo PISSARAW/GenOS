@@ -22,7 +22,7 @@ assert.equal(buildWorkerContract('specialist', {
 }).resources.maxTokens, 40000);
 assert.equal(buildWorkerContract('specialist', {
   workerTokenLimit: 99999, nicheDomain: 'coordination'
-}).resources.maxTokens, 20000);
+}).resources.maxTokens, 32768);
 assert.equal(buildWorkerContract('creative_worker', { workerTokenLimit: 13333 })
   .resources.maxTokens, 13333);
 assert.equal(buildWorkerContract('creative_worker').resources.maxTokens, 8000);

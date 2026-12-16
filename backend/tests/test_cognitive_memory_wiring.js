@@ -91,7 +91,7 @@ async function runCognitiveMemorySuite() {
   await db.run('INSERT INTO genome_decisions (id, title, content, created_by, category, synaptic_weight) VALUES (?, ?, ?, ?, ?, ?)', idC3Target, 'C3 Tgt', 'C3 test', 'system', 'Test', 1.0);
   await db.run('INSERT INTO memory_synapses (source_id, target_id, weight, c3_opsonization, cd47_expression) VALUES (?, ?, 0.8, 0.9, 0.1)', idC3Source, idC3Target);
 
-  const sleepResult = await vectorMemory.sleepCycle(db);
+  const sleepResult = await vectorMemory.sleepCycle(db, { globalMaintenance: true });
   assert(sleepResult.consolidated === true && sleepResult.memoriesDecayed === true, 'Sleep cycle completed LTD synaptic decay');
   const doomedCheck = await db.get('SELECT id FROM genome_decisions WHERE id = ?', doomedId);
   assert(!doomedCheck, 'Orphaned weak memory decayed below survival threshold and was pruned via apoptosis');

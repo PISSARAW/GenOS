@@ -141,11 +141,9 @@ async function consolidateProceduralMemories(tx, opts) {
   };
 }
 
-/**
- * Helper: run a single step of the sleep cycle with its own error handling
- */
 function tenantFilter(options = {}) {
   if (Boolean(options.organizationId) !== Boolean(options.projectId)) throw new Error('Organization and project scope must be provided together.');
+  if (!options.organizationId && options.globalMaintenance !== true) throw new Error('Sleep cycle requires an explicit tenant scope.');
   return options.organizationId
     ? { sql: ' AND organization_id = ? AND project_id = ?', params: [options.organizationId, options.projectId] }
     : { sql: '', params: [] };
@@ -265,12 +263,15 @@ async function pruneOrphanedDecisions(tx, opts) {
 async function pruneTrajectories(tx, trajectoryRetentionDays, options = {}) {
   try {
     const filter = tenantFilter(options);
+    const scope = options.organizationId
+      ? ' AND workspace_id IN (SELECT id FROM workspaces WHERE organization_id = ? AND project_id = ?)'
+      : '';
     const doomed = await tx.all(`
       SELECT id, status, created_at FROM trajectories
       WHERE is_exceptional = 0
         AND status = 'rejected'
         AND datetime(created_at) < datetime('now', '-' || ? || ' days')
-        ${filter.sql}
+        ${scope}
     `, trajectoryRetentionDays, ...filter.params);
     if (doomed.length === 0) return 0;
     // Archive vers le fossile avant suppression (best-effort, via le
@@ -299,6 +300,7 @@ async function pruneTrajectories(tx, trajectoryRetentionDays, options = {}) {
 }
 
 async function runSleepCycle(db = null, options = {}) {
+  tenantFilter(options);
   const database = db || (await getDatabase());
   if (!database) {
     return {
@@ -376,7 +378,7 @@ async function sleepTransaction(tx, options) {
 
   await decaySynapticWeights(tx, weightDecayFactor, options);
   await consolidateSynapses(tx, synapseDecayFactor, options);
-  const prunedSynapses = await pruneDeadSynapses(tx, { minTransmissionWeight, c3Threshold, cd47Threshold, organizationId, projectId });
+  const prunedSynapses = await pruneDeadSynapses(tx, { minTransmissionWeight, c3Threshold, cd47Threshold, organizationId, projectId, globalMaintenance: options.globalMaintenance });
   await resetActivityHistory(tx, options);
   apoptosisCount = await pruneOrphanedDecisions(tx, {
     orphanWeightThreshold,
@@ -384,7 +386,7 @@ async function sleepTransaction(tx, options) {
     projectId: options.projectId || null
   });
   const prunedTrajectories = await pruneTrajectories(tx, trajectoryRetentionDays, options);
-  exosomeStats = await synapticTransmission.absorbExosomes(tx);
+  if (options.globalMaintenance === true) exosomeStats = await synapticTransmission.absorbExosomes(tx);
   exosomeStats.prunedTrajectories = prunedTrajectories;
   exosomeStats.prunedSynapses = prunedSynapses?.changes || 0;
   if (enableProceduralConsolidation) {

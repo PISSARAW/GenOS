@@ -1,6 +1,7 @@
 use serde_json::json;
 
 pub fn handle_bio_feature(feature: &str, action: &str, params: &[String]) -> Result<(), String> {
+    crate::commands::biomimicry_limits::validate_workload(params)?;
     match feature {
         "active_sensing" => handle_active_sensing(action, params),
         "checkpoint" => handle_checkpoint_gate(action, params),

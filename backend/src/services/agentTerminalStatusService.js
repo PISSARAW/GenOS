@@ -92,6 +92,7 @@ async function settle(input) {
   try {
     const result = await flush(5000);
     if (!result?.flushed) throw new Error(`Terminal telemetry still has ${result?.pending ?? 'unknown'} pending event(s).`);
+    await ctx.state.executionQueue;
     await updater(ctx.agentId, pending.nextStatus, pending.currentTask);
   } catch (error) {
     await updater(ctx.agentId, 'error', `Terminal evidence persistence failed: ${error.message}`).catch(() => {});

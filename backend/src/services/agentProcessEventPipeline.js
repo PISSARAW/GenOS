@@ -1,5 +1,4 @@
 const { decodeEvents, MAX_FRAME_BYTES } = require('./runtimeProtocol');
-const strategyExecution = require('./strategyExecutionService');
 const hallucinationMonitor = require('./hallucinationMonitoringService');
 const resilienceService = require('./resilienceService');
 const { extractEvidenceReport, validateDossierInfluence, hasDecisionEvidence } = require('./agentEvidenceService');
@@ -244,7 +243,7 @@ async function processEventQueueImpl(ctx) {
   while (state.eventQueue.length > 0) {
     const currentEvent = state.eventQueue.shift();
     try {
-      const decision = await strategyExecution.recordExecutionEvent(db, agentId, currentEvent);
+      const decision = await require('./agentProcessNativeOracle').recordExecutionEvent(ctx, currentEvent);
       require('./missionEnvelopeAuthorityMonitor').assertEvent(ctx, decision);
       await require('./epistemic/runtimeClaimProducer').record(db, { agentId, event: currentEvent, decision });
       await require('./trinityRuntimeTrace').observe(ctx, currentEvent);
@@ -264,8 +263,9 @@ async function processEventQueueImpl(ctx) {
       await advanceAutonomousRound(normalizedMission, currentEvent);
     } catch (err) {
       require('./orchestratorEventFailure').record(ctx, currentEvent, err);
+    } finally {
+      await terminalStatus.settle({ ctx, event: currentEvent });
     }
-    await terminalStatus.settle({ ctx, event: currentEvent });
   }
   state.isProcessingEvents = false;
 }

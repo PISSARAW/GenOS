@@ -170,7 +170,8 @@ function persistTrajectoryFile(data, options, report) {
     const path = require('path');
     const trajDir = path.resolve('.genos/trajectories');
     if (!fs.existsSync(trajDir)) fs.mkdirSync(trajDir, { recursive: true });
-    const trajFilePath = path.join(trajDir, `${data.agentId}.json`);
+    const fileId = crypto.createHash('sha256').update(String(data.agentId)).digest('hex');
+    const trajFilePath = path.join(trajDir, `${fileId}.json`);
     const trajPayload = {
       id: data.trajId,
       agent_id: data.agentId,

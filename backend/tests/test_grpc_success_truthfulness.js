@@ -21,7 +21,7 @@ const originalCallTool = mcpExecutor.callTool;
   }));
   mcpExecutor.callTool = async () => ({ success: false, error: 'tool failed', code: 'MCP_TOOL_ERROR' });
   await new Promise((resolve, reject) => mcp.CallTool({ request: { tool_name: 'broken-tool', arguments_json: '{}' } }, (error, value) => {
-    try { assert.equal(error.code, grpc.status.INTERNAL); assert.equal(value, undefined); resolve(); } catch (e) { reject(e); }
+    try { assert.equal(error.code, grpc.status.PERMISSION_DENIED); assert.equal(value, undefined); resolve(); } catch (e) { reject(e); }
   }));
   dbModule.getDatabase = originalDb;
   mcpExecutor.callTool = originalCallTool;

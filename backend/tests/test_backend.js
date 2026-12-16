@@ -111,7 +111,7 @@ async function runTests() {
     await runSwarmTests({ request, assert });
     await runBiologyTests({ request, assert, token: MILITARY_OVERRIDE_TOKEN, smokeTenantHeaders });
     await runGeneticsTests({ request, assert, token: MILITARY_OVERRIDE_TOKEN, smokeTenantHeaders });
-    await runMemoryTests({ request, assert, smokeTenantHeaders });
+    await runMemoryTests({ request, assert, smokeTenantHeaders, db });
     await runWorkspaceTests({ request, assert, token: MILITARY_OVERRIDE_TOKEN, smokeTenantHeaders, coreWorkspacePath });
     await runCommandPaletteTests({ request, assert, token: MILITARY_OVERRIDE_TOKEN, smokeTenantHeaders });
 

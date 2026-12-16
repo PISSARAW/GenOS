@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const vectorMemoryService = require('../services/vectorMemoryService');
 const telemetry = require('../services/telemetryObserver');
 const { boundedInteger } = require('./argumentBounds');
+const { requireMemoryScope, replaySource } = require('../services/memoryTenantScope');
 const {
   resolveTenantIds,
   firstDefined,
@@ -90,25 +91,9 @@ async function cherryPick(req, res, next) {
 
 async function counterfactual(req, res, next) {
   try {
-    const { trajectory, stepIndex, alterations } = req.body || {};
-    let targetTrajectory = trajectory;
-    if (!targetTrajectory) {
-      const db = await getDatabase();
-      const row = await db.get('SELECT * FROM trajectories ORDER BY created_at DESC LIMIT 1');
-      if (row) {
-        targetTrajectory = row;
-      } else {
-        targetTrajectory = {
-          id: 'traj-live-session',
-          turns: [
-            { step: 1, action: 'init', success: true },
-            { step: 2, action: 'process', error: 'fail' },
-            { step: 3, action: 'finish', success: true }
-          ],
-          status: 'FAILURE'
-        };
-      }
-    }
+    const { stepIndex, alterations } = req.body || {};
+    const db = await getDatabase();
+    const targetTrajectory = await replaySource(db, req.body || {}, req.tenant);
     const result = await vectorMemoryService.counterfactualReplay(targetTrajectory, stepIndex, alterations);
 
     res.status(200).json(result);
@@ -185,7 +170,8 @@ async function generateVesicle(req, res, next) {
 async function sleepCycle(req, res, next) {
   try {
     const db = await getDatabase();
-    const stats = await vectorMemoryService.sleepCycle(db);
+    const stats = await vectorMemoryService.sleepCycle(db, requireMemoryScope(req.tenant));
+    if (!stats.success) throw new Error(stats.error || 'Sleep cycle failed.');
     res.status(200).json({ status: 'Sleep cycle completed', stats });
   } catch (err) {
     next(err);

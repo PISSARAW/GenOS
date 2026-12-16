@@ -9,6 +9,7 @@ const { appendBounded } = require('./boundedOutput');
 const { terminateChild } = require('./processTermination');
 const { normalizeSandboxCommand, isAllowedSandboxTestCommand } = require('./sandboxCommandPolicy');
 const { materialize } = require('./workspaceSnapshotMaterialize');
+const { testCommandInvocation } = require('./testCommandSandbox');
 const MAX_TEST_TIMEOUT_MS = 300_000;
 const TIMEOUT_CHECK_INTERVAL_MS = 1000;
 const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
@@ -56,9 +57,8 @@ async function materializeGitWorktree(workspacePath, commit, destination) {
   };
 }
 
-// Commands executed inside snapshots run through a platform shell, so the
-// input must be constrained to a fixed vocabulary of test commands. Anything
-// else would be arbitrary remote code execution for the caller.
+// The vocabulary limits the requested operation; the container isolates the
+// workspace-controlled code that test runners execute.
 function isAllowedTestCommand(command) {
   return isAllowedSandboxTestCommand(command);
 }
@@ -71,27 +71,6 @@ function assertAllowedTestCommand(command) {
     );
   }
   return normalizeSandboxCommand(command);
-}
-
-function resolveTestCommand(shellCommand) {
-  const [commandName, ...commandArgs] = shellCommand.split(' ');
-  if (commandName === 'npm') return resolveNpmCommand(commandArgs);
-  if (commandName === 'cargo' || commandName === 'pytest') {
-    return { shellExecutable: commandName, shellArgs: commandArgs };
-  }
-  if (commandName === 'echo') return resolveEchoCommand(commandArgs);
-  throw Object.assign(new Error('Test command is not allowed.'), { code: 'TEST_COMMAND_NOT_ALLOWED' });
-}
-
-function resolveNpmCommand(commandArgs) {
-  if (process.platform !== 'win32') return { shellExecutable: 'npm', shellArgs: commandArgs };
-  const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-  return { shellExecutable: process.execPath, shellArgs: [npmCli, ...commandArgs] };
-}
-
-function resolveEchoCommand(commandArgs) {
-  return { shellExecutable: process.execPath,
-    shellArgs: ['-e', 'process.stdout.write(process.argv.slice(1).join(" "))', ...commandArgs] };
 }
 
 function isolatedRunnerEnv(runnerRoot) {
@@ -116,12 +95,12 @@ function isolatedRunnerEnv(runnerRoot) {
 function spawnTestCommand(options) {
   const { shellCommand, workingDirectory, runnerRoot, timeoutMs, maxOutputBytes } = options;
   const { spawn } = require('child_process');
-  const { shellExecutable, shellArgs } = resolveTestCommand(shellCommand);
+  const invocation = testCommandInvocation(shellCommand, workingDirectory);
   return new Promise((resolve, reject) => {
-    const child = spawn(shellExecutable, shellArgs, {
+    const child = spawn(invocation.program, invocation.args, {
       cwd: workingDirectory,
       detached: process.platform !== 'win32',
-      env: isolatedRunnerEnv(runnerRoot),
+      env: { ...isolatedRunnerEnv(runnerRoot), ...invocation.launcherEnv },
       stdio: ['ignore', 'pipe', 'pipe'],
       shell: false
     });
@@ -154,7 +133,7 @@ function spawnTestCommand(options) {
       clearInterval(timer);
       resolve({ exitCode: code == null ? -1 : code, signal, stdout, stderr, truncated });
     });
-  });
+  }).finally(invocation.cleanup);
 }
 
 async function runInSnapshot({ snapshot, command, timeoutMs = 30000, maxOutputBytes = 1024 * 1024, workspacePath }) {
@@ -162,6 +141,8 @@ async function runInSnapshot({ snapshot, command, timeoutMs = 30000, maxOutputBy
   timeoutMs = boundedOption(timeoutMs, 30_000, MAX_TEST_TIMEOUT_MS);
   maxOutputBytes = boundedOption(maxOutputBytes, 1024 * 1024, MAX_OUTPUT_BYTES);
   const shellCommand = assertAllowedTestCommand(command);
+  // Refuse an unavailable sandbox before materializing untrusted files.
+  testCommandInvocation(shellCommand, os.tmpdir());
   const runnerRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'genos-test-run-'));
   const workingDirectory = path.join(runnerRoot, 'workspace');
   let cleanupWorktree = null;

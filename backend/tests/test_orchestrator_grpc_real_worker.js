@@ -78,9 +78,16 @@ async function seed(db, workspace) {
   await db.run(`INSERT INTO mission_agents (mission_id,agent_id,role) VALUES
     ('grpc-real-mission','grpc-real-orchestrator','orchestrator'),
     ('grpc-real-mission','grpc-real-worker','worker')`);
-  await require('../src/services/strategyContractService').saveContract(db, {
+  const contractRecord = await require('../src/services/strategyContractService').saveContract(db, {
     agentId: 'grpc-real-orchestrator', workspaceId: 'grpc-real-ws',
     problem: 'Compute a bounded subset sum with durable evidence'
+  });
+  await require('../src/services/missionExecutionAuthority').rotate(db, {
+    missionId: 'grpc-real-mission', agentId: 'grpc-real-orchestrator', forceRotate: true
+  });
+  await require('../src/services/strategyExecutionService').createExecutionRun(db, {
+    agentId: 'grpc-real-orchestrator', missionId: 'grpc-real-mission', contractRecord,
+    budget: { tokens: 1000000, costUsd: 1, latencyMs: 300000 }
   });
 }
 

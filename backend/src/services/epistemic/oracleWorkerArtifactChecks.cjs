@@ -3,15 +3,31 @@
 const STRATEGIES = new Set(['typed_artifact_contract', 'sealed_method_binding']);
 function result(status, reason, strategy) { return { schema: 'genos.native-worker-artifact-oracle/v1', status, reason, strategy }; }
 
+function validSubject(value) {
+  return Boolean(value?.workerContract && value?.report && value?.methodContract);
+}
+
 function verify(subject, strategy) {
   if (!STRATEGIES.has(strategy)) return result('inconclusive', 'oracle_strategy_unavailable', strategy);
   const value = subject?.content;
-  if (!value?.workerContract || !value?.report || !value?.methodContract) return result('inconclusive', 'oracle_subject_invalid', strategy);
+  if (!validSubject(value)) return result('inconclusive', 'oracle_subject_invalid', strategy);
   if (!validMethodBinding(value)) {
     return result('refuted', 'sealed_kind_or_method_binding_invalid', strategy);
   }
+  const issue = domainIssue(subject, value);
+  if (issue) return result('refuted', issue, strategy);
   if (!strategyValid({ ...value, nativeQualityVerification: subject.qualityVerification }, strategy)) return result('refuted', reasonFor(strategy), strategy);
   return result('verified', strategy, strategy);
+}
+
+function domainIssue(subject, value) {
+  if (subject.domain === 'text_constraints' && !require('./textConstraintContract').verify(value)) {
+    return 'declared_text_constraints_not_satisfied';
+  }
+  if (subject.domain === 'parent_worker_request' && !require('./parentWorkerRequestContract').verify(value)) {
+    return 'parent_worker_proposal_invalid';
+  }
+  return null;
 }
 
 function validMethod(kind, methodId) {

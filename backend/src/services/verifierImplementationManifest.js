@@ -151,6 +151,8 @@ const SOURCES = Object.freeze([
   'epistemic/oracleExternalCreditAdapter.js',
   'epistemic/oracleWorkerArtifactChecks.cjs', 'epistemic/oracleWorkerArtifactNativeEntry.cjs',
   'epistemic/oracleWorkerArtifactSubject.js', 'epistemic/oracleWorkerArtifactClaim.js',
+  'epistemic/textConstraintContract.js',
+  'epistemic/parentWorkerRequestContract.js', 'agents/parentWorkerBatch.js',
   'epistemic/oracleWorkerArtifactAdapter.js',
   'epistemic/oracleNativeProcess.js', 'epistemic/oracleProcedureSubject.js', 'epistemic/oracleProcedureAdapter.js',
   'biologicalWorkerStore.js', 'biologicalIntegrity.js', 'gvxMissionProvenance.js',

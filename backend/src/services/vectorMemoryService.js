@@ -312,8 +312,8 @@ class VectorMemoryService {
     };
   }
 
-  async sleepCycle(db = null) {
-    return sleepCycleService.runSleepCycle(db || (await this.initDb()));
+  async sleepCycle(db = null, options = {}) {
+    return sleepCycleService.runSleepCycle(db || (await this.initDb()), options);
   }
 
   async releaseVesicles(engrams = [], options = {}) {

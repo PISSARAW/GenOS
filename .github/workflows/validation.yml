@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: [20, 22]
+        node: [22, 24]
     env:
       GENOS_ADMIN_PASSWORD: ci-test-only
       GENOS_CI_OS: ${{ matrix.os }}
@@ -40,6 +40,8 @@ jobs:
         run: node scripts/ci/run_with_diagnostics.cjs --output artifacts/ci/root-install.json --name root-install -- npm ci
       - name: Install backend dependencies
         run: node scripts/ci/run_with_diagnostics.cjs --output artifacts/ci/backend-install.json --name backend-install -- npm ci --prefix backend
+      - name: Install MCP dependencies
+        run: npm ci --prefix mcp
       - name: Run validation suite
         run: node scripts/ci/run_with_diagnostics.cjs --output artifacts/ci/validation.json --name validation -- npm --prefix backend run test:validation
       - name: Publish CI diagnostics
@@ -52,7 +54,7 @@ jobs:
           retention-days: 14
 
   node-complete:
-    name: Complete Node suite (Ubuntu, Node 20)
+    name: Complete Node suite (Ubuntu, Node 24)
     runs-on: ubuntu-latest
     env:
       GENOS_ADMIN_PASSWORD: ci-test-only
@@ -60,7 +62,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - uses: actions/setup-python@v5
         with:
@@ -68,6 +70,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
       - run: npm ci --prefix backend
+      - run: npm ci --prefix mcp
       - run: python scripts/ci/test_check_code_quality.py
       - run: python scripts/ci/test_rust_nasm_bootstrap.py
       - run: python scripts/ci/check_code_quality.py --report-json quality-report.json
@@ -78,6 +81,7 @@ jobs:
           name: genos-quality-report
           path: quality-report.json
       - run: npm test
+      - run: npm --prefix mcp test
       - run: npm --prefix backend run test:morphogenesis
       - run: npm --prefix backend run test:grpc
       - run: npm --prefix backend run test:quality

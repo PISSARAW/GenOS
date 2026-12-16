@@ -74,9 +74,16 @@ function classifyClaims(report) {
   return null;
 }
 
+function classifyUnresolved(report) {
+  const missing = (Array.isArray(report.uncertainties) ? report.uncertainties : [])
+    .filter(value => typeof value === 'string' && value.trim()).join('; ');
+  return makeFailure(compact('Worker reported unresolved evidence: ' + (missing || 'No verified answer was established.')));
+}
+
 function classifyFinalReport(report = {}, isWorker = true) {
   const noAnswer = classifyNoAnswer(report);
   if (noAnswer) return noAnswer;
+  if (report.outcome === 'unresolved') return classifyUnresolved(report);
   if (report.outcome === 'failed') return { outcome: 'failed', failure: report.failure && typeof report.failure === 'object' ? report.failure : makeFailure(isWorker ? 'Worker reported mission failure.' : 'Orchestrator reported mission failure.') };
   if (report.outcome !== undefined && report.outcome !== 'success') {
     return makeFailure(`Unsupported final report outcome '${String(report.outcome)}'.`);

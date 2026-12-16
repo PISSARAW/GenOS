@@ -2,7 +2,7 @@
   "scripts": {
     "pretest": "node scripts/ci/check_test_conflicts.js",
     "test": "node scripts/ci/run_test_suite.js root",
-    "test:unlocked": "npm run test:guard && npm run test:biology && npm run test:worker-workspaces && npm --prefix backend test && npm run test:garage && npm run test:p1-v3 && npm run test:inventory-composition",
+    "test:unlocked": "npm run test:dependency-security && npm run test:guard && npm run test:biology && npm run test:worker-workspaces && npm --prefix backend test && npm run test:garage && npm run test:p1-v3 && npm run test:inventory-composition",
     "test:inventory-composition": "node backend/tests/run_inventory_composition_suite.cjs",
     "activation:profile": "node backend/bin/genos-activation-profile.cjs",
     "test:guard": "node scripts/ci/test_run_test_suite.js",
@@ -47,7 +47,8 @@
     "deps:inventory": "node scripts/ci/dependency_inventory.cjs",
     "install:core": "node scripts/install-profile.cjs core",
     "install:full": "node scripts/install-profile.cjs full",
-    "test:daemon": "npm --prefix backend run test:daemon"
+    "test:daemon": "npm --prefix backend run test:daemon",
+    "test:dependency-security": "node scripts/ci/test_dependency_security.cjs"
   },
   "dependencies": {
     "msgpackr": "^2.1.0"
@@ -60,7 +61,13 @@
     "puppeteer": "^25.10.0"
   },
   "devDependencies": {
-    "@vitest/ui": "^5.0.1",
-    "vitest": "^5.0.1"
+    "@vitest/ui": "^5.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
   }
 }

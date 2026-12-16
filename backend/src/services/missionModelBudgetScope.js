@@ -17,6 +17,15 @@ function validScope(scope) {
 
 async function bindParent(ctx) {
   if (ctx.dispatchedAgent?.execution_mode !== 'orchestrator') return;
+  if (require('./experimentalModelBudget').enabled(ctx.normalizedMission.executionBudget)) {
+    return require('./experimentalModelBudget').bindParent(ctx);
+  }
+  return require('./experimentalBudgetModeFence').monetary(ctx.db, {
+    parentId: ctx.agentId, invoke: () => bindMonetaryParent(ctx) });
+}
+
+async function bindMonetaryParent(ctx) {
+  if (ctx.dispatchedAgent?.execution_mode !== 'orchestrator') return;
   const requested = ctx.normalizedMission.executionBudget || {};
   if (requested.costUsd == null || requested.tokens == null) return;
   const runId = ctx.executionRun?.id;
@@ -104,9 +113,13 @@ async function persistTeamScope(input, scope) {
 
 async function bindTeamScope(input) {
   validateTeamScopeInput(input);
+  if (require('./experimentalModelBudget').enabled(input.budget)) {
+    return require('./experimentalModelBudget').bindTeamScope(input);
+  }
   if (!completeTeamBudget(input)) return null;
   const scope = await resolveTeamScope(input);
-  return persistTeamScope(input, scope);
+  return require('./experimentalBudgetModeFence').monetary(input.db, {
+    parentId: input.orchestratorAgentId, invoke: () => persistTeamScope(input, scope) });
 }
 
 async function routeBudget(mission, db) {

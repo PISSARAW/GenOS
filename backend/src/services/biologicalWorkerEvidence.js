@@ -37,6 +37,9 @@ function hasDetailedTokenUsage(item) {
 }
 
 function observationsForField(observations, field) {
+  const cumulative = observations.filter(item =>
+    item.event.payload?.modelUsageAccounting?.scope === 'execution_run_measured_total');
+  if (cumulative.length) return cumulative.slice(-1);
   if (field !== 'tokens' || !observations.some(hasDetailedTokenUsage)) return observations;
   return observations.filter(hasDetailedTokenUsage);
 }
@@ -82,9 +85,12 @@ function hasResultEvidence(evidence) {
 
 function budgetAssessment(receipt, binding) {
   const limits = { token: binding.budget.tokens, USD: binding.budget.costUsd, millisecond: binding.budget.latencyMs };
-  const missing = receipt.costs.filter(item => item.quantity === null).map(item => item.register);
+  const experimental = require('./experimentalBudgetContract').enabled(binding.budget) && binding.budget.costUsd === null;
+  const missing = receipt.costs.filter(item => item.quantity === null && !(experimental && item.unit === 'USD'))
+    .map(item => item.register);
   const exceeded = receipt.costs.filter(item => item.quantity !== null && item.quantity > limits[item.unit]).map(item => item.register);
-  return { satisfied: missing.length === 0 && exceeded.length === 0 && receipt.accounting.consistent, missing, exceeded };
+  return { satisfied: missing.length === 0 && exceeded.length === 0 && receipt.accounting.consistent, missing, exceeded,
+    ...(experimental ? { accountingMode: binding.budget.accountingMode, costUsdMeasured: false } : {}) };
 }
 
 function accounting(observations, run) {

@@ -264,7 +264,7 @@ async function testDifferentialSleep({ db, testAgent, testOrg, testProj }) {
     ltdSrc, ltdTgt
   );
 
-  await vectorMemory.sleepCycle(db);
+  await vectorMemory.sleepCycle(db, { globalMaintenance: true });
 
   const ltpAfter = await db.get('SELECT * FROM memory_synapses WHERE source_id = ? AND target_id = ?', ltpSrc, ltpTgt);
   const ltdAfter = await db.get('SELECT * FROM memory_synapses WHERE source_id = ? AND target_id = ?', ltdSrc, ltdTgt);

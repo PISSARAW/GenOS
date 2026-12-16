@@ -63,15 +63,17 @@ fn main() {
         }
     };
 
+    let key = api_key.or_else(|| env::var("GENOS_API_KEY").ok())
+        .or_else(|| env::var("GENOS_DEV_API_KEY").ok());
+    let key = match validate_api_key(key) {
+        Ok(key) => key,
+        Err(error) => {
+            eprintln!("genos-api: {}", error);
+            std::process::exit(2);
+        }
+    };
     let mut auth = TenantAuth::new();
-    if let Some(key) = api_key {
-        auth.register_tenant("default_tenant", &key);
-    } else {
-        let dev_key = env::var("GENOS_API_KEY")
-            .or_else(|_| env::var("GENOS_DEV_API_KEY"))
-            .unwrap_or_else(|_| "sk-genos-dev-key".to_string());
-        auth.register_tenant("admin_dev", &dev_key);
-    }
+    auth.register_tenant("default_tenant", &key);
 
     let rate_limit: u32 = env::var("GENOS_API_RATE_LIMIT")
         .ok()
@@ -93,5 +95,26 @@ fn main() {
     if let Err(e) = start_server(&addr, auth, limiter) {
         eprintln!("Error starting GenOS API server: {}", e);
         std::process::exit(1);
+    }
+}
+
+fn validate_api_key(key: Option<String>) -> Result<String, String> {
+    let key = key.ok_or("Set GENOS_API_KEY or --api-key before starting the API.")?;
+    if key.trim().len() < 32 || key.trim() == "sk-genos-dev-key" {
+        return Err("The API key must be at least 32 characters and cannot use the development fallback.".into());
+    }
+    Ok(key)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_api_key;
+
+    #[test]
+    fn api_key_is_explicit_and_not_the_source_default() {
+        for value in [None, Some(String::new()), Some("sk-genos-dev-key".into()), Some(" ".repeat(32))] {
+            assert!(validate_api_key(value).is_err());
+        }
+        assert!(validate_api_key(Some("0123456789abcdef0123456789abcdef".into())).is_ok());
     }
 }

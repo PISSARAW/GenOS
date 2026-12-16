@@ -322,7 +322,7 @@ backend/
 ## Getting Started
 
 ### Prerequisites
-- **Node.js:** 20.19+ or 22.12+ LTS
+- **Node.js:** 22.12+ on the 22 LTS line, or 24+
 - **C/C++ Build Tools** (for compiling native `sqlite3` and `sqlite-vec` bindings)
 
 ### Installation

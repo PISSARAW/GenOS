@@ -124,6 +124,7 @@ async function handleMissionAction({ db, request, orchestratorId }) {
   process.stdout.write(JSON.stringify(result));
 }
 async function handleStrategy({ db, request, orchestratorId }) {
+  if (process.env.GENOS_EXECUTION_MODE === 'worker') return process.stdout.write(JSON.stringify(await require('../src/services/agents/workerLocalStrategyService').select(db, { agentId: process.env.GENOS_AGENT_ID, parentId: orchestratorId, missionId: process.env.GENOS_MISSION_ID, strategy: request.strategy, reason: request.reason })));
   const transition = await strategyAdaptation.changeStrategy(db, {
     orchestratorId, need: request.need, requestedPrimary: request.strategy, reason: request.reason,
     problemProfile: request.problem_profile, maxCostLevel: request.max_cost_level,

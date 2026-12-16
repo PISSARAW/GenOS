@@ -51,7 +51,7 @@ function tokenCeiling(policy, mission, native) {
 
 function delegationCeiling(policy, mission) {
   const policyMaximum = Number(policy.maxTokens);
-  const maximum = Number.isSafeInteger(policyMaximum) && policyMaximum > 0 ? policyMaximum : 10000;
+  const maximum = Number.isSafeInteger(policyMaximum) && policyMaximum > 0 ? Math.min(policyMaximum, 10000) : 10000;
   const allocation = mission.delegatedTokenLimit ?? mission.workerTokenLimit;
   if (allocation === undefined) return 0;
   const requested = Number(allocation);

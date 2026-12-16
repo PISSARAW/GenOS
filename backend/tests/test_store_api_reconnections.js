@@ -155,7 +155,7 @@ async function runTests() {
   const apiBin = path.join(repoRoot, 'target', 'debug', 'genos-api.exe');
   const apiPort = 8099;
 
-  const serverProc = spawn(apiBin, ['--port', String(apiPort), '--api-key', 'sk-test-genos-token'], {
+  const serverProc = spawn(apiBin, ['--port', String(apiPort), '--api-key', 'sk-test-genos-token-0123456789abcdef'], {
     cwd: repoRoot,
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -212,7 +212,7 @@ async function runTests() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer sk-test-genos-token',
+        'Authorization': 'Bearer sk-test-genos-token-0123456789abcdef',
         'Content-Length': Buffer.byteLength(chatPayload)
       }
     }, chatPayload);

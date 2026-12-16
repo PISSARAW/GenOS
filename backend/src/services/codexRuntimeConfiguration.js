@@ -4,6 +4,7 @@ function commandOptions(mission = {}, environment = process.env) {
     mission.codexReasoningEffort || environment.GENOS_CODEX_REASONING_EFFORT || ''
   ).trim().toLowerCase();
   const options = [];
+  if (mission.executionMode === 'worker') options.push('-c', 'features.apps=false', '-c', 'features.plugins=false');
   if (model) options.push('--model', model);
   if (reasoningEffort) {
     const supported = new Set(['none', 'low', 'medium', 'high', 'xhigh', 'max']);

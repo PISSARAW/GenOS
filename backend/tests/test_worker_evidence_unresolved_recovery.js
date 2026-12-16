@@ -30,6 +30,7 @@ async function main() {
   assert.equal(queued[0].event, failed);
 
   const completed = await emitLocalCompleted({
+    db: { get: async () => null },
     mission: { agentId: 'worker-complete' }, unresolved: false, eventType: 'AGENT_COMPLETED',
     kind: 'LOCAL_REVIEW', detail: 'Completed', statusText: 'Local review completed',
     executionRun: { id: 'run-complete' },

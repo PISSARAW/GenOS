@@ -292,6 +292,9 @@ async function executeStrategyTool(toolName, args = {}, context = {}) {
   const argumentError = validateToolArguments(toolName, args);
   if (argumentError) return { configured: true, success: false, status: 'invalid_args', error: argumentError.message, code: argumentError.code };
   try {
+    if (requiresPrimitiveScope(toolName)) {
+      args = await require('./mcpTrustedScope').bindTrustedInput(args, context);
+    }
     return await dispatchStrategyTool(toolName, args, context);
   } catch (err) {
     return {
@@ -308,3 +311,10 @@ module.exports = {
   isStrategyTool,
   executeStrategyTool
 };
+
+function requiresPrimitiveScope(toolName) {
+  return toolName.startsWith('genos_strat_') || new Set([
+    'genos_execute_primitive', 'genos_execute_strategy_pipeline',
+    'genos_record_experience', 'genos_compile_memory'
+  ]).has(toolName);
+}

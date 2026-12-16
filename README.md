@@ -174,7 +174,7 @@ workspaces isolés / GQWF / runtimes modèles / workers
 
 ## Démarrage local
 
-Prérequis : Rust 1.88+, Node.js 20.19+ ou 22.12+, Python 3 et les outils C/C++ nécessaires aux dépendances SQLite natives.
+Prérequis : Rust 1.88+, Node.js 22.12+ dans la branche LTS 22 ou Node.js 24+, Python 3 et les outils C/C++ nécessaires aux dépendances SQLite natives.
 
 ```bash
 git clone https://github.com/PISSARAW/GenOS.git

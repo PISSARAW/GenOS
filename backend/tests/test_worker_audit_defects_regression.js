@@ -1,5 +1,9 @@
 'use strict';
 
+process.env.NODE_ENV = 'test';
+process.env.GENOS_DISABLE_DOTENV = '1';
+process.env.GENOS_DB_BACKUP_SKIP = '1';
+
 const assert = require('node:assert/strict');
 
 const values = require('../src/services/trinityProvenanceValues');
@@ -250,7 +254,10 @@ async function runAll() {
   console.log('Worker audit defect regression suite: ALL 6 TESTS PASSED');
 }
 
-runAll().catch((err) => {
+runAll().finally(async () => {
+  await require('../src/services/telemetryObserver').flush(5000);
+  await require('../src/db').closeDatabase();
+}).catch((err) => {
   console.error(err);
   process.exit(1);
 });

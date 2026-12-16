@@ -123,7 +123,7 @@ async function prepareDispatch({ db, context }) {
     successCriteria: requestedSuccessCriteria(request),
     available: await reusableCapacity(db, context, garage.available)
   });
-  const workerAssignments = workerAssignmentsFor(request);
+  const workerAssignments = workerAssignmentsFor(request, team.members);
   const applyContracts = (members) => members.map(m => ({
     ...m,
     methodContract: m.methodContract || request.methodContract || null,
@@ -187,8 +187,8 @@ function inferTeamRoles(members) {
   });
 }
 
-function workerAssignmentsFor(request) {
-  return request.worker_assignments || request.workerAssignments || {};
+function workerAssignmentsFor(request, members) {
+  return require('./aTeam/dispatchWorkerAssignments').resolve(request, members);
 }
 
 function requestedTokenBudget(request) {
@@ -197,7 +197,8 @@ function requestedTokenBudget(request) {
   return Number.isFinite(Number(tokens)) ? Number(tokens) : null;
 }
 
-function createCanonicalRun(setup) {
+async function createCanonicalRun(setup) {
+  await require('./aTeam/dispatchModelBudget').attach(setup);
   const { db, request, projectGoal, team, context } = setup;
   return aTeamRuntime.createRun({
     db,

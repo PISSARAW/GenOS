@@ -11,6 +11,8 @@ const {
 const { resolveMissionWorkspace } = require('../bin/missionWorkspaceScope.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'genos-workspaces-'));
+const previousRoot = process.env.GENOS_WORKSPACES_ROOT;
+process.env.GENOS_WORKSPACES_ROOT = root;
 
 try {
   const rustProject = path.join(root, 'rust-project');
@@ -86,6 +88,12 @@ try {
     const repeated = await resolveMissionWorkspace(database, { workspaceRoot: nestedProject,
       workspaceScopeId: 'tenant-anchor' });
     assert.equal(repeated.id, scoped.id);
+    await assert.rejects(resolveMissionWorkspace(database, { workspaceRoot: os.tmpdir(),
+      workspaceScopeId: 'tenant-anchor' }), { code: 'ORCHESTRATOR_WORKSPACE_OUTSIDE_ROOT' });
+    rowsById.set('outside', { id: 'outside', path: os.tmpdir(),
+      organization_id: 'org-test', project_id: 'project-test' });
+    await assert.rejects(resolveMissionWorkspace(database, { workspaceId: 'outside' }),
+      { code: 'ORCHESTRATOR_WORKSPACE_OUTSIDE_ROOT' });
     console.log('Workspace registry: ok');
   }).catch((error) => {
     console.error(error);
@@ -93,5 +101,9 @@ try {
   });
 } finally {
   // The asynchronous registry assertion above needs the fixtures until exit.
-  process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
+  process.on('exit', () => {
+    if (previousRoot === undefined) delete process.env.GENOS_WORKSPACES_ROOT;
+    else process.env.GENOS_WORKSPACES_ROOT = previousRoot;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
 }

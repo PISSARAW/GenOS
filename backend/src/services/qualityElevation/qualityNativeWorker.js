@@ -51,7 +51,7 @@ function recordCandidate(state, next) {
   if (modelUri(result.model) !== modelUri(configured)) throw fail('GQEL_MODEL_MISMATCH', 'Author route differs from its quality contract.');
   state.usage.inputTokens += result.inputTokens;
   state.usage.outputTokens += result.outputTokens;
-  state.usage.costUsd += result.costUsd || 0;
+  require('./qualityUsage').addCost(state.usage, result.costUsd);
   return meteredReply(result, next.text);
 }
 

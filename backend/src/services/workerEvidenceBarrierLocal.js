@@ -53,6 +53,7 @@ function resolveMaxCost(mission) {
 }
 async function generateWorkerResult(ctx) { const delegation = require('./localModelDelegation'); return delegation.enabled(ctx.mission) ? delegation.generate(ctx, generateWorkerResultOnce) : generateWorkerResultOnce(ctx); }
 async function generateWorkerResultOnce(ctx) {
+  if (require('./qualityElevation/qualityCodexRoute').requested(ctx.mission)) return require('./qualityElevation/qualityCodexRoute').generate(ctx);
   if (!ctx.executionRun?.id) {
     throw Object.assign(new Error('Local worker generation requires its execution run.'), {
       code: 'WORKER_EXECUTION_RUN_REQUIRED'

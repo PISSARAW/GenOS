@@ -55,9 +55,15 @@ assert.equal(invalidProof.action, 'fork_worker');
 
 assert.equal(recovery.classifyFinalReport({ outcome: 'success', claims: [{ statement: '42', evidence: ['calculation'] }] }).outcome, 'success');
 assert.equal(recovery.classifyFinalReport({ outcome: 'failed', claims: [] }).outcome, 'failed');
-assert.match(recovery.classifyFinalReport({ outcome: 'unresolved', claims: [
+const unresolved = recovery.classifyFinalReport({ outcome: 'unresolved', claims: [
   { statement: 'partial result', evidence: ['receipt'] }
-] }).failure.reason, /Unsupported final report outcome 'unresolved'/);
+], uncertainties: ['External verification is missing'] });
+assert.equal(unresolved.outcome, 'failed', 'unresolved is accepted as an evidence gap, never as success');
+assert.equal(unresolved.failure.category, 'unresolved_task');
+assert.match(unresolved.failure.reason, /External verification is missing/);
+assert.doesNotMatch(unresolved.failure.reason, /Unsupported/);
+assert.equal(recovery.classifyFinalReport({ outcome: 'unresolved', claims: [] }).outcome, 'failed');
+assert.match(recovery.classifyFinalReport({ outcome: 'invented', claims: [] }).failure.reason, /Unsupported/);
 assert.equal(recovery.classifyFinalReport({ claims: [], uncertainties: ['not solved'] }).outcome, 'failed');
 assert.equal(recovery.classifyFinalReport({ outcome: 'no_answer', noAnswerProof: { evidence: [] } }).outcome, 'failed');
 assert.equal(recovery.classifyFinalReport({ outcome: 'no_answer', noAnswerProof: { method: 'enumeration', evidence: ['all states checked'] } }).outcome, 'no_answer');

@@ -22,6 +22,7 @@ const sharedBudget = require('./codex-cli-shared-budget.cjs');
 const { buildMcpServerEnvironment, serializeMcpServerEnvironment } = require('../src/services/agentRuntimeMcpConfiguration');
 const { parseToolLease } = require('./agent-runtime-lease.cjs');
 const workerMcpPreflight = require('./worker-mcp-inventory-preflight.cjs');
+const experimentalSession = require('./agent-runtime-experimental-session.cjs');
 
 async function runSession(raw) {
   const mission = decodeMission(raw);
@@ -34,7 +35,7 @@ async function runSession(raw) {
   if (mission.resumeCheckpointId) {
     state.resumeCodex = await require('../src/services/codexRuntimeCheckpoint').load(state);
   }
-  await startRuntime(state);
+  await experimentalSession.run(state, startRuntime);
 }
 
 function decodeMission(raw) {
@@ -224,6 +225,7 @@ function buildPrompt(state) {
 
 async function buildState(mission, data) {
   const state = createState(mission, data);
+  require('./codex-worker-contract.cjs').initialize(state);
   if (state.genosCapsule.sealPath) await require('../src/services/trinityCapsuleSeal').verify(state.genosCapsule);
   await loadConscienceState(state);
   state.conscienceBlock = agentConscience.formatConsciencePrompt(state.conscienceState);
@@ -263,7 +265,7 @@ function buildMcpServerArgs(state, binaries, mcp) {
     '-c', `mcp_servers.genos.enabled_tools=${JSON.stringify(state.toolLease)}`,
     '-c', 'mcp_servers.genos.disabled_tools=["genos_orchestrate"]',
     '-c', 'mcp_servers.genos.startup_timeout_sec=30',
-    '-c', 'mcp_servers.genos.tool_timeout_sec=120'
+    '-c', 'mcp_servers.genos.tool_timeout_sec=120', ...require('./codex-mcp-startup-options.cjs').options()
   ];
 }
 
@@ -290,7 +292,10 @@ async function createInvocation(state, binaries) {
   const candidate = /[\\/]node(?:\.exe)?$/i.test(configuredExecutable) ? 'codex' : configuredExecutable;
   const codexLaunch = resolveCodexLaunch(candidate);
   const isolated = setupCodexHome();
+  let workerPolicy;
   try {
+    workerPolicy = require('./codex-worker-contract.cjs').writePolicy(state, isolated.root);
+    await require('./codex-worker-hook-trust.cjs').assertTrusted(codexLaunch, { home: isolated.home, workspace: binaries.workspace, worker: state.isWorker, emit: state.emit, policyPath: workerPolicy });
     if (state.resumeCodex) {
       await require('../src/services/codexRuntimeCheckpoint').materialize(state.db,
         state.resumeCodex.row, { agentId: state.mission.agentId, home: isolated.home });
@@ -300,7 +305,7 @@ async function createInvocation(state, binaries) {
     throw error;
   }
   const mcp = buildMcpConfig(binaries);
-  const args = [...codexLaunch.args, 'exec', '--json', '--skip-git-repo-check', '--sandbox', 'workspace-write',
+  const args = [...codexLaunch.args, 'exec', '--json', '--skip-git-repo-check', '--sandbox', require('./codex-worker-contract.cjs').sandboxMode(state),
     '-c', 'approval_policy="on-request"', '-c', 'approvals_reviewer="auto_review"'];
   args.push('-C', binaries.workspace);
   if (state.resumeCodex) args.push('resume', state.resumeCodex.checkpoint.threadId);
@@ -308,13 +313,15 @@ async function createInvocation(state, binaries) {
   args.push(...buildMcpServerArgs(state, binaries, mcp));
   args.push('-');
   return { command: codexLaunch.command, args, codexHome: isolated.home,
-    runtimeRoot: isolated.root, env: buildSpawnEnv(state, isolated.home, isolated.temp) };
+    runtimeRoot: isolated.root, env: { ...buildSpawnEnv(state, isolated.home, isolated.temp),
+      GENOS_CODEX_WORKER_POLICY: workerPolicy } };
 }
 
 async function spawnChild(state, binaries) {
   const invocation = await createInvocation(state, binaries);
   state.isolatedCodexHome = invocation.codexHome;
   state.isolatedRuntimeRoot = invocation.runtimeRoot;
+  await experimentalSession.admitSpawn(state);
   // Preserve TOML/JSON quoting and Windows paths as literal argv entries.
   state.child = spawn(invocation.command, invocation.args, {
     cwd: binaries.workspace,
@@ -324,6 +331,7 @@ async function spawnChild(state, binaries) {
     windowsHide: true,
     shell: false
   });
+  experimentalSession.spawned(state);
 }
 
 function runMemoryPipeline(state) {
@@ -338,18 +346,14 @@ function runMemoryPipeline(state) {
 }
 
 function wireProcessEvents(state) {
-  state.child.on('error', (error) => {
-    state.emit({ eventType: 'AGENT_RUNTIME_ERROR', action: 'ERROR', detail: error.message, severity: 'error', status: 'error' });
-    process.exitCode = 1;
-    cleanup(state);
-    process.exit(1);
-  });
+  state.child.on('error', (error) => experimentalSession.failed(state, error));
   state.child.on('close', (code, signal) => {
     return handleChildClose(state, code, signal);
   });
 }
 
 async function handleChildClose(state, code, signal) {
+  await experimentalSession.finish(state, code);
   if (code === 0 && !state.budgetStopped) {
     try { await require('../src/services/codexRuntimeCheckpoint').save(state); }
     catch (error) {
@@ -365,6 +369,7 @@ async function startRuntime(state) {
   if (sharedBudget.isCanonicalSynthesis(state.mission)) {
     return require('./agent-runtime-canonical-synthesis.cjs').complete(state);
   }
+  await experimentalSession.start(state);
   const binaries = resolveBinaries();
   if (state.isWorker) {
     const inventory = await workerMcpPreflight.runWorkerMcpInventoryPreflight({ state, binaries, mcp: buildMcpConfig(binaries) });

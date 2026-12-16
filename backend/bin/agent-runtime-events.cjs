@@ -13,7 +13,7 @@ function stopForBudget(state, info) {
   state.budgetStopped = { dimension: info.dimension, observed: info.observed, limit: info.limit };
   state.emit({
     eventType: 'BUDGET_EXHAUSTED', action: 'BUDGET_GUARD',
-    detail: `${info.dimension} budget exhausted during execution (${info.observed} > ${info.limit}).`,
+    detail: info.detail || `${info.dimension} budget exhausted during execution (${info.observed} > ${info.limit}).`,
     severity: 'warning', status: 'blocked', currentTask: 'Execution stopped by budget guard',
     payload: state.budgetStopped
   });
@@ -78,7 +78,7 @@ function messageText(event) {
 }
 
 function enforceBudget(state) {
-  const observedTokens = state.exactTokens || state.estimatedTokens;
+  const observedTokens = observedBudgetTokens(state);
   if (state.tokenUsageUnknown) {
     stopForBudget(state, { dimension: 'tokens', observed: 'unknown', limit: budgetLimit(state, 'tokens') });
   } else if (observedTokens > budgetLimit(state, 'tokens')) {
@@ -90,6 +90,11 @@ function enforceBudget(state) {
   } else if (state.observedCostUsd > budgetLimit(state, 'costUsd')) {
     stopForBudget(state, { dimension: 'costUsd', observed: state.observedCostUsd, limit: budgetLimit(state, 'costUsd') });
   }
+}
+
+function observedBudgetTokens(state) {
+  if (state.experimentalBudget?.receipts) return state.experimentalBudget.usage.tokens;
+  return state.exactTokens || state.estimatedTokens;
 }
 
 function reportedCost(event, usage) {
@@ -112,6 +117,7 @@ function nonnegativeCost(raw) {
 }
 
 function accountEvent(state, event) {
+  if (state.experimentalBudget) return require('./codex-experimental-budget.cjs').account(state, event);
   state.eventCount += 1;
   const usage = readUsage(event);
   const reported = billableTokenCount(usage);
@@ -268,7 +274,14 @@ function dispatchEvent(state, event) {
 }
 
 function handleParsedEvent(state, event) {
-  if (state.budgetStopped) return;
+  if (state.budgetStopped) return require('./codex-experimental-budget.cjs').observe(state, event);
+  try { require('./codex-worker-contract.cjs').observe(state, event); }
+  catch (error) {
+    state.emit({ eventType: 'HARD_INVARIANT_FAILURE', action: 'WORKER_CONTRACT_GUARD',
+      severity: 'error', status: 'blocked', detail: error.message, payload: { code: error.code } });
+    stopForBudget(state, { dimension: 'workerContract', observed: error.code, limit: 'persisted contract' });
+    return;
+  }
   accountEvent(state, event);
   observeGenosTools(state, event);
   dispatchEvent(state, event);

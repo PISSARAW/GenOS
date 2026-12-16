@@ -51,7 +51,7 @@ const allowedCommands = normalizeAllowedCommands(
 const allowFileEdits = policyRequest.allow_file_edits === true || policyRequest.allowFileEdits === true;
 try { if (!isMathMission) require('./orchestratorRequestValidation.cjs').validateRequest(action, { ...policyRequest, timeoutMs: policyRequest.timeoutMs ?? request.timeoutMs }); }
 catch (error) { process.stderr.write(error.message + '\n'); process.exit(1); }
-const workerSafeActions = new Set(['organization_publish', 'organization_inbox', 'organization_state', 'worker_status', 'philosophy']);
+const workerSafeActions = new Set(['organization_publish', 'organization_inbox', 'organization_state', 'worker_status', 'philosophy', 'change_strategy']);
 if (!isMathMission && String(process.env.GENOS_EXECUTION_MODE || '').toLowerCase() === 'worker' && !workerSafeActions.has(action)) {
   const owner = process.env.GENOS_ORCHESTRATOR_AGENT_ID || 'its orchestrator';
   const msg = `GenOS worker recursion blocked: delegated workers must return evidence to ${owner}, not create another orchestrator.`;
@@ -385,8 +385,8 @@ async function runMathShortcut() {
 }
 
 function exitAfterFlush(code) {
-  if (process.stdout.writableLength === 0) return process.exit(code);
-  process.stdout.write('', () => process.exit(code));
+  process.exitCode = code;
+  if (process.stdout.writableLength) process.stdout.write('', () => {});
 }
 const execution = isMathMission ? runMathShortcut() : main();
 execution.then(() => exitAfterFlush(process.exitCode || 0)).catch((error) => {

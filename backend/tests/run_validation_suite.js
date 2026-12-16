@@ -1,6 +1,5 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-
 const suites = {
   garage: [
     ['Garage Fabric planning', 'test_garage_fabric.js'],
@@ -139,6 +138,7 @@ const suites = {
     ['gRPC integration', 'test_grpc_services.js']
   ],
   mcp: [
+    ['Daybreak MCP authorization', 'test_daybreak_mcp_authorization.cjs'],
     ['MCP catalog', 'test_mcp_catalog_registry.js'],
     ['MCP schema', 'test_mcp_schema_contract.js'],
     ['MCP permissions', 'test_mcp_permission_scope_contract.js'],
@@ -150,12 +150,16 @@ const suites = {
     ['MCP sealed agent restore', 'test_mcp_agent_state_restore.js']
   ],
   security: [
+    ['Daybreak host execution boundary', 'test_daybreak_host_execution.cjs'],
+    ['Daybreak MCP authorization', 'test_daybreak_mcp_authorization.cjs'],
+    ['Daybreak tenant isolation', 'test_daybreak_tenant_isolation.cjs'],
     ['public route allowlist', 'test_auth_public_surface.js'],
     ['router request rate limit', 'test_route_rate_limit.js'],
     ['safe artifact schema patterns', 'test_ateam_artifact_schema.js'],
     ['adversarial master', 'test_security_adversarial_master_runner.js']
   ],
   tenancy: [
+    ['Daybreak tenant isolation', 'test_daybreak_tenant_isolation.cjs'],
     ['tenant isolation', 'test_tenancy.js'],
     ['tenant membership', 'test_tenant_membership_scope.js'],
     ['trace tenant scope', 'test_trace_tenant_scope.js']
@@ -188,6 +192,7 @@ const suites = {
     ['seed concurrency', 'test_seed_concurrency.js']
   ],
   workers: [
+    ['parent worker phase proof and lifecycle', 'test_parent_worker_phase.cjs'],
     ['mutation expression and real provider transport', 'test_worker_genome_execution.cjs'],
     ['worker audit regressions', 'test_worker_audit_defects_regression.js'],
     ['worker proof authority', 'test_worker_proof_authority.js'],
@@ -236,8 +241,13 @@ const suites = {
     ['multi-mission worker faults and recovery isolation', 'test_worker_fault_campaign.js'],
     ['A-Team typed Git handoff across isolated worker capsules', 'test_a_team_workspace_handoff.js'],
     ['worker contract enforcement', 'test_worker_contract_enforcement.js'],
+    ['Codex worker contract enforcement', 'run_codex_worker_contract_suite.cjs'],
     ['worker runtime limits', 'test_worker_runtime_limits.js'],
     ['worker process CPU budget enforcement', 'test_worker_cpu_budget.js'],
+    ['shared experimental token and duration reservations', 'test_experimental_model_budget.cjs'],
+    ['Codex experimental session accounting', 'test_codex_experimental_runtime.cjs'],
+    ['parent worker DNA catalog and parallel shared-budget batches', 'test_parent_worker_batch.cjs'],
+    ['Codex monetary budget refusals', 'test_codex_cli_shared_budget.js'],
     ['canonical parent preflight provenance', 'test_canonical_synthesis_preflight_provenance.js'],
     ['Lean shared execution deadline', 'test_lean_process_deadline.cjs'],
     ['procedural and formal execution', 'test_deterministic_worker_runners.js'],
@@ -341,7 +351,6 @@ const suites = {
     ['relational physiology SQLite routing', 'relationalPhysiology/sqlite-hook.test.cjs']
   ]
 };
-
 suites.all = [
   ...suites.garage,
   ...suites.smoke,

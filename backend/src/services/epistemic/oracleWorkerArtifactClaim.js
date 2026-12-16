@@ -9,8 +9,17 @@ const DOMAIN = { statement: 'A deterministic GenOS worker returns evidence confo
     'The artifact provenance and report claims are bound to the persisted evidence report.'] };
 
 function build({ subject, workspaceRoot }) {
-  const formal = createFormalResult({ canonicalStatement: STATEMENT, status: 'tested', assumptions: [],
-    validityDomain: DOMAIN, dependencies: [],
+  const phase = require('./parentWorkerRequestContract');
+  const statement = phase.statement(subject, require('./textConstraintContract').statement(subject, STATEMENT));
+  const validityDomain = subject.domain === 'text_constraints'
+    ? { statement, constraints: ['Only word bounds and declared literal alternatives are checked.',
+      'Narrative meaning, factual truth, musicality and artistic quality require separate review.'] }
+    : subject.domain === phase.DOMAIN ? { statement, constraints: [
+      'Only the sealed organizational proposal, type contracts and registered topology selection are checked.',
+      'The parent must authorize and admit each action; chess correctness requires a separate exhaustive verifier.'
+    ] } : DOMAIN;
+  const formal = createFormalResult({ canonicalStatement: statement, status: 'tested', assumptions: [],
+    validityDomain, dependencies: [],
     producer: { model: 'genos-native-worker-artifact-oracle', version: '1',
       actorId: subject.content.workerId, strategy: 'sealed-artifact-contract', workspaceId: workspaceRoot },
     evidence: { kind: 'reproducible_artifact', content: subject.content,

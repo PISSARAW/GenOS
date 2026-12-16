@@ -97,7 +97,8 @@ async function runWorkerMcpInventoryPreflight(input) {
     const availableTools = toolNames(result);
     validateInventory(input.state, availableTools);
     const coordinated = continuousCoordination(input.state.mission);
-    const callTool = input.callTool || (client && ((request) => client.callTool(request)));
+    const callTool = require('./codex-worker-bootstrap.cjs').wrap(input.state,
+      input.callTool || (client && ((request) => client.callTool(request))));
     const coordination = coordinated && callTool
       ? await require('./worker-coordination-bootstrap.cjs').bootstrapCoordination({
         callTool, orchestratorId: input.state.orchestratorAgentId,

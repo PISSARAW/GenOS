@@ -2,6 +2,8 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const tests = [
+  'test_telemetry_numeric_budgets.cjs',
+  'test_gqel_codex_runtime.cjs',
   'test_autonomy_mutation_phases.cjs',
   'test_worker_inference_limits.cjs',
   'test_javascript_repair_oracle.cjs',

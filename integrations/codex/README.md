@@ -105,3 +105,53 @@ depuis le `PATH`. Après une mise à jour du hook, relancer `configure.cjs` sur 
 plugin installé, recharger le plugin, puis approuver la définition mise à jour dans
 Codex : l'ancienne commande citait `node.exe` comme chemin d'expression, ce qui
 empêchait PowerShell de démarrer le script.
+
+## Qualité native avec Codex
+
+Le profil textuel GQEL peut employer exclusivement Codex pour l'auteur et les
+lecteurs. Il conserve le moteur natif de revue et ses reçus ; il ne rend pas les
+outils ou les modifications de code du runtime Codex généraliste équivalents à
+ce parcours. Déclarer explicitement `executor: "codex"`, un contrat
+`qualityElevation` textuel et les routes suivantes :
+
+```json
+{
+  "executionBudget": {
+    "accountingMode": "experimental_tokens_duration",
+    "tokens": 300000,
+    "costUsd": null,
+    "latencyMs": 600000
+  },
+  "qualityRuntime": {
+    "generatorModel": "codex://default",
+    "reviewers": [{ "id": "reader", "model": "codex://default" }]
+  }
+}
+```
+
+`default` laisse Codex choisir son modèle autorisé. Une route nommée est transmise
+au CLI et peut être refusée par le catalogue du compte. Aucun repli vers Ollama
+ou un autre fournisseur n'est effectué.
+
+Les critères de clôture A-Team doivent reprendre les identifiants exacts du
+contrat GQEL (`brief_coverage` et les `id` des critères personnalisés). Une
+description libre n'est pas assimilée à une preuve portant un autre identifiant.
+
+La clôture publique exige aussi une preuve native portant sur une propriété du
+livrable. Pour une création textuelle, déclarer avant la formation un
+`methodContract` de méthode `prompt_defined` avec un évaluateur
+`{ "domain": "text_constraints", "version": 1, "minWords": 400,
+"maxWords": 4500, "requiredTerms": [["expression requise"]] }`.
+Les groupes de termes sont des alternatives littérales ; ils ne prouvent ni
+l'exactitude d'une interprétation ni sa qualité artistique. Une validation de
+la seule structure du dossier (`worker_artifact`) ne suffit pas à clore la mission.
+
+Configurer `GENOS_PERSISTENT_CODEX_HOME` avec le home contenant le hook GenOS exact
+déjà approuvé. Le précontrôle vérifie sa confiance et son refus effectif des
+commandes ; le profil d'inférence interdit ensuite tous les outils. Les reçus
+`turn.completed.usage` alimentent le budget collectif. Un coût USD reste inconnu,
+et une consommation sans reçu complet bloque le collectif.
+
+Ce profil peut produire les reçus requis par la morphogenèse automatique A-Team.
+Une transition dépend toujours des observations authentifiées, de l'autorité Rust
+épinglée et du commit MORPH. Voir l'[ADR GQEL Codex](../../docs/adr/2026-12-12-gqel-codex-inference-bornee.md).

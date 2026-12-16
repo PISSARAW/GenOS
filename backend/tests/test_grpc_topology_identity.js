@@ -22,7 +22,7 @@ async function main() {
     await invoke(service.CallTool, 'genos_topology_session');
     assert.equal(calls, 0, 'topology operation must not inherit the server agent identity');
     await invoke(service.CallTool, 'genos_inspect');
-    assert.equal(calls, 1, 'non-topology MCP tools remain available through authenticated gRPC');
+    assert.equal(calls, 0, 'shared-secret callers must never inherit ambient MCP authority');
   } finally {
     mcpExecutor.callTool = previousCallTool;
     restore('GENOS_AGENT_ID', previousAgent);
@@ -38,14 +38,9 @@ function invoke(handler, toolName) {
     };
     handler(call, (error, response) => {
       try {
-        if (toolName === 'genos_topology_session') {
-          assert.equal(error.code, grpc.status.PERMISSION_DENIED);
-          assert.match(error.message, /per-call agent identity/);
-          assert.equal(response, undefined);
-        } else {
-          assert.equal(error, null);
-          assert.equal(response.success, true);
-        }
+        assert.equal(error.code, grpc.status.PERMISSION_DENIED);
+        assert.match(error.message, /per-call principal/);
+        assert.equal(response, undefined);
         resolve();
       } catch (assertionError) {
         reject(assertionError);

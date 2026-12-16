@@ -39,7 +39,7 @@ async function testSleepCycleCoreProtection() {
     await db.run("INSERT INTO genome_decisions (id, title, content, synaptic_weight, category, created_by) VALUES ('transient-thought', 'Temporary guess', 'Random test', 0.12, 'temporary', 'system')");
 
     // Run sleep cycle with decay
-    await sleepCycle(db, { weightDecayFactor: 0.5, orphanWeightThreshold: 0.1 });
+    await sleepCycle(db, { weightDecayFactor: 0.5, orphanWeightThreshold: 0.1, globalMaintenance: true });
 
     const coreRow = await db.get("SELECT synaptic_weight FROM genome_decisions WHERE id = 'core-lesson'");
     const goldenRow = await db.get("SELECT synaptic_weight FROM genome_decisions WHERE id = 'golden-rule'");
