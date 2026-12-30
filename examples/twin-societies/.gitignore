@@ -1,0 +1,4 @@
+/runs/
+/campaign*/
+/model-server*.log
+/*.log

@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const w = require('./world.cjs');
+const { prepare } = require('./curiosity.cjs');
+const obs = w.observation(w.initialize(42), w.initialize(42).agents[0]);
+const output = {agent:'a1',decision:{choice:'explore',message:''}};
+const snapshot = {ecologicalState:{runtime:{executions:{a:{status:'verified',individualId:'a1',output,outputDigest:w.hash(output)}}}}};
+const r = prepare(snapshot,obs);
+assert(r.scores.length > 0);
+const explored = r.scores.find(s=>s.choice==='explore');
+assert.equal(explored.seenCount,1);
+assert.equal(explored.learningProgressMeasured,false);
+assert(r.scores.every(s=>Number.isFinite(s.score)));
+console.log('PASS native curiosity with observed exposure and no invented learning slope');
